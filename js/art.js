@@ -27,13 +27,13 @@
       'firebar_pivot', 'fireball_0', 'fireball_1', 'fireball_2', 'cake_plat', 'chain', 'dome', 'tea', 'utensils'],
   };
   const im = {};
-  function load(done) {
-    let left = 1; const fin = () => { if (--left === 0) done(); };
+  function load(done, prog) { // prog(loaded, total) drives the loading screen
+    let left = 1, total = 1; const fin = () => { if (prog) prog(total - left + 1, total); if (--left === 0) done(); };
     for (const [dir, list] of Object.entries(MAN)) {
       const den = +dir.slice(-1), base = dir.split('/')[0];
-      for (const n of list) { left++; const i = new Image(); i.den = den; i.onload = i.onerror = fin; i.src = 'assets/' + dir + '/' + n + '.png'; im[base + '/' + n] = i; }
+      for (const n of list) { left++; total++; const i = new Image(); i.den = den; i.onload = i.onerror = fin; i.src = 'assets/' + dir + '/' + n + '.png'; im[base + '/' + n] = i; }
     }
-    left++; const m = new Image(); m.onload = m.onerror = fin; m.src = 'assets/map/world1_map.jpg'; im.map = m;
+    left++; total++; const m = new Image(); m.onload = m.onerror = fin; m.src = 'assets/map/world1_map.jpg'; im.map = m;
     fin();
   }
 

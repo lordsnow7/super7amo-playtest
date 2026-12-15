@@ -622,5 +622,14 @@
       for (const k in held) held[k] = false; return { apex: +(apex / B).toFixed(2), dist: +((h.x - x0) / B).toFixed(2), air: +((n + 1) / 60).toFixed(3) }; },
   };
 
-  load(() => { devPanel(); setDebug(false); fit(); requestAnimationFrame(t => { last = t; loop(t); }); });
+  // loading screen: drawn with the built-in pixel font (no images needed) while the art downloads
+  let loadP = 0, loading = true;
+  function drawLoading(t) { if (!loading) return; requestAnimationFrame(drawLoading); g.setTransform(S, 0, 0, S, 0, 0); g.imageSmoothingEnabled = false; R.S = S; R.g = g;
+    g.fillStyle = '#1c120c'; g.fillRect(0, 0, W, VH); g.setTransform(S, 0, 0, S, 0, Math.round((VH - 216) / 2) * S);
+    txt('SUPER 7AMO', W / 2, 60, { align: 'c', scale: 4, col: '#ffd36a', sh: '#5a2414' }); txt('WORLD 1  -  CAIRO', W / 2, 106, { align: 'c', scale: 2, col: '#f6dfb8' });
+    const bw = 160, bx = Math.round(W / 2 - bw / 2), by = 140; g.fillStyle = '#5a2414'; g.fillRect(bx - 2, by - 2, bw + 4, 12); g.fillStyle = '#2a1a10'; g.fillRect(bx, by, bw, 8);
+    g.fillStyle = '#ffd36a'; g.fillRect(bx, by, Math.round(bw * loadP), 8); g.fillStyle = '#fff3c4'; g.fillRect(bx, by, Math.round(bw * loadP), 2);
+    txt('LOADING' + '...'.slice(0, 1 + ((t / 400) | 0) % 3), bx, by + 18, { col: '#cbb' }); }
+  fit(); requestAnimationFrame(drawLoading);
+  load(() => { loading = false; devPanel(); setDebug(false); fit(); requestAnimationFrame(t => { last = t; loop(t); }); }, (n, tot) => { loadP = Math.min(1, n / tot); });
 })();
