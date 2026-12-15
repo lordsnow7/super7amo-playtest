@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<!-- PROTOTYPE - NOT FOR PRODUCTION: Super 7amo World 1 (9 levels, world map, البقال shop), playable in the browser -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>Super 7amo · World 1 Cairo</title>
+<meta name="claude:search" content="Super 7amo World 1: a playable pixel-art platformer set in Cairo. Walk the world map, play nine levels (street, metro, rooftops, the bride's house, sewers, streets by dusk and night, sewers again and a boss), buy extra lives at the grocer's shop and save progress. Plays full screen with keyboard, gamepad or an on-screen controller.">
+<style>
+/* The page is the game: black around the screen, a handheld-style controller under it on a phone held upright,
+   see-through buttons over the picture when the phone is turned sideways. */
+:root{color-scheme:dark;--cu:#d9874a;--btn:#2b2b33;--ink:#e9e3d6;--d:min(58px,14vw);--ab:min(74px,18vw)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#000;overflow:hidden;overscroll-behavior:none}
+body{color:var(--ink);font:15px/1.4 system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#stage{flex:1 1 auto;width:100%;display:flex;align-items:center;justify-content:center;min-height:0}
+canvas{display:block;image-rendering:pixelated;background:#000}
+#fs{position:fixed;top:calc(8px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));z-index:5;width:40px;height:40px;border-radius:10px;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:20px;cursor:pointer;opacity:.7}
+#fs:hover{opacity:1}
+/* controller */
+#pad{display:none;width:100%;max-width:560px;padding:10px 12px 18px;justify-content:space-between;align-items:center;gap:10px;touch-action:none}
+.touch #pad{display:flex}
+.dpad{display:grid;grid-template-columns:repeat(3,var(--d));grid-template-rows:repeat(3,var(--d))}
+.dpad button{background:var(--btn);color:#9a9aa8;border:0;font-size:18px;box-shadow:inset 0 -4px 0 #18181d}
+.dpad .u{grid-area:1/2;border-radius:12px 12px 0 0}.dpad .l{grid-area:2/1;border-radius:12px 0 0 12px}.dpad .r{grid-area:2/3;border-radius:0 12px 12px 0}.dpad .d{grid-area:3/2;border-radius:0 0 12px 12px}
+.dpad .c{grid-area:2/2;background:var(--btn)}
+.mid{display:flex;flex-direction:column;gap:14px;align-items:center}
+.mid button{width:min(66px,15vw);height:24px;border-radius:12px;border:0;background:#3a3a44;color:#bbb;font:700 10px system-ui;letter-spacing:.04em;box-shadow:inset 0 -3px 0 #222}
+.ab{display:grid;grid-template-columns:var(--ab) var(--ab);grid-template-rows:calc(var(--ab)*.5) var(--ab);gap:0 8px}
+.ab button{width:var(--ab);height:var(--ab);border-radius:50%;border:0;background:var(--cu);color:#3a1708;font:800 24px system-ui;box-shadow:inset 0 -6px 0 #9d5428}
+.ab .b{grid-area:2/1}.ab .a{grid-area:1/2/3/3;align-self:start}
+#pad button.on{filter:brightness(1.35);transform:translateY(2px)}
+/* upright phone: the screen sits at the top like a handheld, the controller fills the rest */
+@media (orientation:portrait){.touch #app{justify-content:flex-start;padding-top:calc(52px + env(safe-area-inset-top))}.touch #stage{flex:0 0 auto;height:calc(100vw * 9 / 16)}.touch #pad{flex:1 1 auto;max-height:340px}}
+#logo{display:none;font:italic 900 15px system-ui;letter-spacing:.14em;color:#5a4a40;margin-top:18px}
+@media (orientation:portrait){.touch #logo{display:block}}
+/* sideways phone: buttons float over the picture */
+@media (orientation:landscape){
+  .touch #pad{position:fixed;left:0;right:0;bottom:0;max-width:none;padding:0 calc(16px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));pointer-events:none;opacity:.55}
+  .touch #pad button{pointer-events:auto}
+  .touch .mid{position:fixed;left:50%;bottom:calc(8px + env(safe-area-inset-bottom));transform:translateX(-50%);flex-direction:row}
+}
+/* test tools overlay (opened from the in-game menu) */
+#dev{position:fixed;inset:0;z-index:20;background:rgba(10,8,8,.94);overflow:auto;padding:20px max(4vw,14px);display:none;user-select:text;touch-action:auto}
+#dev.open{display:block}
+#dev h2{font:700 18px system-ui;margin:0 0 12px;color:#ffd36a}
+#dev .tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+#dev button,#dev select{font:inherit;font-size:15px;padding:9px 14px;border-radius:10px;border:2px solid var(--cu);background:#2a1710;color:#ffd9b0;cursor:pointer}
+.rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:6px 18px}
+.row{display:flex;align-items:center;gap:8px;font-size:13px}.row span{flex:none;width:9.5em;overflow:hidden;text-overflow:ellipsis}
+.row input{flex:1;accent-color:var(--cu)}.row output{width:4em;text-align:right;font-variant-numeric:tabular-nums}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:2px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stage"><canvas id="c" width="768" height="432" aria-label="Super 7amo game screen"></canvas></div>
+  <div id="logo">SUPER 7AMO</div>
+  <div id="pad">
+    <div class="dpad"><button class="u" data-k="up" aria-label="Up">▲</button><button class="l" data-k="left" aria-label="Left">◀</button><span class="c"></span><button class="r" data-k="right" aria-label="Right">▶</button><button class="d" data-k="down" aria-label="Down">▼</button></div>
+    <div class="mid"><button data-k="back" aria-label="Select / menu">SELECT</button><button data-k="start" aria-label="Start">START</button></div>
+    <div class="ab"><button class="b" data-k="run" aria-label="B: run">B</button><button class="a" data-k="jump" aria-label="A: jump">A</button></div>
+  </div>
+</div>
+<button id="fs" aria-label="Full screen" title="Full screen (F)">⛶</button>
+<div id="dev" role="dialog" aria-label="Test tools">
+  <h2>Test tools</h2>
+  <div class="tools"><select id="lvl" aria-label="Play a level"></select><button id="unlock">Unlock all 9 levels</button><button id="wipe">Reset saved progress</button><button id="devx">Close</button></div>
+  <div class="tools"><select id="view" aria-label="Screen size"></select><button id="dbg">Debug overlay: OFF</button></div>
+  <p style="font-size:13px;opacity:.8;margin:0 0 10px">The sliders change the game live. Jump heights follow the desktop adaptation guide (hop 2, stand 4, run 5 tiles). Screen size reloads the game. Debug overlay (or the G key) shows the tile grid and collision boxes. Reload to restore them.</p>
+  <div class="rows" id="tune"></div>
+</div>
+<script src="config.js"></script>
+<script src="js/levels.js"></script>
+<script src="js/art.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
