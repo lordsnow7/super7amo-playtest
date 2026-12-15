@@ -10,26 +10,34 @@
 window.CONFIG = {
   seed:            { value: 20261215, min: 1, max: 2147483646, step: 1 },
   // ---- run (px/s, px/s²)
-  walkSpeed:       { value: 140,   min: 60,   max: 260,  step: 5 },     // lab 280
+  walkSpeed:       { value: 125,   min: 60,   max: 260,  step: 5 },     // lab 280
   sprintSpeed:     { value: 200,   min: 100,  max: 320,  step: 5 },     // lab 400 (B / Shift)
-  groundAccel:     { value: 1300,  min: 300,  max: 4000, step: 50 },    // top walk speed in ~0.1 s
-  groundDecel:     { value: 1500,  min: 300,  max: 4000, step: 50 },
-  airControl:      { value: 0.65,  min: 0.2,  max: 1,    step: 0.05 },  // share of ground accel in the air
+  groundAccel:     { value: 500,  min: 300,  max: 4000, step: 50 },    // top walk speed in ~0.1 s
+  groundDecel:     { value: 625,  min: 300,  max: 4000, step: 50 },
+  airControl:      { value: 0.8,  min: 0.2,  max: 1,    step: 0.05 },  // share of ground accel in the air
+  runAccel:        { value: 215,   min: 50,   max: 4000, step: 5 },     // walk -> sprint speed-up while B is held (~0.35 s), like Mario's run ramp
+  skidDecel:       { value: 650,   min: 200,  max: 4000, step: 10 },    // turning around on the ground (Mario skids ~0.3-0.4 s)
+  runKeep:         { value: 10,    min: 0,    max: 30,   step: 1 },     // frames the run speed is kept after B is let go (NES Mario: 10)
+  objGravity:      { value: 1163.5, min: 300, max: 3000, step: 0.5 },  // pots, items, boss (not Hamo)
+  objMaxFall:      { value: 330,   min: 150,  max: 480,  step: 10 },
   iceAccel:        { value: 325,   min: 50,   max: 1500, step: 25 },    // lab 650 (slick oil / slime)
   iceDecel:        { value: 210,   min: 30,   max: 1500, step: 10 },    // lab 420
   // ---- jump (y points down, so jump speeds are negative)
-  jumpVel:         { value: -315,  min: -500, max: -150, step: 0.25 },  // standing full jump: 4 tiles (64 px)
-  sprintJumpVel:   { value: -352.3, min: -520, max: -150, step: 0.25 }, // running full jump: 5 tiles (80 px)
-  gravityUp:       { value: 775.65,  min: 300, max: 2000, step: 0.05 }, // lab 1551.3
-  gravityFall:     { value: 1163.5,  min: 300, max: 3000, step: 0.5 },  // lab 2327
+  jumpVel:         { value: -266.7,  min: -500, max: -150, step: 0.25 },  // standing full jump: 4 tiles (64 px), 0.48 s up
+  sprintJumpVel:   { value: -298.1, min: -520, max: -150, step: 0.25 }, // running full jump: 5 tiles (80 px)
+  gravityUp:       { value: 555.6,  min: 300, max: 2000, step: 0.05 }, // lab 1551.3
+  gravityFall:     { value: 1666.7,  min: 300, max: 3000, step: 0.5 },  // lab 2327
   jumpCutMult:     { value: 2,     min: 1,    max: 6,    step: 0.25 },  // gravity x this while rising with jump released (tap = ~2 tiles)
-  maxFall:         { value: 330,   min: 150,  max: 480,  step: 10 },    // stays under half a tile per tick
+  maxFall:         { value: 300,   min: 150,  max: 480,  step: 10 },    // stays under half a tile per tick
   coyoteTime:      { value: 0.1,   min: 0,    max: 0.25, step: 0.01 },
   jumpBuffer:      { value: 0.12,  min: 0,    max: 0.25, step: 0.01 },
   cornerNudge:     { value: 4,     min: 0,    max: 8,    step: 1 },     // lab 8 px head-bonk side nudge
   footClip:        { value: 3,     min: 0,    max: 6,    step: 1 },     // lab 6 px ledge catch
+  // ---- touch pad
+  padDeadZone:     { value: 0.1,   min: 0,    max: 0.3,  step: 0.01 },  // centre of the d-pad that presses nothing (share of its size)
+  padBothZone:     { value: 0.22,  min: 0,    max: 0.5,  step: 0.01 },  // thumb between B and A presses both (share of a button)
   // ---- surfaces and objects
-  springVel:       { value: -390,  min: -600, max: -200, step: 5 },     // lab -780 (~6 tiles)
+  springVel:       { value: -330,  min: -600, max: -200, step: 5 },     // lab -780 (~6 tiles)
   springHoldBoost: { value: 1.15,  min: 1,    max: 1.5,  step: 0.05 },  // holding jump on a spring
   dropThrough:     { value: 0.15,  min: 0.05, max: 0.4,  step: 0.01 },  // Down + Jump on a one-way platform
   platInheritX:    { value: 0.75,  min: 0,    max: 1,    step: 0.05 },  // platform speed kept when jumping off
@@ -53,8 +61,8 @@ window.CONFIG = {
   chandelierGravity: { value: 900, min: 300,  max: 2000, step: 50 },   // px/s^2 a falling chandelier accelerates
   fireBarSpeed:    { value: 2,     min: 0.5,  max: 5,    step: 0.1 },   // radians per second a fire bar turns (bride's house)
   potSpeed:        { value: 24,    min: 0,    max: 80,   step: 2 },
-  stompBounce:     { value: -230,  min: -400, max: -100, step: 5 },
-  stompBounceHeld: { value: -300,  min: -450, max: -100, step: 5 },
+  stompBounce:     { value: -195,  min: -400, max: -100, step: 5 },
+  stompBounceHeld: { value: -254,  min: -450, max: -100, step: 5 },
   bossSpeed:       { value: 46,    min: 10,   max: 140,  step: 2 },
   bossHp:          { value: 3,     min: 1,    max: 8,    step: 1 },
   // ---- run rules
@@ -63,3 +71,15 @@ window.CONFIG = {
   oneUpPrice:      { value: 30,    min: 5,    max: 200,  step: 5 },     // البقال shop
 };
 window.C = k => window.CONFIG[k].value;
+
+// Controls feel presets (owner 2026-12-16, after comparing NES / SNES / Game Boy / modern Mario):
+// 'mario' = weight like Mario (0.25 s to walk speed, little slide, hang then fall 3x harder, run kept 10 frames),
+// same 4 / 5 tile jump heights and about the same jump length. 'old' = the v7.7 numbers. The test tools switch them.
+window.FEEL_PRESETS = {
+  mario: {},
+  old: { walkSpeed: 140, groundAccel: 1300, groundDecel: 1500, airControl: 0.65, runAccel: 1300, skidDecel: 1500, runKeep: 0,
+    jumpVel: -315, sprintJumpVel: -352.3, gravityUp: 775.65, gravityFall: 1163.5, maxFall: 330, springVel: -390, stompBounce: -230, stompBounceHeld: -300 },
+};
+for (const k in FEEL_PRESETS.old) FEEL_PRESETS.mario[k] = CONFIG[k].value;
+(function () { let f = 'mario'; try { f = localStorage.getItem('s7_feel') || 'mario'; } catch (e) { } if (!FEEL_PRESETS[f]) f = 'mario';
+  window.FEEL = f; for (const k in FEEL_PRESETS[f]) CONFIG[k].value = FEEL_PRESETS[f][k]; })();

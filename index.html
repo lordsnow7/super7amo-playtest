@@ -22,6 +22,8 @@ canvas{display:block;image-rendering:pixelated;background:#000}
 /* controller */
 #pad{display:none;width:100%;max-width:560px;padding:10px 12px 18px;justify-content:space-between;align-items:center;gap:10px;touch-action:none}
 .touch #pad{display:flex}
+.dpad,.ab{padding:12px;margin:-12px;touch-action:none}
+.dpad button,.ab button{pointer-events:none}
 .dpad{display:grid;grid-template-columns:repeat(3,var(--d));grid-template-rows:repeat(3,var(--d))}
 .dpad button{background:var(--btn);color:#9a9aa8;border:0;font-size:18px;box-shadow:inset 0 -4px 0 #18181d}
 .dpad .u{grid-area:1/2;border-radius:12px 12px 0 0}.dpad .l{grid-area:2/1;border-radius:12px 0 0 12px}.dpad .r{grid-area:2/3;border-radius:0 12px 12px 0}.dpad .d{grid-area:3/2;border-radius:0 0 12px 12px}
@@ -39,7 +41,7 @@ canvas{display:block;image-rendering:pixelated;background:#000}
 /* sideways phone: buttons float over the picture */
 @media (orientation:landscape){
   .touch #pad{position:fixed;left:0;right:0;bottom:0;max-width:none;padding:0 calc(16px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));pointer-events:none;opacity:.55}
-  .touch #pad button{pointer-events:auto}
+  .touch #pad button,.touch #pad .dpad,.touch #pad .ab{pointer-events:auto}
   .touch .mid{position:fixed;left:50%;bottom:calc(8px + env(safe-area-inset-bottom));transform:translateX(-50%);flex-direction:row}
 }
 /* test tools overlay (opened from the in-game menu) */
@@ -68,7 +70,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 <div id="dev" role="dialog" aria-label="Test tools">
   <h2>Test tools</h2>
   <div class="tools"><select id="lvl" aria-label="Play a level"></select><button id="unlock">Unlock all 9 levels</button><button id="wipe">Reset saved progress</button><button id="devx">Close</button></div>
-  <div class="tools"><select id="view" aria-label="Screen size"></select><button id="dbg">Debug overlay: OFF</button></div>
+  <div class="tools"><select id="feel" aria-label="Controls feel"><option value="mario">Controls: Mario-style (new)</option><option value="old">Controls: old (v7.7)</option></select><select id="view" aria-label="Screen size"></select><button id="dbg">Debug overlay: OFF</button></div>
   <p style="font-size:13px;opacity:.8;margin:0 0 10px">The sliders change the game live. Jump heights follow the desktop adaptation guide (hop 2, stand 4, run 5 tiles). Screen size reloads the game. Debug overlay (or the G key) shows the tile grid and collision boxes. Reload to restore them.</p>
   <div class="rows" id="tune"></div>
 </div>

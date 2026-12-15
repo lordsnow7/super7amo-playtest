@@ -23,15 +23,35 @@
 
   // ------------------------------------------------------------------ input (keyboard, touch pad, gamepad)
   const held = {}, hit = {};
-  const KM = { ArrowLeft: ['left'], a: ['left'], A: ['left'], ArrowRight: ['right'], d: ['right'], D: ['right'], ArrowUp: ['up'], w: ['up'], W: ['up'],
+  const KM = { ArrowLeft: ['left'], a: ['left'], A: ['left'], ArrowRight: ['right'], d: ['right'], D: ['right'], ArrowUp: ['up', 'jup'], w: ['up', 'jup'], W: ['up', 'jup'],
     ArrowDown: ['down'], s: ['down'], S: ['down'], ' ': ['jump'], z: ['jump'], Z: ['jump'], k: ['jump'], K: ['jump'], Shift: ['run'], x: ['run'], X: ['run'], j: ['run'], J: ['run'],
     Enter: ['start'], Escape: ['back'], p: ['start'], P: ['start'], Backspace: ['back'] };
   const press = (k, on) => { if (on && !held[k]) hit[k] = true; held[k] = on; };
   addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return; const m = KM[e.key]; if (m) { m.forEach(k => press(k, true)); e.preventDefault(); }
     if (e.key === 'm' || e.key === 'M') { muted = !muted; } if (e.key === 'g' || e.key === 'G') setDebug(!debugOn); if (e.key === 'f' || e.key === 'F') toggleFS(); unlockAudio(); });
   addEventListener('keyup', e => { const m = KM[e.key]; if (m) m.forEach(k => press(k, false)); });
-  document.querySelectorAll('#pad button').forEach(b => { const ks = b.dataset.k.split(','); const on = v => e => { e.preventDefault(); ks.forEach(k => press(k, v)); b.classList.toggle('on', v); if (v) unlockAudio(); };
-    b.addEventListener('pointerdown', on(true)); b.addEventListener('pointerup', on(false)); b.addEventListener('pointercancel', on(false)); b.addEventListener('pointerleave', on(false)); });
+  // touch pad: the d-pad and the A/B pair are each ONE zone that follows the thumb, so a thumb can roll from left to
+  // right, into diagonals, or from B onto A (both held in the middle) without lifting. Up on the pad does not jump.
+  addEventListener('blur', () => { for (const k in held) held[k] = false; padPrev = {}; });   // no stuck keys after a tab switch
+  function zone(el, keysAt) {
+    const ptr = new Map(), btns = [...el.querySelectorAll('button')];
+    const sync = () => { const on = new Set(); for (const ks of ptr.values()) ks.forEach(k => on.add(k));
+      for (const k of el.dataset.keys.split(',')) if (on.has(k) !== !!held[k]) press(k, on.has(k));
+      btns.forEach(b => b.classList.toggle('on', b.dataset.k.split(',').some(k => on.has(k)))); };
+    const upd = e => { e.preventDefault(); const r = el.getBoundingClientRect(); ptr.set(e.pointerId, keysAt((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height, r)); sync(); };
+    el.addEventListener('pointerdown', e => { unlockAudio(); try { el.setPointerCapture(e.pointerId); } catch (er) { } upd(e); });
+    el.addEventListener('pointermove', e => { if (ptr.has(e.pointerId)) upd(e); });
+    const end = e => { ptr.delete(e.pointerId); sync(); }; el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end); el.addEventListener('lostpointercapture', end);
+  }
+  { const dp = document.querySelector('#pad .dpad'), ab = document.querySelector('#pad .ab');
+    if (dp) { dp.dataset.keys = 'left,right,up,down'; zone(dp, (x, y) => { const dx = x - 0.5, dy = y - 0.5, k = [];   // 8 directions, small dead centre
+      if (Math.hypot(dx, dy) < C('padDeadZone')) return k; const a = Math.atan2(dy, dx) * 180 / Math.PI;   // 0 = right, 90 = down
+      if (a > -67.5 && a < 67.5) k.push('right'); if (a > 112.5 || a < -112.5) k.push('left'); if (a > 22.5 && a < 157.5) k.push('down'); if (a < -22.5 && a > -157.5) k.push('up'); return k; }); }
+    if (ab) { ab.dataset.keys = 'run,jump'; zone(ab, (x, y, r) => { const bA = ab.querySelector('.a').getBoundingClientRect(), bB = ab.querySelector('.b').getBoundingClientRect(), px = r.left + x * r.width, py = r.top + y * r.height;
+      const dA = Math.hypot(px - (bA.left + bA.width / 2), py - (bA.top + bA.height / 2)), dB = Math.hypot(px - (bB.left + bB.width / 2), py - (bB.top + bB.height / 2));
+      return Math.abs(dA - dB) < bA.width * C('padBothZone') ? ['run', 'jump'] : dA < dB ? ['jump'] : ['run']; }); }   // between the two = both
+    document.querySelectorAll('#pad .mid button').forEach(b => { const on = v => e => { e.preventDefault(); press(b.dataset.k, v); b.classList.toggle('on', v); if (v) unlockAudio(); };
+      b.addEventListener('pointerdown', on(true)); b.addEventListener('pointerup', on(false)); b.addEventListener('pointercancel', on(false)); b.addEventListener('pointerleave', on(false)); }); }
   let padPrev = {};
   let pollPad = function () {
     let gp = null; try { gp = navigator.getGamepads ? [...navigator.getGamepads()].find(p => p) : null; } catch (e) { pollPad = () => { }; return; } if (!gp) return;
@@ -114,8 +134,8 @@
     o.x = dx > 0 ? cx * B - o.w : (cx + 1) * B; o.hitX = true;
   }
   function collideY(o, dy, isHero) {
-    o.y += dy; if (!dy) return;
-    const x0 = Math.floor(o.x / B), x1 = Math.floor((o.x + o.w - 1) / B), cy = dy > 0 ? Math.floor((o.y + o.h - 1) / B) : Math.floor(o.y / B);
+    o.y += dy; if (!dy) return; // feet resting on a floor edge: any push down (even 0.1 px) counts as touching it, so ground is steady
+    const x0 = Math.floor(o.x / B), x1 = Math.floor((o.x + o.w - 1) / B), cy = dy > 0 ? Math.floor((o.y + o.h - 0.001) / B) : Math.floor(o.y / B);
     const hits = []; for (let cx = x0; cx <= x1; cx++) if (solid(cx, cy)) hits.push(cx);
     if (!hits.length) return;
     if (dy > 0) { o.y = cy * B - o.h; o.vy = 0; o.ground = true; return; }
@@ -151,13 +171,14 @@
   function die() { const h = hero; if (h.dead || state !== 'level') return; runDeaths++; h.dead = true; h.deadT = 0; h.vy = -280; h.vx = 0; sfx('die'); }
   function addCoin(n = 1) { save.coins += n; runScore += 100 * n; sfx('coin'); }
   function heroStep() {
-    const h = hero, jHeld = held.jump || held.up, jHit = hit.jump || hit.up;
+    const h = hero, jHeld = held.jump || held.jup, jHit = hit.jump || hit.jup; // keyboard Up/W also jumps; touch and gamepad Up never do
     if (h.dead) { h.vy = Math.min(h.vy + C('gravityFall') * DT, C('maxFall')); h.y += h.vy * DT; h.deadT += DT; return; }
-    const walk = C('walkSpeed'), max = held.run ? C('sprintSpeed') : walk, dir = (held.right ? 1 : 0) - (held.left ? 1 : 0);
-    let acc = h.slick ? C('iceAccel') : C('groundAccel'), dec = h.slick ? C('iceDecel') : C('groundDecel');
-    if (!h.ground) { acc *= C('airControl'); dec *= C('airControl') * 0.5; }
+    const dir = (held.right ? 1 : 0) - (held.left ? 1 : 0); if (held.run) h.lastRun = tick;   // like NES Mario, run speed lasts runKeep frames after B is let go
+    const walk = C('walkSpeed'), max = tick - (h.lastRun ?? NEVER) <= C('runKeep') ? C('sprintSpeed') : walk;
+    let acc = h.slick ? C('iceAccel') : C('groundAccel'), dec = h.slick ? C('iceDecel') : C('groundDecel'), racc = h.slick ? C('iceAccel') : C('runAccel'), skid = h.slick ? C('iceDecel') : C('skidDecel');
+    if (!h.ground) { acc *= C('airControl'); racc *= C('airControl'); dec *= C('airControl') * 0.5; skid = Math.max(acc, dec); }
     h.skid = tick - h.lastGround <= 3 && dir !== 0 && h.vx * dir < 0 && Math.abs(h.vx) > C('skidMinSpeed'); if (tick - h.lastGround <= 3) h.ph = (h.ph || 0) + Math.max(Math.abs(h.vx) / walk, 0.35) * C('runAnimFps') * DT; // run frames follow speed
-    if (dir) { h.face = dir; if (h.vx * dir < 0) h.vx += dir * Math.max(acc, dec) * DT; else if (Math.abs(h.vx) < max) h.vx = Math.min(max, Math.abs(h.vx) + acc * DT) * dir; else h.vx = dir * Math.max(max, Math.abs(h.vx) - dec * DT); }
+    if (dir) { h.face = dir; if (h.vx * dir < 0) h.vx += dir * skid * DT; else if (Math.abs(h.vx) < max) h.vx = Math.min(max, Math.abs(h.vx) + (Math.abs(h.vx) < walk ? acc : racc) * DT) * dir; else h.vx = dir * Math.max(max, Math.abs(h.vx) - dec * DT); }
     else { const s = Math.sign(h.vx); h.vx = s * Math.max(0, Math.abs(h.vx) - dec * DT); }
     // jump: buffer + coyote counted in whole ticks
     if (h.ground && h.vy >= 0) h.lastGround = tick;
@@ -206,7 +227,7 @@
       if (it.got) continue;
       if (it.rise > 0) { const d = Math.min(it.rise, 30 * DT); it.y -= d; it.rise -= d; if (it.rise <= 0) it.vx = C('kosharySpeed') * (h.x + h.w / 2 > it.x + 7 ? -1 : 1); }
       else { const o = { x: it.x, y: it.y, w: 14, h: 14, vy: 0, ground: false, hitX: false }, pb = o.y + o.h;
-        it.vy = Math.min(it.vy + C('gravityFall') * DT, C('maxFall'));
+        it.vy = Math.min(it.vy + C('objGravity') * DT, C('objMaxFall'));
         collideX(o, it.vx * DT, false); if (o.hitX) it.vx *= -1; collideY(o, it.vy * DT, false);
         if (o.ground) it.vy = 0; else if (it.vy >= 0 && landPlat(o, pb)) it.vy = 0;
         it.x = o.x; it.y = o.y; if (it.y > worldH) { it.got = true; continue; } }
@@ -228,7 +249,7 @@
       const o = { x: p.x + 2, y: p.y + 3, w: 12, h: 13, vy: 0, ground: false, hitX: false };
       if (p.plat) { o.x += p.plat.dx; o.y += p.plat.dy; }
       const pb = o.y + o.h;
-      p.vy = Math.min(p.vy + C('gravityFall') * DT, C('maxFall')); o.vy = p.vy;
+      p.vy = Math.min(p.vy + C('objGravity') * DT, C('objMaxFall')); o.vy = p.vy;
       collideX(o, p.vx * DT, false); if (o.hitX) p.vx *= -1;
       collideY(o, p.vy * DT, false);
       p.plat = null; if (!o.ground && p.vy >= 0) { const pl = landPlat(o, pb); if (pl) p.plat = pl; }
@@ -239,7 +260,7 @@
       if (h.dead || state !== 'level') continue;
       if (h.x < p.x + 14 && h.x + h.w > p.x + 2 && h.y < p.y + 16 && h.y + h.h > p.y + 4) {
         // stomp box (the hero's feet, falling) wins over the hurt box
-        if (h.vy > 0 && h.y + h.h - h.vy * DT <= p.y + 9) { p.dead = DT; h.vy = (held.jump || held.up) ? C('stompBounceHeld') : C('stompBounce'); h.ground = false; stompScore(h); sfx('stomp'); }
+        if (h.vy > 0 && h.y + h.h - h.vy * DT <= p.y + 9) { p.dead = DT; h.vy = (held.jump || held.jup) ? C('stompBounceHeld') : C('stompBounce'); h.ground = false; stompScore(h); sfx('stomp'); }
         else hurt();
       }
     }
@@ -268,7 +289,7 @@
     if (b.deadT) { b.deadT += DT; return; }
     b.inv -= DT; b.jumpT -= DT;
     const dir = Math.sign(h.x - b.x) || b.face; b.face = dir; b.vx = dir * C('bossSpeed') * (1 + (C('bossHp') - b.hp) * 0.35);
-    b.vy = Math.min(b.vy + C('gravityFall') * DT, C('maxFall'));
+    b.vy = Math.min(b.vy + C('objGravity') * DT, C('objMaxFall'));
     if (b.ground && b.jumpT <= 0) { b.vy = -330; b.jumpT = 1.4 + rnd() * 1.4; }
     const pb = b.y + b.h; b.ground = false; b.hitX = false; collideX(b, b.vx * DT, false); collideY(b, b.vy * DT, false); void pb;
     if (h.dead || state !== 'level') return;
@@ -587,6 +608,8 @@
     const vs = document.getElementById('view'); vs.innerHTML = VIEW.list.map(([w, h], i) => `<option value="${i}" ${i === VIEW.i ? 'selected' : ''}>Screen ${w} x ${h}${i === 1 ? ' (guide default)' : ''}</option>`).join('');
     vs.onchange = e => { try { localStorage.setItem('s7_view', e.target.value); } catch (er) { } location.reload(); };
     document.getElementById('dbg').onclick = () => setDebug(!debugOn);
+    const fe = document.getElementById('feel'); fe.value = FEEL;   // controls feel: switches the preset and the sliders now, remembered on this device
+    fe.onchange = e => { const f = e.target.value; try { localStorage.setItem('s7_feel', f); } catch (er) { } window.FEEL = f; for (const k in FEEL_PRESETS[f]) { CONFIG[k].value = FEEL_PRESETS[f][k]; const r = document.getElementById('t_' + k); if (r) { r.value = CONFIG[k].value; document.getElementById('v_' + k).textContent = CONFIG[k].value; } } e.target.blur(); };
     const box = document.getElementById('tune'); box.innerHTML = Object.entries(CONFIG).filter(([k]) => k !== 'seed').map(([k, v]) => `<label class="row"><span>${k}</span><input type="range" id="t_${k}" min="${v.min}" max="${v.max}" step="${v.step}" value="${v.value}"><output id="v_${k}">${v.value}</output></label>`).join('');
     for (const k in CONFIG) { const r = document.getElementById('t_' + k); if (r) r.oninput = e => { CONFIG[k].value = +e.target.value; document.getElementById('v_' + k).textContent = e.target.value; }; }
   }
@@ -595,7 +618,7 @@
   window.T = {
     get state() { return state; }, get L() { return L; }, get hero() { return hero; }, get save() { return save; }, get cam() { return cam; }, get camY() { return camY; }, get map() { return map; },
     startLevel, setState, persist, held, hit, LEVELS,
-    run(n, keys) { for (let i = 0; i < n; i++) { if (keys) { const k = typeof keys === 'function' ? keys(i) : keys; for (const q of ['left', 'right', 'jump', 'run', 'down', 'up']) { const v = !!k[q]; if (v && !held[q]) hit[q] = true; held[q] = v; } } update(); tick++; for (const q in hit) hit[q] = false; } },
+    run(n, keys) { for (let i = 0; i < n; i++) { if (keys) { const k = typeof keys === 'function' ? keys(i) : keys; for (const q of ['left', 'right', 'jump', 'run', 'down', 'up', 'jup']) { const v = !!(q === 'jup' ? k.up : k[q]); if (v && !held[q]) hit[q] = true; held[q] = v; } } update(); tick++; for (const q in hit) hit[q] = false; } },
     frame() { render(); },
 
     // snapshot / restore of the whole play state, for the route-finding check (planner in the QA script)
@@ -616,7 +639,7 @@
     measureJump(mode) { if (mode === true) mode = 'sprint'; if (!mode) mode = 'walk'; startLevel(0); const G = L.GY;
       for (let y = 0; y < L.h; y++) for (let x = 0; x < 80; x++) L.grid[y][x] = y === G ? 'G' : y > G ? 'F' : ''; L.springs = []; L.items = []; L.P = []; const h = hero; setSize(true); h.x = 40; h.y = G * B - h.h; for (const p of L.pots) p.dead = 99;
       const sprint = mode === 'sprint', mv = mode !== 'stand';
-      this.run(40, { right: mv, run: sprint }); const x0 = h.x, y0 = h.y; let apex = 0, n = 0;
+      this.run(70, { right: mv, run: sprint }); const x0 = h.x, y0 = h.y; let apex = 0, n = 0;
       this.run(1, { right: mv, run: sprint, jump: true });
       while (n < 200) { this.run(1, { right: mv, run: sprint, jump: mode !== 'tap' }); n++; apex = Math.max(apex, y0 - h.y); if (h.ground) break; }
       for (const k in held) held[k] = false; return { apex: +(apex / B).toFixed(2), dist: +((h.x - x0) / B).toFixed(2), air: +((n + 1) / 60).toFixed(3) }; },
