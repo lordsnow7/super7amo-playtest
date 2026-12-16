@@ -18,6 +18,7 @@
     'street/g4': ['ground_top', 'ground_fill'],
     'street/n2': ['ful_cart', 'news_1', 'news_2', 'news_3', 'news_4'],
     'street/n4': ['sign_0', 'sign_1', 'sign_2'],
+    'gags/g4': ['garage', 'kiosk', 'graffiti_bol', 'no_smoking', 'sewer_plaque', 'water_sign', 'manhole', 'moto_sign', 'st_masr', 'st_gada', 'st_eye', 'st_mahlak', 'bub_ana', 'bub_shokok', 'bub_hamd', 'bub_satr', 'aunt1', 'aunt2', 'bride_npc', 'bub_aqbalek', 'bub_emta', 'bub_groom', 'bub_lolo', 'bub_qesma'],   // Egyptian street-sign gags (owner 2026-12-16)
     'metro/m4': ['floor_top', 'floor_fill', 'brick', 'ceil_brick', 'hazard', 'cap_l', 'cap_r', 'shaft', 'base', 'wall', 'earth', 'lamp', 'sign_metro', 'sign_exit', 'bench', 'turnstile', 'bin', 'clock', 'pipe_run', 'wall_tall'],
     'roofs/r4': ['skyline', 'roof', 'building', 'roof_stubs'],
     'sewer/s4': ['floor', 'brick', 'ceil', 'wall', 'wall_l', 'wall_r', 'wall_lr', 'water0', 'water1', 'chunk_a', 'chunk_b', 'chunk_c',
@@ -51,6 +52,7 @@
     metro: (r, g, b) => [r * 0.5, g * 0.5, b * 0.52],
     metroBack: (r, g, b) => mix([r, g, b], [30, 40, 92], 0.45).map(v => v * 0.48),
     teal: (r, g, b) => mix([r, g, b], [40, 120, 128], 0.35).map(v => v * 0.85),
+    far: (r, g, b) => mix([r, g, b], [205, 196, 178], 0.16).map(v => v * 0.9),   // street gags set back from the road
     dim: (r, g, b) => [r * 0.78, g * 0.78, b * 0.82],
   };
   const vcache = {};
@@ -114,6 +116,21 @@
     }
     return out;
   }
+  // gags: put the big Egyptian sign props first, every 'step' tiles from 'x0', where they fit; autoDecor then skips their spans
+  function gagDecor(L, keys, x0, step) { const out = []; let n = 0;
+    for (let x = x0; x < L.w - 8; x += step) for (let d = 0; d < 10; d++) { const k = keys[n % keys.length], [w, h] = size(L.img[k]);
+      if (propFits(L, (x + d) * B, L.GY * B - h, w, h, true) && solidAround(L, x + d, w)) { out.push([x + d, k]); n++; break; } }
+    return out; }
+  const solidAround = (L, x, w, m = 5) => { for (let c = Math.floor(x) - m; c <= Math.ceil(x + w / B) + m; c++) if (!L.grid[L.GY] || L.grid[L.GY][c] !== 'G' || (L.pits || []).some(([a, b]) => c >= a && c <= b)) return false; return true; };
+  const clear = (list, taken) => list.filter(([x, k]) => !taken.some(([tx, tk]) => x * B < tx * B + tkW(tk) + 8 && tx * B < x * B + 48));
+  let tkW = () => 0;
+  const noCoins = (L, px, py, w, h) => !(L.coins || []).some(c => { const cx = c.tx !== undefined ? c.tx * B : c.x, cy = c.row !== undefined ? c.row * B : c.y; return cx + 12 > px - 4 && cx < px + w + 4 && cy + 14 > py - 4 && cy < py + h + 4; }); // a gag's words stay readable
+
+  // microbus-style stickers on the copper pipes ("عاش يا مصر", "يا جدع يا سواق", the evil eye, "على مهلك"): two pipes in three
+  // get one, the biggest that fits the pipe's height, so every pipe tells a little joke
+  function stickers(L, tint) { for (const k of ['st_masr', 'st_gada', 'st_eye', 'st_mahlak']) L.img[k] = tint ? V('gags/' + k, tint) : im['gags/' + k]; }
+  function pipeDeco(L, x, y, px, py, rows) { if (!L.img.st_masr) stickers(L, L.stTint || (L.theme === 'sewer' ? 'teal' : '')); if ( (x * 7) % 3 === 0) return; const ks = ['st_masr', 'st_eye', 'st_gada', 'st_mahlak'], room = rows * B - 3;
+    for (let j = 0; j < ks.length; j++) { const k = ks[(x + j) % ks.length], i = L.img[k], [w, h] = size(i); if (h <= room) { D(i, px + 16 - w / 2, py + B + 2 + Math.max(0, Math.min(6, (room - h) / 2))); return; } } }
 
   // ======================================================================= themes
   const THEMES = {};
@@ -131,11 +148,18 @@
         C: V('common/block_cracked', itT), Q: V('common/qblock', lk === 'night' ? 'nightPlay' : ''), U: V('common/qblock_used', itT),
         pipe_top: V('common/pipe_top', itT), pipe_body: V('common/pipe_body', itT),
         shrub_s: V('street/shrub_s', itT), shrub_m: V('street/shrub_m', itT), shrub_l: V('street/shrub_l', itT),
-        ful_cart: V('street/ful_cart', gT), sign_0: V('street/sign_0', gT), sign_1: V('street/sign_1', gT), sign_2: V('street/sign_2', gT),
+        ful_cart: V('street/ful_cart', gT), garage: V('gags/garage', gT ? 'far+' + gT : 'far'), moto_sign: V('gags/moto_sign', gT ? 'far+' + gT : 'far'), kiosk: V('gags/kiosk', gT ? 'far+' + gT : 'far'), sign_0: V('street/sign_0', gT), sign_1: V('street/sign_1', gT), sign_2: V('street/sign_2', gT),
         cloud_s: V('common/cloud_s', bgT ? 'B+' + bgT : 'B'), cloud_m: V('common/cloud_m', bgT ? 'B+' + bgT : 'B'), cloud_l: V('common/cloud_l', bgT ? 'B+' + bgT : 'B'),
       };
       L.midBase = baseColour(L.img.mid, lk === 'night' ? '#1b2238' : lk === 'dusk' ? '#c98458' : '#e0b46e');
-      L.decor = autoDecor(L, ['shrub_s', 'shrub_m', 'shrub_l', 'shrub_m', 'sign_0', 'shrub_l', 'sign_1', 'sign_2'], 7, 15, L.id * 97);
+      // gags: a kiosk with its "ممنوع الشكك" cardboard and a garage door "جراج خاص ممنوع الوقوف", taking turns along the street
+      const gags = gagDecor(L, L.id % 2 ? ['kiosk', 'garage'] : ['garage', 'kiosk'], 14, 34); tkW = k => size(L.img[k])[0];
+      // next to each garage, the real metal plate "ممنوع مرور الموتوسيكلات" on its pole
+      for (const want of ['garage', 'kiosk']) { if (gags.some(([, k]) => k === 'moto_sign')) break; // beside a garage, else (no room there) beside a kiosk
+      for (const [gx, gk] of gags.slice()) if (gk === want) { const [w, h] = size(L.img.moto_sign), sw = w * 0.85;
+        for (const x of [gx + size(L.img[want])[0] * 0.85 / B + 0.6, gx - sw / B - 0.6]) if (propFits(L, x * B, L.GY * B - h * 0.85 - 6, sw, h * 0.85, true) && solidAround(L, x, sw, 3) && !gags.some(([ox, ok]) => ok !== want && Math.abs(ox - x) < 5)) { gags.push([x, 'moto_sign']); break; } } }
+      stickers(L, itT);
+      L.decor = gags.concat(clear(autoDecor(L, ['shrub_s', 'shrub_m', 'shrub_l', 'shrub_m', 'sign_0', 'shrub_l', 'sign_1', 'sign_2'], 7, 15, L.id * 97), gags));
       const rnd = seeded(L.id * 13); L.clouds = []; for (let x = 0; x < 1600; x += 70 + rnd() * 90) L.clouds.push({ x, y: rnd() * 60, k: ['cloud_s', 'cloud_m', 'cloud_l'][Math.floor(rnd() * 3)] });
       L.stars = []; for (let i = 0; i < 80; i++) L.stars.push([rnd() * W, rnd() * VH * 0.6, rnd() < 0.2]);
     },
@@ -151,8 +175,13 @@
       strip(L.img.mid, 0.4, mb - size(L.img.mid)[1]);
       g.fillStyle = L.midBase; g.fillRect(0, Math.round(mb) - 1, W, VH);
     },
-    decor(L) { toWorld(); for (const [x, k] of L.decor) { const i = L.img[k], [w, h] = size(i); if (vis(x * B, w)) D(i, x * B - R.cam, L.GY * B - h); } },
+    decor(L) { toWorld(); for (const [x, k] of L.decor) { const i = L.img[k], [w, h] = size(i), back = k === 'garage' || k === 'kiosk' || k === 'moto_sign', sc = back ? 0.85 : 1; // gag buildings stand set back on the sand
+      if (vis(x * B, w)) D(i, x * B - R.cam, L.GY * B - h * sc - (back ? 6 : 0), sc); } },
     tile(L, t) { return L.img[t]; },
+    pipeDeco,
+    // the kiosk man calls out "مفيش شكك يا أستاذ!" the first time Hamo stands at his counter
+    talk(L, h) { const cx = h.x + h.w / 2; for (const [x, k] of L.decor) { if (k !== 'kiosk') continue; const [w, ih] = size(L.img.kiosk), x0 = x * B, x1 = x0 + w * 0.85;
+      if (cx > x0 && cx < x1 && h.ground) return ['bub_shokok', x0 + w * 0.85 * 0.55 - 52, L.GY * B - ih * 0.85 - 6 - 30, 'k' + x]; } },
   };
 
   // ---- METRO (1-2): earth above, tiled wall standing on the platform floor, ceiling rows in the grid
@@ -162,7 +191,7 @@
       L.img = { earth: V('metro/earth', 'metro'), wall: V('metro/wall_tall', 'metro'), G: V('metro/floor_top', 'dim'), F: V('metro/floor_fill', 'metro'), T: V('metro/brick', 'dim'), X: V('common/block_lime', 'dim'), c: V('metro/ceil_brick', 'metro'),
         C: V('common/block_cracked', 'dim'), Q: im['common/qblock'], U: im['common/qblock_used'], hazard: V('metro/hazard', 'dim'),
         pipe_top: V('common/pipe_top', 'dim'), pipe_body: V('common/pipe_body', 'dim'),
-        lamp: im['metro/lamp'], sign_metro: V('metro/sign_metro', 'dim'), sign_exit: V('metro/sign_exit', 'dim'), bench: V('metro/bench', bk), turnstile: V('metro/turnstile', bk), bin: V('metro/bin', bk), clock: V('metro/clock', bk), pipe_run: V('metro/pipe_run', bk) };
+        lamp: im['metro/lamp'], sign_metro: V('metro/sign_metro', 'dim'), sign_exit: V('metro/sign_exit', 'dim'), bench: V('metro/bench', bk), turnstile: V('metro/turnstile', bk), bin: V('metro/bin', bk), clock: V('metro/clock', bk), pipe_run: V('metro/pipe_run', bk), graffiti_bol: V('gags/graffiti_bol', 'dim'), no_smoking: V('gags/no_smoking', 'dim') }; stickers(L, 'dim');
       // wall_tall = the station wall built up to the ceiling with its own tiles (208 px: floor to the 2-row ceiling of a
       // one-screen-tall level); the ledge band of the original wall sits 128 px above the floor
       const wt = L.GY * B - 208, ledge = L.GY * B - 128, top = (L.ceil || 2) * B;
@@ -171,6 +200,12 @@
       for (let x = 14; x < L.w - 6; x += 37) { const [w, h] = size(L.img.clock); if (propFits(L, x * B, ledge + 20, w, h)) P.push([x, ledge + 20, 'clock']); }
       for (let x = 3; x < L.w; x += 9) P.push([x, top, 'lamp']);                // lamps hang from the ceiling
       if (L.goal) P.push([L.goal.x - 1.5, ledge + 18, 'sign_exit']);
+      // gags baked INTO the wall picture (two wall repeats), so they stay glued to the wall as it scrolls: sprayed "ممنوع التبول"
+      // on the plain tiles right of an arch, the official no-smoking plate (fine 250 pounds) on the next repeat's plain tiles
+      { const wl = L.img.wall, d = wl.den || 1, c = document.createElement('canvas'); c.width = wl.width * 2; c.height = wl.height; const x = c.getContext('2d');
+        x.drawImage(wl, 0, 0); x.drawImage(wl, wl.width, 0);
+        for (const [k, cx] of [['graffiti_bol', 131], ['no_smoking', 350 + 212]]) { const i = L.img[k], [w, h] = size(i); x.drawImage(i, Math.round((cx - w / 2) * d), Math.round((141 - h / 2) * d), Math.round(w * d), Math.round(h * d)); }
+        c.den = d; L.img.wall = c; }
       L.props = P; L.wt = wt;
     },
     bg(L) {
@@ -182,6 +217,10 @@
     },
     decor(L) { toWorld(); for (const [x, y, k] of L.props) { const i = L.img[k], [w, h] = size(i); if (vis(x * B, w)) D(i, x * B - R.cam, y === 'floor' ? L.GY * B - h : y); } },
     pits(L) { for (const [a, b] of L.pits) for (let x = a; x <= b; x++) if (vis(x * B, B)) D(L.img.hazard, x * B - R.cam, L.GY * B + 8); },
+    pipeDeco,
+    // passing a "ممنوع التبول" or a no-smoking plate on the wall, Hamo (cigarette in mouth) says "مش أنا!" - once per sign
+    talk(L, h) { const ww = size(L.img.wall)[0], u = h.x + h.w / 2 - R.cam + R.cam * 0.5, n = Math.floor(u / ww), m = u - n * ww;
+      for (const [c, id] of [[131, 'g'], [562, 's']]) if (m > c - 90 && m < c - 50) return ['bub_ana', null, null, id + n]; },
     post(L) { // warm lamp light
       const g = R.g, fy = L.GY * B; g.save(); g.globalCompositeOperation = 'lighter';
       for (const [x, y, k] of L.props) { if (k !== 'lamp') continue; const cx = x * B - R.cam + 11, ty = y + 21; if (cx < -60 || cx > W + 60) continue; const fl = 0.92 + 0.08 * Math.sin(R.tick / 13 + x);
@@ -194,7 +233,8 @@
 
   // ---- ROOFTOPS (1-3, vertical tower). The building is drawn at world x = L.bx (its top slab is the goal roof).
   THEMES.roofs = {
-    prep(L) { L.img = { skyline: im['roofs/skyline'], roof: im['roofs/roof'], building: im['roofs/building'], roof_stubs: im['roofs/roof_stubs'], T: im['common/block_brick'], X: im['common/block_sand'], Q: im['common/qblock'], U: im['common/qblock_used'], C: im['common/block_cracked'], pipe_top: im['common/pipe_top'], pipe_body: im['common/pipe_body'], cloud_s: im['common/cloud_s'], cloud_m: im['common/cloud_m'], cloud_l: im['common/cloud_l'] };
+    pipeDeco,
+    prep(L) { L.stTint = ''; L.img = { skyline: im['roofs/skyline'], roof: im['roofs/roof'], building: im['roofs/building'], roof_stubs: im['roofs/roof_stubs'], T: im['common/block_brick'], X: im['common/block_sand'], Q: im['common/qblock'], U: im['common/qblock_used'], C: im['common/block_cracked'], pipe_top: im['common/pipe_top'], pipe_body: im['common/pipe_body'], cloud_s: im['common/cloud_s'], cloud_m: im['common/cloud_m'], cloud_l: im['common/cloud_l'] };
       const rnd = seeded(31); L.clouds = []; for (let y = 0; y < 1100; y += 90 + rnd() * 60) L.clouds.push([rnd() * (W - 40), y, ['cloud_s', 'cloud_m', 'cloud_l'][Math.floor(rnd() * 3)]]); },
     bg(L) {
       const g = R.g, camMax = L.h * B - VH, up = camMax - R.camY, t = Math.min(1, up / camMax);
@@ -214,22 +254,34 @@
 
   // ---- SEWER (1-5, 1-8): dark tunnel, arched walls standing on the floor, ceiling rows in the grid
   THEMES.sewer = {
+    pipeDeco,
     prep(L) {
       L.img = { floor: im['sewer/floor'], T: im['sewer/brick'], X: V('common/block_granite', 'teal'), c: im['sewer/ceil'], C: V('common/block_cracked', 'teal'), Q: im['common/qblock'], U: im['common/qblock_used'],
         pipe_top: im['common/pipe_top'], pipe_body: im['common/pipe_body'], wall: im['sewer/wall'], wall_l: im['sewer/wall_l'], wall_r: im['sewer/wall_r'], wall_lr: im['sewer/wall_lr'],
         water0: im['sewer/water0'], water1: im['sewer/water1'], chunk_a: im['sewer/chunk_a'], chunk_b: im['sewer/chunk_b'], chunk_c: im['sewer/chunk_c'],
         bg_pipe_top: V('common/pipe_top', 'back'), bg_pipe_body: V('common/pipe_body', 'back') };
       for (const n of ['barrel', 'crate', 'trash', 'tyre', 'grate', 'chain', 'slime_big', 'slime_small', 'outlet', 'valve_pipe']) L.img[n] = V('sewer/' + n, 'back');
-      L.props = autoDecor(L, ['barrel', 'trash', 'tyre', 'crate', 'grate'], 8, 16, L.id * 53).map(([x, k]) => [x, 'floor', k]);
+      L.img.sewer_plaque = V('gags/sewer_plaque', 'teal'); L.img.water_sign = V('gags/water_sign', 'teal'); L.img.manhole = V('gags/manhole', 'back');
+      const lean = [];
+      L.props = clear(autoDecor(L, ['barrel', 'trash', 'tyre', 'crate', 'grate'], 8, 16, L.id * 53), lean).concat(lean).map(([x, k]) => [x, 'floor', k]);
       const rnd = seeded(L.id * 7), cb = (L.ceil || 2) * B; for (let x = 6; x < L.w; x += 9 + Math.floor(rnd() * 8)) { const k = ['slime_big', 'slime_small', 'chain'][Math.floor(rnd() * 3)], [w, h] = size(L.img[k]); if (propFits(L, x * B, cb, w, h)) L.props.push([x, cb, k]); }
-      L.wallOn = L.wallOn || [1, 1, 1, 1, 1]; L.wt = L.GY * B - 128; L.img.wall_tall = im['sewer/wall_tall'];
+      L.wallOn = L.wallOn || [1, 1, 1, 1, 1]; L.wt = L.GY * B - 128;
+      // the gags and the wall outlet are baked INTO the arched wall picture (two repeats, 736 px), so they never slide
+      // against it: the blue "الصرف الصحي" plaque above the first arches, then "مياه غير صالحة للشرب" hanging from its pipe
+      // and the "صرف صحي" manhole cover leaning on the wall
+      { const wl = im['sewer/wall_tall'], d = wl.den || 1, c = document.createElement('canvas'); c.width = wl.width * 2; c.height = wl.height; const x = c.getContext('2d');
+        x.drawImage(wl, 0, 0); x.drawImage(wl, wl.width, 0); const put = (k, cx, cy, bottom) => { const i = L.img[k], [w, h] = size(i); x.drawImage(i, Math.round((cx - w / 2) * d), Math.round((bottom ? cy - h : cy - h / 2) * d), Math.round(w * d), Math.round(h * d)); };
+        put('outlet', 132, 122); put('outlet', 368 + 132, 122); put('sewer_plaque', 132, 82); put('water_sign', 368 + 250, 84); put('manhole', 368 + 132, 207, true);
+        c.den = d; L.img.wall_tall = c; }
+      // 1-8 SEWERS AGAIN is dark: only its hanging lamps, the toxic water, the checkpoint carts and Hamo's cigarette give light
+      L.dark = L.id === 8;
+      if (L.dark) { L.img.lamp = V('metro/lamp', 'teal'); const top = (L.ceil || 2) * B, [lw, lh] = size(L.img.lamp); for (let x = 7; x < L.w - 4; x += 12) if (propFits(L, x * B, top, lw, lh)) L.props.push([x, top, 'lamp']); }
     },
     bg(L) {
       const g = R.g; g.fillStyle = '#061416'; g.fillRect(0, 0, W, VH);
       toWorld();
       if (L.h * B - (L.ceil || 2) * B - 2 * B <= 208) { // one-screen tunnel: the arched wall built up to the ceiling with its own bricks
-        strip(L.img.wall_tall, 0.5, L.GY * B - 208); const WR = 368, off = ((R.cam * 0.5) % WR + WR) % WR;
-        for (let x = -off; x < W; x += WR) D(L.img.outlet, x + 120, L.wt + 30); return; }
+        strip(L.img.wall_tall, 0.5, L.GY * B - 208); return; }
       const WR = 368, f = 0.5, on = k => L.wallOn[((k % L.wallOn.length) + L.wallOn.length) % L.wallOn.length] ?? 1, wt = L.wt;
       const DARK = [[20, 0, 'chunk_a'], [110, 52, 'chunk_b'], [150, 4, 'hpipe', 3], [215, 20, 'chunk_c'], [250, 70, 'valve_pipe'], [300, 0, 'chunk_b'], [345, 4, 'hpipe', 2]];
       const darkSet = (x, y) => { for (const [wx, wy, n, len] of DARK) { if (n === 'hpipe') { for (let i = 0; i < len; i++) D(L.img.bg_pipe_body, x + wx + 2, y + wy + i * 16); g.save(); g.translate(0, y + wy + len * 16 + 16); g.scale(1, -1); D(L.img.bg_pipe_top, x + wx, 0); g.restore(); } else D(L.img[n], x + wx, y + wy); } };
@@ -241,6 +293,22 @@
       }
     },
     decor(L) { toWorld(); for (const [x, y, k] of L.props) { const i = L.img[k], [w, h] = size(i); if (vis(x * B, w)) D(i, x * B - R.cam, y === 'floor' ? L.GY * B - h : y); } },
+    post(L) { if (!L.dark) return; const g = R.g, t = R.tick, sy = y => y + R.OY - R.camY;
+      const dk = L.dk || (L.dk = document.createElement('canvas')); if (dk.width !== W || dk.height !== VH) { dk.width = W; dk.height = VH; } const d = dk.getContext('2d');
+      d.globalCompositeOperation = 'source-over'; d.clearRect(0, 0, W, VH); d.fillStyle = 'rgba(2,7,9,0.84)'; d.fillRect(0, 0, W, VH); d.globalCompositeOperation = 'destination-out';
+      const hole = (x, y, r, a) => { if (x < -r || x > W + r) return; const gr = d.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(0,0,0,' + a + ')'); gr.addColorStop(0.55, 'rgba(0,0,0,' + a * 0.6 + ')'); gr.addColorStop(1, 'rgba(0,0,0,0)'); d.fillStyle = gr; d.fillRect(x - r, y - r, r * 2, r * 2); };
+      const fy = L.GY * B, lit = [];
+      for (const [x, y, k] of L.props) { if (k !== 'lamp') continue; const on = (x * 7) % 5 ? 1 : ((t >> 3) % 23 < 2 || (t >> 2) % 37 === 5 ? 0.25 : 1), cx = x * B - R.cam + 11; lit.push([cx, y + 21, on]);
+        hole(cx, sy(y + 30), 40, 0.95 * on); hole(cx, sy(fy - 18), 64, 0.85 * on); }
+      for (const [a, b] of L.pits) for (let x = a; x <= b; x++) hole(x * B + 8 - R.cam, sy(fy + 6), 30, 0.5 + 0.08 * Math.sin(t / 20 + x));
+      for (const x of L.cps) hole(x * B + 8 - R.cam, sy(fy - 22), 62, 0.9);
+      const h = R.hero; if (h) hole(h.x + h.w / 2 - R.cam, sy(h.y + h.h / 2), 60 + 3 * Math.sin(t / 9), 0.8);
+      g.save(); g.setTransform(R.S, 0, 0, R.S, 0, 0); g.imageSmoothingEnabled = true; g.drawImage(dk, 0, 0, W, VH); g.imageSmoothingEnabled = false;
+      g.globalCompositeOperation = 'lighter';
+      for (const [cx, ty, on] of lit) { if (cx < -60 || cx > W + 60) continue; const y0 = sy(ty), y1 = sy(fy), gr = g.createLinearGradient(0, y0, 0, y1); gr.addColorStop(0, 'rgba(255,190,90,' + 0.24 * on + ')'); gr.addColorStop(1, 'rgba(255,160,60,0)'); g.fillStyle = gr;
+        g.beginPath(); g.moveTo(cx - 8, y0); g.lineTo(cx + 8, y0); g.lineTo(cx + 36, y1); g.lineTo(cx - 36, y1); g.closePath(); g.fill(); }
+      for (const [a, b] of L.pits) { const x0 = a * B - R.cam, x1 = (b + 1) * B - R.cam; if (x1 < 0 || x0 > W) continue; const y1 = sy(fy + 4), gr = g.createLinearGradient(0, y1 - 40, 0, y1); gr.addColorStop(0, 'rgba(80,255,60,0)'); gr.addColorStop(1, 'rgba(90,255,70,0.16)'); g.fillStyle = gr; g.fillRect(x0, y1 - 40, x1 - x0, 40); }
+      g.restore(); },
     pits(L) { const wf = (R.tick >> 5) % 2 ? L.img.water1 : L.img.water0, ww = wf.width / 4, g = R.g;
       for (const [a, b] of L.pits) { const x0 = a * B - R.cam, x1 = (b + 1) * B - R.cam; if (x1 < 0 || x0 > W) continue; g.save(); g.beginPath(); g.rect(x0, L.GY * B, x1 - x0, 2 * B); g.clip(); for (let x = x0; x < x1; x += ww) D(wf, x, L.GY * B + 6); g.restore(); } },
     // the cobble floor is one seamless 4-tile strip: a ground cell draws its 16 px slice of it
@@ -253,7 +321,8 @@
   // lavender stone floor and ceiling (drapes and bead strings hang from it), golden honey in every pit, cake platforms on
   // chains, serving-dome enemies (1-4) or tea glasses (1-9, the boss too), fire bars on brass pivot blocks ('O' tiles)
   THEMES.bride = {
-    prep(L) {
+    pipeDeco,
+    prep(L) { L.stTint = L.look === 'night' ? 'dim' : '';
       const n = L.look === 'night', bt = n ? 'dim' : '', b = k => bt ? V('bride/' + k, bt) : im['bride/' + k];
       L.img = { wall: b('wall'), G: b('floor_top'), F: b('floor_fill'), T: V('common/block_brick', n ? 'nightPlay' : 'dusk'), X: b('block'), C: b('block_crack'), O: im['bride/firebar_pivot'],
         Q: im['common/qblock'], U: im['common/qblock_used'], pipe_top: im['common/pipe_top'], pipe_body: im['common/pipe_body'], chain: b('chain'),
@@ -262,7 +331,7 @@
       // background props are a step darker than the play layer and stand 3 px behind the floor edge (the floor tile covers
       // their feet), so they read as furniture against the wall, not as things Hamo can touch
       for (const k of ['arch', 'banner', 'urn', 'lantern_hang', 'cabinet', 'sweets', 'cake', 'chair', 'utensils']) L.img[k] = V('bride/' + k, n ? 'dim+dim' : 'dim');
-      L.img.chandelier = b('chandelier');
+      L.img.chandelier = b('chandelier'); L.img.aunt1 = n ? V('gags/aunt1', 'dim') : im['gags/aunt1']; L.img.aunt2 = n ? V('gags/aunt2', 'dim') : im['gags/aunt2'];
       L.enemy = im[L.id === 9 ? 'bride/tea' : 'bride/dome'];
       L.platMap = { cake: im['bride/cake_plat'] };              // every platform is a cake on chains (game.js sizes it to the platform kind)
       L.deadY = L.GY * B + 10;                                   // the honey surface: touching it is fatal
@@ -270,7 +339,10 @@
       const floorOK = (x, w) => { for (let i = 0; i < w; i++) if (L.grid[L.GY][x + i] !== 'G' || L.grid[L.GY - 1][x + i]) return false; return true; };
       void floorOK; P.push([0.5, fl, 'arch'], [0.5, fl - 56, 'banner']);
       const items = ['cake', 'chair', 'sweets', 'urn', 'cabinet', 'chair', 'utensils'];
-      for (let x = 9, i = 0; x < L.w - 6; x += 7 + Math.floor(rnd() * 6)) { const k = items[i % items.length], [w, h] = size(L.img[k]); if (propFits(L, x * B, fl - h, w, h, true)) { P.push([x, fl, k]); i++; } }
+      // two aunties at their tables (one each, in the first half of the level, before any boss arena), placed first
+      const end = L.arena ? L.arena.gateX - 8 : L.w - 10;
+      for (const [k, x0] of []) { const [w, h] = size(L.img[k]); for (let d = 0; d < 40; d++) if (propFits(L, (x0 + d) * B, fl - h, w, h, true) && solidAround(L, x0 + d, w, 1)) { P.push([x0 + d, fl, k]); break; } }
+      for (let x = 9, i = 0; x < L.w - 6; x += 7 + Math.floor(rnd() * 6)) { const k = items[i % items.length], [w, h] = size(L.img[k]); if (propFits(L, x * B, fl - h, w, h, true) && !P.some(([px, , pk]) => (pk === 'aunt1' || pk === 'aunt2') && Math.abs(px - x) < 5)) { P.push([x, fl, k]); i++; } }
       // hanging lanterns are decor; chandeliers are hazards (game.js drops them): one every ~30 tiles over a clear stretch
       // of floor (13 tiles solid, nothing between ceiling and floor), never over the start, a checkpoint or the exit
       const top = (L.ceil || 2) * B, [lw, lh] = size(L.img.lantern_hang), [cw, chh] = size(L.img.chandelier); L.chandeliers = [];
@@ -288,6 +360,11 @@
       const ch = L.img.chain, [cw, chh] = size(ch);
       for (const p of L.P || []) { if (p.x + p.w < R.cam || p.x > R.cam + W) continue; for (const cx of [p.x + 4, p.x + p.w - 4 - cw]) for (let y = p.y - chh; y > top - chh; y -= chh) D(ch, cx - R.cam, Math.max(top, y)); }
     },
+    // wedding guests: each auntie at her table asks Hamo the eternal question, once, as he walks past
+    // the guests' lines now come from the checkpoint ful carts: 1st cart "عقبالك يا حمو!", 2nd "إمتى نفرح بيك؟" (once each)
+    talk(L, h) { const cx = h.x + h.w / 2, cart = im['street/ful_cart'], [cw, ch] = size(cart);
+      for (let i = 0; i < Math.min(2, L.cps.length); i++) { const x = L.cps[i] * B + 8; if (Math.abs(cx - x) < 20) { const k = i ? 'bub_emta' : 'bub_aqbalek';
+        return [k, x + 6 - size(im['gags/' + k])[0], L.GY * B - ch - 26, 'cp' + i]; } } },
     pits(L) { // golden honey in every pit
       const fl = L.GY * B, c0 = Math.max(0, Math.floor(R.cam / B)), c1 = Math.min(L.w - 1, c0 + Math.ceil(W / B) + 1), hf = L.img.honey[Math.floor(R.tick / 10) % 3];
       for (let x = c0; x <= c1; x++) if (!L.grid[L.GY][x] && !L.grid[L.h - 1][x]) { const hi = L.img.honeyFill; if (hi && hi.width) { const k = hi.height / 64; R.g.drawImage(hi, 0, 24 * k, hi.width, 36 * k, x * B - R.cam, fl + 14, B, L.h * B - fl - 14); } D(hf, x * B - R.cam, fl + 4); }   // the fill uses only the solid body of honey_fill (its top rows are see-through), stretched to the bottom under the surface tile

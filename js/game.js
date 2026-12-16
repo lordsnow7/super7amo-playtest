@@ -77,7 +77,7 @@
   // ------------------------------------------------------------------ game state
   let state = 'title', tick = 0, stT = 0, menu = null; // menu = {items, sel} in-game menu over the level or the map           // stT = seconds in the current state
   let L = null, cur = 0, hero = null, camX = 0, cam = 0, camYf = 0, camY = 0, camVy = 0, camTY = 0, OY = 0, worldH = 0, time = 0, runScore = 0, paused = false, banner = '', bannerT = 0;
-  let bumps = [], pops = [], rnd = seeded(C('seed')), debugOn = false, runT = 0, runDeaths = 0, camLA = 0;
+  let bubble = null, said = new Set(), bumps = [], pops = [], rnd = seeded(C('seed')), debugOn = false, runT = 0, runDeaths = 0, camLA = 0;
   const setState = s => { state = s; stT = 0; };
 
   // ------------------------------------------------------------------ level setup
@@ -93,7 +93,7 @@
     L = Object.assign({}, src, { grid: src.grid.map(r => r.slice()), decor: [] });
     L.pits = []; for (let x = 0; x < L.w; x++) if (!L.vertical && L.grid[L.h - 1][x] === '') { const last = L.pits[L.pits.length - 1]; if (last && last[1] === x - 1) last[1] = x; else L.pits.push([x, x]); }
     L.platTF = { metro: 'dim', sewer: 'teal' }[L.theme] || (L.look === 'night' ? 'nightPlay' : L.look === 'dusk' || L.look === 'evening' ? 'dusk' : '');
-    THEMES[L.theme].prep(L);
+    THEMES[L.theme].prep(L); bubble = null; said = new Set();
     L.P = src.plats.map(p => { const [w] = size(im['common/' + p.k]); return Object.assign({}, p, { x0: p.tx * B, y0: p.row * B, x: p.tx * B, y: p.row * B, w, dx: 0, dy: 0, vx: 0, vy: 0, img: platImg(L, p.k) }); });
     movePlats(true);
     L.pots = src.pots.map(p => ({ x: p.tx * B, y: p.row * B, vx: -C('potSpeed'), vy: 0, dead: 0, plat: null }));
@@ -167,7 +167,10 @@
   // breakable bricks ('T', a brick pattern): big Hamo's head breaks them into four flying pieces. Solid stones ('X') never break
   function breakBrick(cx, cy) { const img = THEMES[L.theme].tile(L, 'T'); L.grid[cy][cx] = ''; runScore += C('brickScore'); sfx('brk');
     for (let i = 0; i < 4; i++) L.debris.push({ img, q: i, x: cx * B + (i % 2) * 8, y: cy * B + (i >> 1) * 8, vx: (i % 2 ? 1 : -1) * 60, vy: (i >> 1 ? -170 : -260), t: 0 }); }
-  function hurt() { const h = hero; if (h.dead || h.inv > 0 || state !== 'level') return; if (h.big) { setSize(false); h.inv = C('hurtInvuln'); sfx('shrink'); } else die(); }
+  function hurt() { const h = hero; if (h.dead || h.inv > 0 || state !== 'level') return; if (h.big) { setSize(false); h.inv = C('hurtInvuln'); sfx('shrink'); say('bub_satr'); } else die(); }
+  // speech bubbles (Egyptian gags): follow Hamo when x is null, else stay at a world spot; one at a time
+  function say(key, x = null, y = null, t = 2.2, fn = null) { const i = im['gags/' + key]; if (i && i.width) bubble = { i, x, y, t, t0: t, fn }; }
+  const overBoss = (bw, bh) => { const b = L.bossO; return [b.x + b.w / 2 - 8, b.y - 34 - bh]; };   // the boss is drawn twice its size: the bubble sits over its head
   function die() { const h = hero; if (h.dead || state !== 'level') return; runDeaths++; h.dead = true; h.deadT = 0; h.vy = -280; h.vx = 0; sfx('die'); }
   function addCoin(n = 1) { save.coins += n; runScore += 100 * n; sfx('coin'); }
   function heroStep() {
@@ -201,7 +204,7 @@
     if (h.dropT > 0) h.dropT -= DT; else if (!h.ground && h.vy >= 0) { const p = landPlat(h, prevBottom); if (p) h.plat = p; }
     // springs
     for (const s of L.springs) { const top = s.base - 10; if (h.vy >= 0 && h.x + h.w > s.x + 2 && h.x < s.x + 14 && prevBottom <= top + 3 && h.y + h.h >= top) {
-      h.y = top - h.h; h.vy = C('springVel') * (jHeld ? C('springHoldBoost') : 1); h.ground = false; h.plat = null; h.lastGround = NEVER; s.t = 0.25; h.chain = 0; sfx('spring'); } }
+      h.y = top - h.h; h.vy = C('springVel') * (jHeld ? C('springHoldBoost') : 1); h.ground = false; h.plat = null; h.lastGround = NEVER; s.t = 0.25; h.chain = 0; h.springAt = tick; sfx('spring'); } }
     if (h.ground) { if (!wasGround) h.chain = 0; h.slick = !h.plat && slickUnder(h); }
     // crumble blocks start shaking when stood on
     if (h.ground && !h.plat) { const r = Math.floor((h.y + h.h) / B); for (let cx = Math.floor(h.x / B); cx <= Math.floor((h.x + h.w - 1) / B); cx++) if (L.grid[r] && L.grid[r][cx] === 'C') { const k = cx + ',' + r; if (!L.crumb[k] || L.crumb[k].st === 0) { L.crumb[k] = { st: 1, t: 0 }; sfx('crumble'); } } }
@@ -233,7 +236,7 @@
         it.x = o.x; it.y = o.y; if (it.y > worldH) { it.got = true; continue; } }
       if (!h.dead && it.rise <= 4 && h.x < it.x + 14 && h.x + h.w > it.x && h.y < it.y + 14 && h.y + h.h > it.y) {
         it.got = true; runScore += 1000; pops.push({ x: it.x, y: it.y - 10, t: 30, txt: '1000' });
-        if (!h.big) { setSize(true); sfx('grow'); } else sfx('coin');
+        if (!h.big) { setSize(true); sfx('grow'); } else sfx('coin'); say('bub_hamd');
       }
     }
   }
@@ -259,8 +262,10 @@
       if (p.y > worldH + 20) { p.dead = 99; continue; }
       if (h.dead || state !== 'level') continue;
       if (h.x < p.x + 14 && h.x + h.w > p.x + 2 && h.y < p.y + 16 && h.y + h.h > p.y + 4) {
-        // stomp box (the hero's feet, falling) wins over the hurt box
-        if (h.vy > 0 && h.y + h.h - h.vy * DT <= p.y + 9) { p.dead = DT; h.vy = (held.jump || held.jup) ? C('stompBounceHeld') : C('stompBounce'); h.ground = false; stompScore(h); sfx('stomp'); }
+        // stomp box wins over the hurt box, generously: feet coming down into the pot's top (stompMargin), feet above the
+        // pot while rising past it, or any touch just after a spring launch (a pot under a spring is squashed, never a death)
+        const feet = h.y + h.h, fromSpring = (tick - (h.springAt ?? -1e9)) * DT < C('springSafe');
+        if ((h.vy > 0 && feet - h.vy * DT <= p.y + C('stompMargin')) || (h.vy <= 0 && feet <= p.y + C('stompMargin') - 2) || fromSpring) { p.dead = DT; if (h.vy > 0) { h.vy = (held.jump || held.jup) ? C('stompBounceHeld') : C('stompBounce'); h.ground = false; } stompScore(h); sfx('stomp'); }
         else hurt();
       }
     }
@@ -285,7 +290,7 @@
       else if (c.st === 3) c.t += DT; } }
   function bossStep() {
     const b = L.bossO, h = hero; if (!b) return;
-    if (!b.active) { if (h.x > L.arena.gateX * B + 24) { b.active = true; for (let y = L.ceil || 0; y < L.GY; y++) L.grid[y][L.arena.gateX] = 'T'; banner = 'BOSS!'; bannerT = 1.6; sfx('boss'); } return; }
+    if (!b.active) { if (h.x > L.arena.gateX * B + 24) { b.active = true; for (let y = L.ceil || 0; y < L.GY; y++) L.grid[y][L.arena.gateX] = 'T'; banner = 'BOSS!'; bannerT = 1.6; sfx('boss'); say('bub_groom', null, null, 2.4, overBoss); } return; }
     if (b.deadT) { b.deadT += DT; return; }
     b.inv -= DT; b.jumpT -= DT;
     const dir = Math.sign(h.x - b.x) || b.face; b.face = dir; b.vx = dir * C('bossSpeed') * (1 + (C('bossHp') - b.hp) * 0.35);
@@ -296,7 +301,7 @@
     if (h.x < b.x + b.w && h.x + h.w > b.x && h.y < b.y + b.h && h.y + h.h > b.y + 4) {
       if (h.vy > 0 && h.y + h.h - h.vy * DT <= b.y + 12) {
         h.vy = C('stompBounceHeld') * 1.1; h.ground = false; sfx('stomp');
-        if (b.inv <= 0) { b.hp--; b.inv = 1.0; runScore += 1000; if (b.hp <= 0) { b.deadT = DT; runScore += 5000; sfx('clear'); const gq = L.goalAfterBoss, G = L.GY; for (let y = G - gq.h; y < G; y++) { L.grid[y][gq.x] = 'P'; L.grid[y][gq.x + 1] = 'P'; } L.grid[G - gq.h][gq.x] = 'P0'; L.goal = { x: gq.x, y: G - gq.h, y2: G }; banner = 'THE PIPE IS OPEN'; bannerT = 2; } }
+        if (b.inv <= 0) { b.hp--; b.inv = 1.0; runScore += 1000; say('bub_lolo', null, null, 1.2, overBoss); if (b.hp <= 0) { L.brideX = (L.goalAfterBoss.x - 4) * B; b.deadT = DT; runScore += 5000; sfx('clear'); const gq = L.goalAfterBoss, G = L.GY; for (let y = G - gq.h; y < G; y++) { L.grid[y][gq.x] = 'P'; L.grid[y][gq.x + 1] = 'P'; } L.grid[G - gq.h][gq.x] = 'P0'; L.goal = { x: gq.x, y: G - gq.h, y2: G }; banner = 'THE PIPE IS OPEN'; bannerT = 2; } }
       } else if (b.inv <= 0.6) hurt();
     }
   }
@@ -352,6 +357,10 @@
   }
 
   // ------------------------------------------------------------------ main update (one fixed tick)
+  function talkStep() { if (bubble && (bubble.t -= DT) <= 0) bubble = null; const th = THEMES[L.theme];
+    // the bride, after the boss: "شكرًا يا حمو، بس كل حاجة قسمة ونصيب" (once, as Hamo walks up to her)
+    if (L.brideX && !said.has('bride') && !hero.dead && Math.abs(hero.x + hero.w / 2 - L.brideX - 12) < 56) { said.add('bride'); const bi = im['gags/bride_npc'], [, bh0] = size(bi); say('bub_qesma', null, null, 5, (bw, bh) => [L.brideX + 18 - bw, L.GY * B - bh0 - bh - 2]); }
+    if (!bubble && th.talk && !hero.dead) { const r = th.talk(L, hero); if (r && !said.has(r[3])) { said.add(r[3]); say(r[0], r[1], r[2]); } } }
   function update() {
     if (menu) { menuStep(); return; }
     stT += DT;
@@ -360,7 +369,7 @@
     else if (state === 'shop') shopStep();
     else if (state === 'level') {
       if (hit.start || hit.back) { openMenu('level'); return; }
-      L.tk++; movePlats(); heroStep(); potsStep(); bossStep(); barsStep(); hazardStep(); crumbStep();
+      L.tk++; movePlats(); heroStep(); talkStep(); potsStep(); bossStep(); barsStep(); hazardStep(); crumbStep();
       for (const s of L.springs) if (s.t > 0) s.t -= DT;
       for (const b of bumps) b.t--; bumps = bumps.filter(b => b.t > 0); for (const p of pops) p.t--; pops = pops.filter(p => p.t > 0);
       if (bannerT > 0) bannerT -= DT;
@@ -443,7 +452,7 @@
   function heroAnim(h) { const onG = tick - h.lastGround <= 3; if (h.dead || !onG) return ['jump', 0]; if (h.skid) return ['skid', 0]; if (Math.abs(h.vx) > 4) return ['run', Math.floor(h.ph)]; return ['idle', Math.floor(tick / 10)]; }
   function drawHero(x, y, face, flip, small) { const s = im[small ? 'common/hamo_small' : 'common/hamo_run_outlined']; g.save(); g.translate(Math.round(x) + (face < 0 ? s.width : 0), Math.round(y) + (flip ? s.height : 0)); g.scale(face < 0 ? -1 : 1, flip ? -1 : 1); g.drawImage(s, 0, 0); g.restore(); }
   function drawLevel() {
-    const th = THEMES[L.theme]; Object.assign(R, { S, cam, camY, OY, tick, L });
+    const th = THEMES[L.theme]; Object.assign(R, { S, cam, camY, OY, tick, L, hero });
     g.setTransform(S, 0, 0, S, 0, 0); g.imageSmoothingEnabled = false;
     th.bg(L);
     g.setTransform(S, 0, 0, S, 0, (OY - camY) * S);
@@ -458,7 +467,7 @@
     for (let y = r0; y <= r1; y++) for (let x = c0; x <= c1; x++) {
       const t = L.grid[y][x]; if (!t || t === 'P') continue;
       const bp = bumps.find(q => q.x === x && q.y === y), by = bp ? -Math.round(Math.sin(bp.t / 8 * Math.PI) * 4) : 0; let px = x * B - cam, py = y * B + by;
-      if (t === 'P0') { const it = L.img; D(it.pipe_top, px, py); for (let yy = y + 1; yy < L.h && L.grid[yy][x] === 'P'; yy++) D(it.pipe_body, px + 2, yy * B); continue; }
+      if (t === 'P0') { const it = L.img; D(it.pipe_top, px, py); let yy = y + 1; for (; yy < L.h && L.grid[yy][x] === 'P'; yy++) D(it.pipe_body, px + 2, yy * B); if (th.pipeDeco) th.pipeDeco(L, x, y, px, py, yy - y - 1); continue; }
       if (t === 'C') { const c = L.crumb[x + ',' + y]; if (c && c.st === 2) continue; if (c && c.st === 1) px += (tick >> 1) % 2 ? 1 : -1; }
       if (th.drawTile && th.drawTile(L, t, x, y, px, py)) { } else { const img = th.tile(L, t === 'K' ? 'Q' : t); if (img) D(img, px, py); }
       if (L.slick.has(x + ',' + y)) { g.fillStyle = L.theme === 'sewer' ? 'rgba(90,200,70,0.45)' : 'rgba(10,10,30,0.45)'; g.fillRect(px, py, 16, 3); g.fillStyle = L.theme === 'sewer' ? 'rgba(190,255,150,0.6)' : 'rgba(190,210,255,0.6)'; g.fillRect(px + (x * 7) % 9, py + 1, 5, 1); }
@@ -480,10 +489,14 @@
     const b = L.bossO; if (b && (b.active || true) && !(b.deadT > 1.2)) { const x = b.x - cam - 2; if (!(b.inv > 0 && (tick >> 2) % 2)) { const en = L.enemy; if (en) { const [ew, eh] = size(en), sq = b.deadT ? 0.5 : 1; g.drawImage(en, x, b.y + 30 - eh * 2 * sq, ew * 2, eh * 2 * sq); }
         else if (b.deadT) D(im['common/pot_squash'], x, b.y + 12, 2); else D(im[(tick / 10 | 0) % 2 ? 'common/pot_a' : 'common/pot_b'], x, b.y - 2, 2); }
       if (b.active && !b.deadT) for (let i = 0; i < C('bossHp'); i++) { g.fillStyle = i < b.hp ? '#e83a2a' : '#40303a'; g.fillRect(b.x - cam + 2 + i * 9, b.y - 10, 7, 4); } }
+    if (L.brideX && L.bossO) { const bi = im['gags/bride_npc'], [bw, bh] = size(bi); g.globalAlpha = Math.min(1, Math.max(0, (L.bossO.deadT - 0.6) * 2)); D(bi, Math.round(L.brideX - cam), L.GY * B - bh); g.globalAlpha = 1; }
     const h = hero; if (!(h.inv > 0 && (tick >> 2) % 2)) { const small = h.flashT > 0 ? (tick >> 2) % 2 === (h.big ? 1 : 0) : !h.big;
       const [an, fi] = heroAnim(h), size = small ? 'small' : 'big'; drawHamo(size, an, fi, h.x + h.w / 2 - cam, h.y + h.h, an === 'skid' ? (size === 'big' ? h.face : -h.face) : h.face, h.dead); }
     if (debugOn) drawDebug();
     if (th.post) th.post(L);
+    if (bubble) { const [bw, bh] = size(bubble.i), up = Math.min(1, (bubble.t0 - bubble.t) * 8), fol = bubble.x === null && !bubble.fn;
+      g.setTransform(S, 0, 0, S, 0, (OY - camY) * S); g.globalAlpha = Math.min(1, bubble.t * 4);
+      const fp = bubble.fn ? bubble.fn(bw, bh) : null; D(bubble.i, Math.round(fp ? fp[0] - cam : fol ? hero.x + hero.w / 2 - 8 - cam : bubble.x - cam), Math.round((fp ? fp[1] : fol ? hero.y - bh - 2 : bubble.y) + (1 - up) * 6)); g.globalAlpha = 1; }
     g.setTransform(S, 0, 0, S, 0, 0);
     hud();
     const my = Math.round(VH / 2 - 20);
@@ -615,7 +628,7 @@
   }
 
   // ------------------------------------------------------------------ test hooks (used by the automated checks)
-  window.T = {
+  window.T = { get bubble() { return bubble; },
     get state() { return state; }, get L() { return L; }, get hero() { return hero; }, get save() { return save; }, get cam() { return cam; }, get camY() { return camY; }, get map() { return map; },
     startLevel, setState, persist, held, hit, LEVELS,
     run(n, keys) { for (let i = 0; i < n; i++) { if (keys) { const k = typeof keys === 'function' ? keys(i) : keys; for (const q of ['left', 'right', 'jump', 'run', 'down', 'up', 'jup']) { const v = !!(q === 'jup' ? k.up : k[q]); if (v && !held[q]) hit[q] = true; held[q] = v; } } update(); tick++; for (const q in hit) hit[q] = false; } },

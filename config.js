@@ -62,6 +62,8 @@ window.CONFIG = {
   fireBarSpeed:    { value: 2,     min: 0.5,  max: 5,    step: 0.1 },   // radians per second a fire bar turns (bride's house)
   potSpeed:        { value: 24,    min: 0,    max: 80,   step: 2 },
   stompBounce:     { value: -195,  min: -400, max: -100, step: 5 },
+  stompMargin:     { value: 12,    min: 4,    max: 16,   step: 1 },     // px: feet this far into a pot's top still count as a stomp
+  springSafe:      { value: 0.5,   min: 0,    max: 1.5,  step: 0.05 },  // s after a spring launch: any pot Hamo touches is squashed
   stompBounceHeld: { value: -254,  min: -450, max: -100, step: 5 },
   bossSpeed:       { value: 46,    min: 10,   max: 140,  step: 2 },
   bossHp:          { value: 3,     min: 1,    max: 8,    step: 1 },

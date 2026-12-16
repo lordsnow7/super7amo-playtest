@@ -451,3 +451,75 @@ assets:
   - file: assets/sewer/s4/wall_tall.png
     source: assets/sewer/s4/wall.png built up to the ceiling with its own brick band (art/raw/nes_cairo/parallax_270)
     placeholder: false
+  - file: assets/gags/g4/garage.png
+    source: Codex generated sheet art/raw/nes_cairo/gags_v1/raw/street.png (prompt _street.md, 2026-12-16), cut with items_v4/split.cjs and box-resized to 4 art px per game px
+    placeholder: false
+  - file: assets/gags/g4/kiosk.png
+    source: Codex generated sheet art/raw/nes_cairo/gags_v1/raw/street.png (prompt _street.md, 2026-12-16), cut with items_v4/split.cjs and box-resized to 4 art px per game px, with the sheet's larger 'no credit' cardboard pasted on its side
+    placeholder: false
+  - file: assets/gags/g4/graffiti_bol.png
+    source: Codex generated sheet art/raw/nes_cairo/gags_v1/raw/metro.png (prompt _metro.md, 2026-12-16), cut with items_v4/split.cjs and box-resized to 4 art px per game px, red paint only (the wall behind is the game's own)
+    placeholder: false
+  - file: assets/gags/g4/no_smoking.png
+    source: Codex generated sheet art/raw/nes_cairo/gags_v1/raw/metro.png (prompt _metro.md, 2026-12-16), cut with items_v4/split.cjs and box-resized to 4 art px per game px
+    placeholder: false
+  - file: assets/gags/g4/sewer_plaque.png
+    source: Codex generated sheet art/raw/nes_cairo/gags_v1/raw/sewer.png (prompt _sewer.md, 2026-12-16), cut with items_v4/split.cjs and box-resized to 4 art px per game px
+    placeholder: false
+  - file: assets/gags/g4/water_sign.png
+    source: Codex generated sheet art/raw/nes_cairo/gags_v1/raw/sewer.png (prompt _sewer.md, 2026-12-16), cut with items_v4/split.cjs and box-resized to 4 art px per game px
+    placeholder: false
+  - file: assets/gags/g4/manhole.png
+    source: Codex generated sheet art/raw/nes_cairo/gags_v1/raw/sewer.png (prompt _sewer.md, 2026-12-16), cut with items_v4/split.cjs and box-resized to 4 art px per game px
+    placeholder: false
+  - file: assets/gags/g4/moto_sign.png
+    source: Codex generated sheet art/raw/nes_cairo/gags_v1/raw/stickers.png (prompt _stickers.md, 2026-12-16), cut with items_v4/split.cjs and box-resized to 4 art px per game px, the sheet's large clear plate set on the pole of its small sign
+    placeholder: false
+  - file: assets/gags/g4/st_masr.png
+    source: Codex generated sheet art/raw/nes_cairo/gags_v1/raw/stickers.png (prompt _stickers.md, 2026-12-16), cut with items_v4/split.cjs and box-resized to 4 art px per game px
+    placeholder: false
+  - file: assets/gags/g4/st_gada.png
+    source: Codex generated sheet art/raw/nes_cairo/gags_v1/raw/stickers.png (prompt _stickers.md, 2026-12-16), cut with items_v4/split.cjs and box-resized to 4 art px per game px
+    placeholder: false
+  - file: assets/gags/g4/st_eye.png
+    source: Codex generated sheet art/raw/nes_cairo/gags_v1/raw/stickers.png (prompt _stickers.md, 2026-12-16), cut with items_v4/split.cjs and box-resized to 4 art px per game px
+    placeholder: false
+  - file: assets/gags/g4/st_mahlak.png
+    source: Codex generated sheet art/raw/nes_cairo/gags_v1/raw/stickers.png (prompt _stickers.md, 2026-12-16), cut with items_v4/split.cjs and box-resized to 4 art px per game px
+    placeholder: false
+  - file: assets/gags/g4/bub_ana.png
+    source: Codex generated sheet art/raw/nes_cairo/gags_v1/raw/bubbles.png (prompt _bubbles.md, 2026-12-16), cut with items_v4/split.cjs and box-resized to 4 art px per game px
+    placeholder: false
+  - file: assets/gags/g4/bub_shokok.png
+    source: Codex generated sheet art/raw/nes_cairo/gags_v1/raw/bubbles.png (prompt _bubbles.md, 2026-12-16), cut with items_v4/split.cjs and box-resized to 4 art px per game px
+    placeholder: false
+  - file: assets/gags/g4/bub_hamd.png
+    source: Codex generated sheet art/raw/nes_cairo/gags_v1/raw/bubbles.png (prompt _bubbles.md, 2026-12-16), cut with items_v4/split.cjs and box-resized to 4 art px per game px
+    placeholder: false
+  - file: assets/gags/g4/bub_satr.png
+    source: Codex generated sheet art/raw/nes_cairo/gags_v1/raw/bubbles.png (prompt _bubbles.md, 2026-12-16), cut with items_v4/split.cjs and box-resized to 4 art px per game px
+    placeholder: false
+  - file: gags/g4/aunt1.png
+    source: Codex image generation (art/raw/nes_cairo/gags_v1/_wedding.md), cut and scaled
+    license: generated for this project
+  - file: gags/g4/aunt2.png
+    source: Codex image generation (art/raw/nes_cairo/gags_v1/_wedding.md), cut and scaled
+    license: generated for this project
+  - file: gags/g4/bride_npc.png
+    source: Codex image generation in Hamo pixel style (art/raw/nes_cairo/gags_v1/_bride_px.md, ref hamo_ref_x8.png), nearest-sampled to 38x68 and remapped to 13 source colours, scaled x2
+    license: generated for this project
+  - file: gags/g4/bub_aqbalek.png
+    source: Codex image generation (art/raw/nes_cairo/gags_v1/_wedbub.md), cut and scaled
+    license: generated for this project
+  - file: gags/g4/bub_emta.png
+    source: Codex image generation (art/raw/nes_cairo/gags_v1/_wedbub.md), cut and scaled
+    license: generated for this project
+  - file: gags/g4/bub_groom.png
+    source: Codex image generation (art/raw/nes_cairo/gags_v1/_wedbub.md), cut and scaled
+    license: generated for this project
+  - file: gags/g4/bub_lolo.png
+    source: Codex image generation (art/raw/nes_cairo/gags_v1/_wedbub.md), cut and scaled
+    license: generated for this project
+  - file: gags/g4/bub_qesma.png
+    source: Codex image generation (art/raw/nes_cairo/gags_v1/_wedbub.md), cut and scaled
+    license: generated for this project
