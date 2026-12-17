@@ -137,6 +137,7 @@
     camLA = C('camLookAhead') * B; camX = Math.max(0, Math.min(hero.x + camLA - W / 2, L.w * B - W)); cam = sp(camX);
     camTY = Math.round(hero.y) + hero.h - Math.round(VH * C('camGroundLine')); camVy = 0; camYf = Math.max(0, Math.min(camTY, worldH - VH)); camY = worldH > VH ? Math.round(camYf) : 0;
     time = C('levelTime'); runScore = 0; bumps = []; pops = []; paused = false; rnd = seeded(C('seed') + i);
+    if (L.tips) for (const tp of L.tips) tp.shown = false;
     banner = cpIdx >= 0 ? '' : 'WORLD 1-' + L.id; bannerT = cpIdx >= 0 ? 0 : 2.2;
     setState('level');
   }
@@ -251,6 +252,7 @@
     // coins, checkpoints, goal, falling, time
     itemsStep();
     for (const c of L.coins) if (!c.got && h.x < c.x + 8 && h.x + h.w > c.x && h.y < c.y + 14 && h.y + h.h > c.y) { c.got = true; addCoin(); }
+    if (L.tips) for (const tp of L.tips) if (!tp.shown && h.x >= tp.x * B && h.x < (tp.x + 6) * B) { tp.shown = true; banner = isTouch ? tp.touch : tp.key; bannerT = C('tipTime'); }   /* level tips, reset in startLevel */
     for (let i = 0; i < L.cps.length; i++) if (i > L.cpReached && h.x >= L.cps[i] * B) { L.cpReached = i; sfx('cp'); banner = 'CHECKPOINT'; bannerT = 1.2; }
     if (L.goal && L.goal.pole) { const gl = L.goal; if (!h.dead && h.x + h.w >= gl.px - 2 && h.x <= gl.px + 2 && h.y + h.h > gl.top * B && h.y < gl.base * B) poleGrab(h); }
     else if (L.goal && h.x + h.w >= L.goal.x * B - 1 && h.x <= L.goal.x * B + 33 && h.y + h.h >= L.goal.y * B - 1 && h.y <= (L.goal.y2 || L.goal.y + 2) * B) { setState('clear'); sfx('clear'); } // touching the exit pipe (top or side) clears

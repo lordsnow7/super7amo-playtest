@@ -359,6 +359,8 @@
   function pickPower(L) { const m = L.midPower; if (m == null) return;
     const pots = L.pots.filter(p => p.tx >= m && p.tx < m + AHEAD).length;
     L.midKind = L.arena || pots >= WAVE ? 'pack' : 'gal'; }
+  // on-screen tutorial tips (owner 2026-12-17): shown once per try when Hamo reaches tile x. key = keyboard text, touch = phone.
+  LEVELS[4].tips = [{ x: 31, key: 'اجري (خليك دايس Shift) ونط فوق الحفرة!', touch: 'اجري (خليك دايس B) ونط فوق الحفرة!' }];   // 1-5: first big gap, crumble bridge at x38
   for (const L of LEVELS) { midPower(L); pickPower(L); }   // 1-2, 1-6, 1-8, 1-9 -> pack; 1-1, 1-3, 1-4, 1-5, 1-7 -> galabeya
   window.WORLD1 = { LEVELS };
 })();

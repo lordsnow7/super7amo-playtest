@@ -68,6 +68,7 @@ window.CONFIG = {
   fireBossHits:    { value: 3,     min: 1,    max: 8,    step: 1 },    // fireballs per 1 boss damage
   firePotScore:    { value: 200,   min: 0,    max: 1000, step: 50 },   // points for a pot burnt by a fireball
   smokeEvery:      { value: 0.2,   min: 0.05, max: 1.5,  step: 0.01 }, // s between smoke puffs from the big cigarette
+  tipTime:         { value: 3.5,   min: 1,    max: 8,    step: 0.5 },  // s an on-screen level tip stays up
   smokePuffs:      { value: 2,     min: 1,    max: 4,    step: 1 },    // puffs per release (thick smoke, owner 2026-12-17)
   smokeAlpha:      { value: 1,     min: 0.3,  max: 1,    step: 0.05 }, // smoke opacity when fresh
   poleSlide:       { value: 130,   min: 40,   max: 300,  step: 10 },   // px/s Hamo and the sign slide down the goal pole
