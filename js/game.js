@@ -244,7 +244,7 @@
     if (h.head) { const [cx, cy] = h.head; for (const p of L.pots) if (!p.dead && Math.abs(p.x + 8 - (cx * B + 8)) < 14 && Math.abs(p.y + 16 - cy * B) < 5) { p.dead = DT; stompScore(h); }
       if (L.grid[cy][cx] === 'T' && h.big) { breakBrick(cx, cy); }
       else { bumps.push({ x: cx, y: cy, t: 8 }); if (L.grid[cy][cx] === 'Q') { L.grid[cy][cx] = 'U'; addCoin(); runScore += 100; pops.push({ x: cx * B + 4, y: cy * B - 14, t: 24 }); }
-      else if (L.grid[cy][cx] === 'M') { L.grid[cy][cx] = 'U'; const gal = h.big, pk = gal && L.midKind === 'pack';   /* pre-decided per level (levels.js pickPower) */ L.items.push(pk ? { kind: 'pack', x: cx * B + 1, y: cy * B, by: cy * B, rise: 16, got: false } : gal ? { kind: 'gal', x: cx * B, y: cy * B, by: cy * B, rise: 18, t: 0, bx: cx * B, got: false } : { kind: 'kosh', x: cx * B + 1, y: cy * B, by: cy * B, rise: 15, vx: 0, vy: 0, got: false }); sfx('sprout'); }
+      else if (L.grid[cy][cx] === 'M') { L.grid[cy][cx] = 'U'; const pk = L.midKind === 'pack', gal = !pk;   /* the power box always gives its level's power, small or big (owner 2026-12-17); picking it up makes small Hamo big too */ L.items.push(pk ? { kind: 'pack', x: cx * B + 1, y: cy * B, by: cy * B, rise: 16, got: false } : gal ? { kind: 'gal', x: cx * B, y: cy * B, by: cy * B, rise: 18, t: 0, bx: cx * B, got: false } : { kind: 'kosh', x: cx * B + 1, y: cy * B, by: cy * B, rise: 15, vx: 0, vy: 0, got: false }); sfx('sprout'); }
       else if (L.grid[cy][cx] === 'K') { L.grid[cy][cx] = 'U'; L.items.push({ kind: 'kosh', x: cx * B + 1, y: cy * B, by: cy * B, rise: 15, vx: 0, vy: 0, got: false }); sfx('sprout'); } else sfx('bump'); } }
     if (h.flashT > 0) h.flashT -= DT;
     if (h.inv > 0) h.inv -= DT;

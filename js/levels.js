@@ -12,7 +12,8 @@
 // It is placed automatically near the middle of each level, 4 up over flat, clear ground (see midPower).
 // Owner 2026-12-17: the power is PRE-DECIDED per level by what comes after the block: before a big wave of enemies (or
 // the boss) big Hamo gets the cigarette pack (fireballs); before jumps and platform hazards he gets the galabeya (glide).
-// Small Hamo always gets koshary. A hit takes either power away and makes him small. See pickPower.
+// The box gives that power even when Hamo is small (owner 2026-12-17: no koshary from it); the pickup makes him big too.
+// A hit takes either power away and makes him small. See pickPower.
 //
 // Grid tiles: G ground top, F ground fill, T brick, X block, Q question block (coin), K question block (koshary),
 //   U used block, C crumble block, c ceiling brick, P pipe (P0 = its top-left cell), R roof slab (rooftops).
