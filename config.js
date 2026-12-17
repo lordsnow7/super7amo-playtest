@@ -49,13 +49,28 @@ window.CONFIG = {
   camDeadZone:     { value: 1.5,   min: 0,    max: 5,    step: 0.25 },  // half-width of the horizontal dead zone
   camGroundLine:   { value: 0.74,  min: 0.5,  max: 0.9,  step: 0.01 },  // where Hamo's feet sit on screen after landing
   runAnimFps:      { value: 24,    min: 8,    max: 40,   step: 1 },     // Hamo run frames per second at walk speed (owner videos: 24)
+  skidHold:        { value: 0.22,  min: 0,    max: 0.6,  step: 0.02 },  // the skid pose stays at least this long (s)
   skidMinSpeed:    { value: 60,    min: 10,   max: 200,  step: 5 },     // turning around faster than this shows the skid frame
   camSmoothY:      { value: 0.18,  min: 0.05, max: 0.6,  step: 0.01 },  // seconds the camera takes to glide to a new floor height
   // ---- power (koshary)
+  glideFall:       { value: 45,    min: 10,   max: 200,  step: 5 },     // galabeya cape: fall speed while gliding (hold jump)
+  featherFall:     { value: 22,    min: 5,    max: 80,   step: 1 },     // the galabeya item drifts down this fast (px/s)
+  featherSway:     { value: 14,    min: 0,    max: 40,   step: 1 },     // ... swaying this far either side (px)
+  featherSwaySpeed:{ value: 2.4,   min: 0.5,  max: 6,    step: 0.1 },
   kosharySpeed:    { value: 50,    min: 0,    max: 120,  step: 5 },     // the koshary box slides like a mushroom
   hurtInvuln:      { value: 2,     min: 0.5,  max: 4,    step: 0.1 },   // seconds of flashing after big -> small
   // ---- enemies
   brickScore:      { value: 50,    min: 0,    max: 500,  step: 10 },   // points for a brick broken by big Hamo
+  poleTiles:       { value: 11,    min: 6,    max: 14,   step: 1 },    // goal street-sign pole height in tiles (shorter under a ceiling)
+  fireSpeed:       { value: 200,   min: 80,   max: 400,  step: 10 },   // px/s a cigarette fireball flies sideways
+  fireBounce:      { value: 180,   min: 80,   max: 400,  step: 10 },   // px/s upward kick each time a fireball hits the floor
+  fireMax:         { value: 2,     min: 1,    max: 4,    step: 1 },    // fireballs on screen at once (Mario-like: 2)
+  fireBossHits:    { value: 3,     min: 1,    max: 8,    step: 1 },    // fireballs per 1 boss damage
+  firePotScore:    { value: 200,   min: 0,    max: 1000, step: 50 },   // points for a pot burnt by a fireball
+  smokeEvery:      { value: 0.2,   min: 0.05, max: 1.5,  step: 0.01 }, // s between smoke puffs from the big cigarette
+  smokePuffs:      { value: 2,     min: 1,    max: 4,    step: 1 },    // puffs per release (thick smoke, owner 2026-12-17)
+  smokeAlpha:      { value: 1,     min: 0.3,  max: 1,    step: 0.05 }, // smoke opacity when fresh
+  poleSlide:       { value: 130,   min: 40,   max: 300,  step: 10 },   // px/s Hamo and the sign slide down the goal pole
   chandelierTrigger: { value: 56,  min: 16,   max: 120,  step: 4 },    // px before a chandelier's centre where Hamo makes it shake
   chandelierDelay: { value: 0.4,   min: 0.1,  max: 1.5,  step: 0.05 }, // seconds a chandelier shakes before it drops
   chandelierGravity: { value: 900, min: 300,  max: 2000, step: 50 },   // px/s^2 a falling chandelier accelerates

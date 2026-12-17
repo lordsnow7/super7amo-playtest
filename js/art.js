@@ -11,6 +11,10 @@
     'common/p2': ['pound_spin'],
     'common/o2': ['hamo_big_idle', 'hamo_big_run', 'hamo_big_skid', 'hamo_big_jump', 'hamo_small_idle', 'hamo_small_run', 'hamo_small_skid', 'hamo_small_jump'],
     'common/a1': ['coin_spin', 'hamo_run_outlined', 'hamo_small', 'koshary'],
+    'common/c2': ['runcape_0', 'runcape_1', 'runcape_2', 'runcape_3', 'idlecape_0', 'idlecape_1', 'idlecape_2', 'idlecape_3', 'jumpcape_0', 'jumpcape_1', 'jumpcape_2', 'jumpcape_3', 'glide_0', 'glide_1', 'glide_2', 'glide_3', 'knot'],   // galabeya cape (2026-12-16)
+    'common/k4': ['pack_item', 'cig_big', 'fire_0', 'fire_1', 'fire_2', 'fire_3', 'smoke_s', 'smoke_m', 'smoke_l', 'spark_0', 'spark_1'],
+    'common/s4': ['pole_cap', 'pole_shaft', 'pole_base', 'sign_1', 'sign_2', 'sign_3', 'sign_4', 'sign_5', 'sign_6', 'sign_7', 'sign_8', 'sign_9'],   // level-end street-sign pole, one sign per level (2026-12-16)
+    'common/i4': ['koshary_box', 'galabeya_item'],   // power-up items, crisp 4 art px per game px (owner: only Hamo is chunky)
     'common/f2': ['qblock', 'qblock_used', 'pot_a', 'pot_b', 'pot_squash', 'pipe_top', 'pipe_body', 'cloud_s', 'cloud_m', 'cloud_l'],
     'common/m4': ['plat_scaffold', 'plat_carpet', 'wood_beam', 'wood_shelf', 'wood_bridge', 'wood_shutter', 'wood_boat', 'wood_lid', 'wood_trestle', 'wood_stool'],
     'common/n2': ['block_cracked', 'block_sand', 'block_brick', 'block_granite', 'block_lime', 'crate_x', 'crate_fruit', 'boxes'],
@@ -74,7 +78,7 @@
 
   // ---- drawing helpers (R = render context set by the game each frame: g, S, cam, camY, OY, tick, L)
   const R = {};
-  function D(img, x, y, sc = 1) { if (!img || !img.width) return; const d = img.den || 1, g = R.g; if (d === 1 && sc === 1) { g.drawImage(img, Math.round(x), Math.round(y)); return; } g.imageSmoothingEnabled = d > R.S * sc; g.drawImage(img, Math.round(x), Math.round(y), img.width / d * sc, img.height / d * sc); g.imageSmoothingEnabled = false; }
+  function D(img, x, y, sc = 1) { if (!img || !img.width) return; const d = img.den || 1, g = R.g; const q = v => Math.round(v * R.S) / R.S; if (d === 1 && sc === 1) { g.drawImage(img, q(x), q(y)); return; } g.imageSmoothingEnabled = d > R.S * sc; g.drawImage(img, q(x), q(y), img.width / d * sc, img.height / d * sc); g.imageSmoothingEnabled = false; }
   const size = img => img && img.width ? [img.width / (img.den || 1), img.height / (img.den || 1)] : [0, 0];
   function strip(img, f, y) { if (!img || !img.width) return; const d = img.den || 1, w = img.width / d, h = img.height / d, g = R.g; const off = ((Math.round(R.cam * f * d) / d) % w + w) % w; g.imageSmoothingEnabled = d > R.S; for (let x = -off; x < W; x += w) g.drawImage(img, x, Math.round(y), w, h); g.imageSmoothingEnabled = false; }
   // a parallax strip drawn at scale sc with its bottom edge at yBottom (for art made for the 216-tall screen)
@@ -103,7 +107,7 @@
     for (const fb of L.firebars || []) { const rr = (fb.n || 5) * 8 + 6; if (hit(fb.x * B + 8 - rr, fb.row * B + 8 - rr, 2 * rr, 2 * rr)) return false; }
     for (const x of L.braziers || []) if (hit(x * B - 4, L.GY * B - 30, 24, 30)) return false;
     for (const x of L.cps || []) if (hit(x * B - 20, L.GY * B - 40, 56, 40)) return false;
-    if (L.goal && hit(L.goal.x * B - B, 0, 4 * B, L.h * B)) return false;
+    if (L.goal && hit(L.goal.x * B - B, 0, 5 * B, L.h * B)) return false;
     if (L.start && hit(L.start[0] * B - B, 0, 3 * B, L.h * B)) return false;
     return true;
   }
@@ -199,7 +203,7 @@
       for (const [x, k] of autoDecor(L, ['bench', 'bin', 'bench', 'bin'], 10, 18, L.id * 31)) P.push([x, 'floor', k]);
       for (let x = 14; x < L.w - 6; x += 37) { const [w, h] = size(L.img.clock); if (propFits(L, x * B, ledge + 20, w, h)) P.push([x, ledge + 20, 'clock']); }
       for (let x = 3; x < L.w; x += 9) P.push([x, top, 'lamp']);                // lamps hang from the ceiling
-      if (L.goal) P.push([L.goal.x - 1.5, ledge + 18, 'sign_exit']);
+      if (L.goal) P.push([L.goal.x - 5, ledge + 18, 'sign_exit']);   // clear of the goal pole and its street sign
       // gags baked INTO the wall picture (two wall repeats), so they stay glued to the wall as it scrolls: sprayed "ممنوع التبول"
       // on the plain tiles right of an arch, the official no-smoking plate (fine 250 pounds) on the next repeat's plain tiles
       { const wl = L.img.wall, d = wl.den || 1, c = document.createElement('canvas'); c.width = wl.width * 2; c.height = wl.height; const x = c.getContext('2d');
@@ -295,14 +299,16 @@
     decor(L) { toWorld(); for (const [x, y, k] of L.props) { const i = L.img[k], [w, h] = size(i); if (vis(x * B, w)) D(i, x * B - R.cam, y === 'floor' ? L.GY * B - h : y); } },
     post(L) { if (!L.dark) return; const g = R.g, t = R.tick, sy = y => y + R.OY - R.camY;
       const dk = L.dk || (L.dk = document.createElement('canvas')); if (dk.width !== W || dk.height !== VH) { dk.width = W; dk.height = VH; } const d = dk.getContext('2d');
-      d.globalCompositeOperation = 'source-over'; d.clearRect(0, 0, W, VH); d.fillStyle = 'rgba(2,7,9,0.84)'; d.fillRect(0, 0, W, VH); d.globalCompositeOperation = 'destination-out';
+      d.globalCompositeOperation = 'source-over'; d.clearRect(0, 0, W, VH); d.fillStyle = 'rgba(2,7,9,0.74)'; d.fillRect(0, 0, W, VH); d.globalCompositeOperation = 'destination-out';
       const hole = (x, y, r, a) => { if (x < -r || x > W + r) return; const gr = d.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(0,0,0,' + a + ')'); gr.addColorStop(0.55, 'rgba(0,0,0,' + a * 0.6 + ')'); gr.addColorStop(1, 'rgba(0,0,0,0)'); d.fillStyle = gr; d.fillRect(x - r, y - r, r * 2, r * 2); };
       const fy = L.GY * B, lit = [];
       for (const [x, y, k] of L.props) { if (k !== 'lamp') continue; const on = (x * 7) % 5 ? 1 : ((t >> 3) % 23 < 2 || (t >> 2) % 37 === 5 ? 0.25 : 1), cx = x * B - R.cam + 11; lit.push([cx, y + 21, on]);
         hole(cx, sy(y + 30), 40, 0.95 * on); hole(cx, sy(fy - 18), 64, 0.85 * on); }
       for (const [a, b] of L.pits) for (let x = a; x <= b; x++) hole(x * B + 8 - R.cam, sy(fy + 6), 30, 0.5 + 0.08 * Math.sin(t / 20 + x));
       for (const x of L.cps) hole(x * B + 8 - R.cam, sy(fy - 22), 62, 0.9);
-      const h = R.hero; if (h) hole(h.x + h.w / 2 - R.cam, sy(h.y + h.h / 2), 60 + 3 * Math.sin(t / 9), 0.8);
+      const h = R.hero; if (h) hole(h.x + h.w / 2 - R.cam, sy(h.y + h.h / 2), 84 + 3 * Math.sin(t / 9), 0.85);
+      for (const p of L.P || []) hole(p.x + (p.w || 32) / 2 - R.cam, sy(p.y + 4), 34, 0.7);   // platforms and springs glow a little: the player can see where to land (playtest v7.18)
+      for (const s of L.springs) hole(s.x + 8 - R.cam, sy(s.base - 8), 26, 0.7);
       g.save(); g.setTransform(R.S, 0, 0, R.S, 0, 0); g.imageSmoothingEnabled = true; g.drawImage(dk, 0, 0, W, VH); g.imageSmoothingEnabled = false;
       g.globalCompositeOperation = 'lighter';
       for (const [cx, ty, on] of lit) { if (cx < -60 || cx > W + 60) continue; const y0 = sy(ty), y1 = sy(fy), gr = g.createLinearGradient(0, y0, 0, y1); gr.addColorStop(0, 'rgba(255,190,90,' + 0.24 * on + ')'); gr.addColorStop(1, 'rgba(255,160,60,0)'); g.fillStyle = gr;

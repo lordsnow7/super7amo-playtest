@@ -523,3 +523,175 @@ assets:
   - file: gags/g4/bub_qesma.png
     source: Codex image generation (art/raw/nes_cairo/gags_v1/_wedbub.md), cut and scaled
     license: generated for this project
+  - file: assets/common/i4/koshary_box.png
+    source: Codex image generation (art/raw/cape_v1/_kbox2.md, option G4), cut with point sampling, 4 art px per game px; replaces koshary.png in play
+    license: generated for this project
+    placeholder: false
+  - file: assets/common/i4/galabeya_item.png
+    source: Codex image generation (art/raw/cape_v1/_item.md, option 3), cut with point sampling, 4 art px per game px
+    license: generated for this project
+    placeholder: false
+  - file: assets/common/c2/glide_0.png
+    source: galabeya cape for the owner's Hamo sprites: Codex image generation (art/raw/cape_v1/_cape*.md, _fly.md), cape pixels cut and cleaned by cape_extract.cjs / capefix2.cjs, glide head = owner's idle head (headswap.cjs), knot hand-placed
+    license: generated for this project + owner art
+    placeholder: false
+  - file: assets/common/c2/glide_1.png
+    source: galabeya cape for the owner's Hamo sprites: Codex image generation (art/raw/cape_v1/_cape*.md, _fly.md), cape pixels cut and cleaned by cape_extract.cjs / capefix2.cjs, glide head = owner's idle head (headswap.cjs), knot hand-placed
+    license: generated for this project + owner art
+    placeholder: false
+  - file: assets/common/c2/glide_2.png
+    source: galabeya cape for the owner's Hamo sprites: Codex image generation (art/raw/cape_v1/_cape*.md, _fly.md), cape pixels cut and cleaned by cape_extract.cjs / capefix2.cjs, glide head = owner's idle head (headswap.cjs), knot hand-placed
+    license: generated for this project + owner art
+    placeholder: false
+  - file: assets/common/c2/glide_3.png
+    source: galabeya cape for the owner's Hamo sprites: Codex image generation (art/raw/cape_v1/_cape*.md, _fly.md), cape pixels cut and cleaned by cape_extract.cjs / capefix2.cjs, glide head = owner's idle head (headswap.cjs), knot hand-placed
+    license: generated for this project + owner art
+    placeholder: false
+  - file: assets/common/c2/idlecape_0.png
+    source: galabeya cape for the owner's Hamo sprites: Codex image generation (art/raw/cape_v1/_cape*.md, _fly.md), cape pixels cut and cleaned by cape_extract.cjs / capefix2.cjs, glide head = owner's idle head (headswap.cjs), knot hand-placed
+    license: generated for this project + owner art
+    placeholder: false
+  - file: assets/common/c2/idlecape_1.png
+    source: galabeya cape for the owner's Hamo sprites: Codex image generation (art/raw/cape_v1/_cape*.md, _fly.md), cape pixels cut and cleaned by cape_extract.cjs / capefix2.cjs, glide head = owner's idle head (headswap.cjs), knot hand-placed
+    license: generated for this project + owner art
+    placeholder: false
+  - file: assets/common/c2/idlecape_2.png
+    source: galabeya cape for the owner's Hamo sprites: Codex image generation (art/raw/cape_v1/_cape*.md, _fly.md), cape pixels cut and cleaned by cape_extract.cjs / capefix2.cjs, glide head = owner's idle head (headswap.cjs), knot hand-placed
+    license: generated for this project + owner art
+    placeholder: false
+  - file: assets/common/c2/idlecape_3.png
+    source: galabeya cape for the owner's Hamo sprites: Codex image generation (art/raw/cape_v1/_cape*.md, _fly.md), cape pixels cut and cleaned by cape_extract.cjs / capefix2.cjs, glide head = owner's idle head (headswap.cjs), knot hand-placed
+    license: generated for this project + owner art
+    placeholder: false
+  - file: assets/common/c2/jumpcape_0.png
+    source: galabeya cape for the owner's Hamo sprites: Codex image generation (art/raw/cape_v1/_cape*.md, _fly.md), cape pixels cut and cleaned by cape_extract.cjs / capefix2.cjs, glide head = owner's idle head (headswap.cjs), knot hand-placed
+    license: generated for this project + owner art
+    placeholder: false
+  - file: assets/common/c2/jumpcape_1.png
+    source: galabeya cape for the owner's Hamo sprites: Codex image generation (art/raw/cape_v1/_cape*.md, _fly.md), cape pixels cut and cleaned by cape_extract.cjs / capefix2.cjs, glide head = owner's idle head (headswap.cjs), knot hand-placed
+    license: generated for this project + owner art
+    placeholder: false
+  - file: assets/common/c2/jumpcape_2.png
+    source: galabeya cape for the owner's Hamo sprites: Codex image generation (art/raw/cape_v1/_cape*.md, _fly.md), cape pixels cut and cleaned by cape_extract.cjs / capefix2.cjs, glide head = owner's idle head (headswap.cjs), knot hand-placed
+    license: generated for this project + owner art
+    placeholder: false
+  - file: assets/common/c2/jumpcape_3.png
+    source: galabeya cape for the owner's Hamo sprites: Codex image generation (art/raw/cape_v1/_cape*.md, _fly.md), cape pixels cut and cleaned by cape_extract.cjs / capefix2.cjs, glide head = owner's idle head (headswap.cjs), knot hand-placed
+    license: generated for this project + owner art
+    placeholder: false
+  - file: assets/common/c2/knot.png
+    source: galabeya cape for the owner's Hamo sprites: Codex image generation (art/raw/cape_v1/_cape*.md, _fly.md), cape pixels cut and cleaned by cape_extract.cjs / capefix2.cjs, glide head = owner's idle head (headswap.cjs), knot hand-placed
+    license: generated for this project + owner art
+    placeholder: false
+  - file: assets/common/c2/runcape_0.png
+    source: galabeya cape for the owner's Hamo sprites: Codex image generation (art/raw/cape_v1/_cape*.md, _fly.md), cape pixels cut and cleaned by cape_extract.cjs / capefix2.cjs, glide head = owner's idle head (headswap.cjs), knot hand-placed
+    license: generated for this project + owner art
+    placeholder: false
+  - file: assets/common/c2/runcape_1.png
+    source: galabeya cape for the owner's Hamo sprites: Codex image generation (art/raw/cape_v1/_cape*.md, _fly.md), cape pixels cut and cleaned by cape_extract.cjs / capefix2.cjs, glide head = owner's idle head (headswap.cjs), knot hand-placed
+    license: generated for this project + owner art
+    placeholder: false
+  - file: assets/common/c2/runcape_2.png
+    source: galabeya cape for the owner's Hamo sprites: Codex image generation (art/raw/cape_v1/_cape*.md, _fly.md), cape pixels cut and cleaned by cape_extract.cjs / capefix2.cjs, glide head = owner's idle head (headswap.cjs), knot hand-placed
+    license: generated for this project + owner art
+    placeholder: false
+  - file: assets/common/c2/runcape_3.png
+    source: galabeya cape for the owner's Hamo sprites: Codex image generation (art/raw/cape_v1/_cape*.md, _fly.md), cape pixels cut and cleaned by cape_extract.cjs / capefix2.cjs, glide head = owner's idle head (headswap.cjs), knot hand-placed
+    license: generated for this project + owner art
+    placeholder: false
+  - file: assets/common/s4/pole_cap.png
+    source: Codex image generation (art/raw/nes_cairo/goal_v1/_plates_a.md, _plates_b.md, _pole.md; style ref = street sign_1), cut with point sampling by goal_v1/cut.cjs, 4 art px per game px; level-end street-sign pole (signs 6-9 re-plated on sign 1's riveted plate by goal_v1/match.cjs)
+    license: generated for this project
+    placeholder: false
+  - file: assets/common/s4/pole_shaft.png
+    source: Codex image generation (art/raw/nes_cairo/goal_v1/_plates_a.md, _plates_b.md, _pole.md; style ref = street sign_1), cut with point sampling by goal_v1/cut.cjs, 4 art px per game px; level-end street-sign pole (signs 6-9 re-plated on sign 1's riveted plate by goal_v1/match.cjs)
+    license: generated for this project
+    placeholder: false
+  - file: assets/common/s4/pole_base.png
+    source: Codex image generation (art/raw/nes_cairo/goal_v1/_plates_a.md, _plates_b.md, _pole.md; style ref = street sign_1), cut with point sampling by goal_v1/cut.cjs, 4 art px per game px; level-end street-sign pole (signs 6-9 re-plated on sign 1's riveted plate by goal_v1/match.cjs)
+    license: generated for this project
+    placeholder: false
+  - file: assets/common/s4/sign_1.png
+    source: Codex image generation (art/raw/nes_cairo/goal_v1/_plates_a.md, _plates_b.md, _pole.md; style ref = street sign_1), cut with point sampling by goal_v1/cut.cjs, 4 art px per game px; level-end street-sign pole (signs 6-9 re-plated on sign 1's riveted plate by goal_v1/match.cjs)
+    license: generated for this project
+    placeholder: false
+  - file: assets/common/s4/sign_2.png
+    source: Codex image generation (art/raw/nes_cairo/goal_v1/_plates_a.md, _plates_b.md, _pole.md; style ref = street sign_1), cut with point sampling by goal_v1/cut.cjs, 4 art px per game px; level-end street-sign pole (signs 6-9 re-plated on sign 1's riveted plate by goal_v1/match.cjs)
+    license: generated for this project
+    placeholder: false
+  - file: assets/common/s4/sign_3.png
+    source: Codex image generation (art/raw/nes_cairo/goal_v1/_plates_a.md, _plates_b.md, _pole.md; style ref = street sign_1), cut with point sampling by goal_v1/cut.cjs, 4 art px per game px; level-end street-sign pole (signs 6-9 re-plated on sign 1's riveted plate by goal_v1/match.cjs)
+    license: generated for this project
+    placeholder: false
+  - file: assets/common/s4/sign_4.png
+    source: Codex image generation (art/raw/nes_cairo/goal_v1/_plates_a.md, _plates_b.md, _pole.md; style ref = street sign_1), cut with point sampling by goal_v1/cut.cjs, 4 art px per game px; level-end street-sign pole (signs 6-9 re-plated on sign 1's riveted plate by goal_v1/match.cjs)
+    license: generated for this project
+    placeholder: false
+  - file: assets/common/s4/sign_5.png
+    source: Codex image generation (art/raw/nes_cairo/goal_v1/_plates_a.md, _plates_b.md, _pole.md; style ref = street sign_1), cut with point sampling by goal_v1/cut.cjs, 4 art px per game px; level-end street-sign pole (signs 6-9 re-plated on sign 1's riveted plate by goal_v1/match.cjs)
+    license: generated for this project
+    placeholder: false
+  - file: assets/common/s4/sign_6.png
+    source: Codex image generation (art/raw/nes_cairo/goal_v1/_plates_a.md, _plates_b.md, _pole.md; style ref = street sign_1), cut with point sampling by goal_v1/cut.cjs, 4 art px per game px; level-end street-sign pole (signs 6-9 re-plated on sign 1's riveted plate by goal_v1/match.cjs)
+    license: generated for this project
+    placeholder: false
+  - file: assets/common/s4/sign_7.png
+    source: Codex image generation (art/raw/nes_cairo/goal_v1/_plates_a.md, _plates_b.md, _pole.md; style ref = street sign_1), cut with point sampling by goal_v1/cut.cjs, 4 art px per game px; level-end street-sign pole (signs 6-9 re-plated on sign 1's riveted plate by goal_v1/match.cjs)
+    license: generated for this project
+    placeholder: false
+  - file: assets/common/s4/sign_8.png
+    source: Codex image generation (art/raw/nes_cairo/goal_v1/_plates_a.md, _plates_b.md, _pole.md; style ref = street sign_1), cut with point sampling by goal_v1/cut.cjs, 4 art px per game px; level-end street-sign pole (signs 6-9 re-plated on sign 1's riveted plate by goal_v1/match.cjs)
+    license: generated for this project
+    placeholder: false
+  - file: assets/common/s4/sign_9.png
+    source: Codex image generation (art/raw/nes_cairo/goal_v1/_plates_a.md, _plates_b.md, _pole.md; style ref = street sign_1), cut with point sampling by goal_v1/cut.cjs, 4 art px per game px; level-end street-sign pole (signs 6-9 re-plated on sign 1's riveted plate by goal_v1/match.cjs)
+    license: generated for this project
+    placeholder: false
+  - file: assets/common/k4/pack_item.png
+    source: Codex image generation (art/raw/nes_cairo/pack_v1/_pack.md; style ref = koshary box, galabeya item, Hamo head), cut with point sampling by pack_v1/cut.cjs, 4 art px per game px; cigarette-pack power-up (made-up brand)
+    license: generated for this project
+    placeholder: false
+  - file: assets/common/k4/cig_big.png
+    source: Codex image generation (art/raw/nes_cairo/pack_v1/_pack.md; style ref = koshary box, galabeya item, Hamo head), cut with point sampling by pack_v1/cut.cjs, 4 art px per game px; cigarette-pack power-up (made-up brand)
+    license: generated for this project
+    placeholder: false
+  - file: assets/common/k4/fire_0.png
+    source: Codex image generation (art/raw/nes_cairo/pack_v1/_pack.md; style ref = koshary box, galabeya item, Hamo head), cut with point sampling by pack_v1/cut.cjs, 4 art px per game px; cigarette-pack power-up (made-up brand)
+    license: generated for this project
+    placeholder: false
+  - file: assets/common/k4/fire_1.png
+    source: Codex image generation (art/raw/nes_cairo/pack_v1/_pack.md; style ref = koshary box, galabeya item, Hamo head), cut with point sampling by pack_v1/cut.cjs, 4 art px per game px; cigarette-pack power-up (made-up brand)
+    license: generated for this project
+    placeholder: false
+  - file: assets/common/k4/fire_2.png
+    source: Codex image generation (art/raw/nes_cairo/pack_v1/_pack.md; style ref = koshary box, galabeya item, Hamo head), cut with point sampling by pack_v1/cut.cjs, 4 art px per game px; cigarette-pack power-up (made-up brand)
+    license: generated for this project
+    placeholder: false
+  - file: assets/common/k4/fire_3.png
+    source: Codex image generation (art/raw/nes_cairo/pack_v1/_pack.md; style ref = koshary box, galabeya item, Hamo head), cut with point sampling by pack_v1/cut.cjs, 4 art px per game px; cigarette-pack power-up (made-up brand)
+    license: generated for this project
+    placeholder: false
+  - file: assets/common/k4/smoke_s.png
+    source: Codex image generation (art/raw/nes_cairo/pack_v1/_pack.md; style ref = koshary box, galabeya item, Hamo head), cut with point sampling by pack_v1/cut.cjs, 4 art px per game px; cigarette-pack power-up (made-up brand)
+    license: generated for this project
+    placeholder: false
+  - file: assets/common/k4/smoke_m.png
+    source: Codex image generation (art/raw/nes_cairo/pack_v1/_pack.md; style ref = koshary box, galabeya item, Hamo head), cut with point sampling by pack_v1/cut.cjs, 4 art px per game px; cigarette-pack power-up (made-up brand)
+    license: generated for this project
+    placeholder: false
+  - file: assets/common/k4/smoke_l.png
+    source: Codex image generation (art/raw/nes_cairo/pack_v1/_pack.md; style ref = koshary box, galabeya item, Hamo head), cut with point sampling by pack_v1/cut.cjs, 4 art px per game px; cigarette-pack power-up (made-up brand)
+    license: generated for this project
+    placeholder: false
+  - file: assets/common/k4/spark_0.png
+    source: Codex image generation (art/raw/nes_cairo/pack_v1/_pack.md; style ref = koshary box, galabeya item, Hamo head), cut with point sampling by pack_v1/cut.cjs, 4 art px per game px; cigarette-pack power-up (made-up brand)
+    license: generated for this project
+    placeholder: false
+  - file: assets/common/k4/spark_1.png
+    source: Codex image generation (art/raw/nes_cairo/pack_v1/_pack.md; style ref = koshary box, galabeya item, Hamo head), cut with point sampling by pack_v1/cut.cjs, 4 art px per game px; cigarette-pack power-up (made-up brand)
+    license: generated for this project
+    placeholder: false
+  - file: pack_test.html
+    source: written for this project (copy of index.html that loads js/pack_test.js); pack power-up test page, artifact 45dc2be1-be3d-446b-b1ed-32022e7e6476
+    license: written for this project
+    placeholder: false
