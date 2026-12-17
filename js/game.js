@@ -286,7 +286,7 @@
     if (!h.dead && it.rise <= 4 && h.x < it.x + 16 && h.x + h.w > it.x && h.y < it.y + 14 && h.y + h.h > it.y - 2) {
       it.got = true; runScore += 1000; pops.push({ x: it.x, y: it.y - 10, t: 30, txt: '1000' });
       if (!h.big) setSize(true); h.cape = true; h.fire = false; h.flashT = 0.6; sfx('grow');   /* swaps with the pack */
-      if (!save.glideHint) { save.glideHint = 1; banner = isTouch ? 'خليك داسس A عشان تطير' : 'خليك داسس على النط عشان تطير'; bannerT = 2.2; } }   // one-time hint (playtest 2026-12-16)
+      if (!save.glideHint) { save.glideHint = 1; banner = isTouch ? 'خليك دايس A عشان تطير' : 'خليك دايس على النط عشان تطير'; bannerT = 2.2; } }   // one-time hint (playtest 2026-12-16)
   }
   // the cigarette pack (owner 2026-12-16): rises out of its block and stays on top of it, like a fire flower. Touch it:
   // big Hamo with the big cigarette, which throws bouncing fireballs (طفية السجارة) with B / run. It swaps with the
@@ -751,6 +751,7 @@
   }
   function render() {
     g.setTransform(S, 0, 0, S, 0, 0); g.imageSmoothingEnabled = false; R.S = S; R.g = g; R.tick = tick;
+    g.fillStyle = '#000'; g.fillRect(0, 0, W, VH);   // clear every frame: art that failed to load must never leave old frames on screen
     if (state === 'title') drawTitle();
     else if (state === 'map') drawMap();
     else if (state === 'shop') drawShop();

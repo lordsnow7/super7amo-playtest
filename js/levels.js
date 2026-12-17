@@ -142,7 +142,7 @@
     LEVELS.push(L); }
 
   // ---------------------------------------------------------------- 1-4 House of the Bride: sprint jumps, shuttles, orbit platforms, a lift (210 x 22)
-  { const L = mk({ id: 4, name: 'HOUSE OF THE BRIDE', ar: 'بيت العروسة', theme: 'bride', look: 'evening', w: 210, h: 17, teach: 'Sprint jumps (hold B / Shift), moving shuttles, a lift, fire bars', teachAr: 'نط وانت بتجري (خليك داسس B أو Shift)، منصات رايحة جاية، أسانسير، وعواميد نار' });
+  { const L = mk({ id: 4, name: 'HOUSE OF THE BRIDE', ar: 'بيت العروسة', theme: 'bride', look: 'evening', w: 210, h: 17, teach: 'Sprint jumps (hold B / Shift), moving shuttles, a lift, fire bars', teachAr: 'نط وانت بتجري (خليك دايس B أو Shift)، منصات رايحة جاية، أسانسير، وعواميد نار' });
     ground(L, 0, 209); ceiling(L);                                                          // indoor hall, one screen tall
     kosh(L, 10); pot(L, 15);
     coins(L, 19, 1, 10); brazier(L, 29);                                                    // first brazier: hop it at the end of the runway                                                                    // runway: coins pull you to sprint
@@ -201,7 +201,7 @@
     LEVELS.push(L); }
 
   // ---------------------------------------------------------------- 1-6 Cairo Streets (dusk): stomp chains (220 x 20)
-  { const L = mk({ id: 6, name: 'CAIRO STREETS', ar: 'شوارع القاهرة', theme: 'street', look: 'dusk', w: 220, h: 20, teach: 'Stomp chains: bounce pot to pot (hold jump to bounce higher)', teachAr: 'دوس ورا بعض: نط من قلة لقلة (خليك داسس نط عشان تعلى أكتر)' });
+  { const L = mk({ id: 6, name: 'CAIRO STREETS', ar: 'شوارع القاهرة', theme: 'street', look: 'dusk', w: 220, h: 20, teach: 'Stomp chains: bounce pot to pot (hold jump to bounce higher)', teachAr: 'دوس ورا بعض: نط من قلة لقلة (خليك دايس نط عشان تعلى أكتر)' });
     ground(L, 0, 219);
     kosh(L, 10); pot(L, 15); pot(L, 18); pot(L, 21);
     gap(L, 26, 28);

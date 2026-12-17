@@ -36,7 +36,9 @@
     let left = 1, total = 1; const fin = () => { if (prog) prog(total - left + 1, total); if (--left === 0) done(); };
     for (const [dir, list] of Object.entries(MAN)) {
       const den = +dir.slice(-1), base = dir.split('/')[0];
-      for (const n of list) { left++; total++; const i = new Image(); i.den = den; i.onload = i.onerror = fin; i.src = 'assets/' + dir + '/' + n + '.png'; im[base + '/' + n] = i; }
+      for (const n of list) { left++; total++; const i = new Image(), url = 'assets/' + dir + '/' + n + '.png'; let tries = 0; i.den = den; i.onload = fin;
+        // a picture that fails (weak phone signal) is asked for again up to 3 times before the game gives up on it (playtest 2026-12-17: 1-3 sky missing)
+        i.onerror = () => { if (++tries <= 3) setTimeout(() => { i.src = url + '?retry=' + tries; }, 400 * tries); else fin(); }; i.src = url; im[base + '/' + n] = i; }
     }
     left++; total++; const m = new Image(); m.onload = m.onerror = fin; m.src = 'assets/map/world1_map.jpg'; im.map = m;
     fin();
@@ -244,7 +246,7 @@
       const g = R.g, camMax = L.h * B - VH, up = camMax - R.camY, t = Math.min(1, up / camMax);
       const m = (a, b) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(',')})`;
       const skh = Math.round(188 * SC), bot = Math.round(VH - 28 + up * 0.25), sy = bot - skh, gr = g.createLinearGradient(0, 0, 0, Math.max(1, sy)); gr.addColorStop(0, m([58, 162, 239], [22, 96, 196])); gr.addColorStop(1, 'rgb(58,162,239)');
-      g.fillStyle = gr; g.fillRect(0, 0, W, sy + 1); sstrip(L.img.skyline, 0.2, bot, SC); g.fillStyle = 'rgb(128,135,170)'; g.fillRect(0, bot - 1, W, VH);
+      g.fillStyle = 'rgb(58,162,239)'; g.fillRect(0, 0, W, VH); g.fillStyle = gr; g.fillRect(0, 0, W, sy + 1); sstrip(L.img.skyline, 0.2, bot, SC); g.fillStyle = 'rgb(128,135,170)'; g.fillRect(0, bot - 1, W, VH);
       for (const [x, y0, k] of L.clouds) { const y = ((y0 + up * 0.45) % 1100 + 1100) % 1100 - 60; if (y < VH) D(L.img[k], x - R.cam * 0.1, Math.round(y)); }
       // the brick building: near the top it scrolls with the world so its top slab is the goal roof
       const b = L.img.building, bh = b.height / 4, BC = 200, sh = R.camY <= BC ? R.camY : BC + (R.camY - BC) * 0.7, top = L.topRow * B - R.camY + R.OY, bx = L.bx - R.cam;
