@@ -54,6 +54,33 @@
       return Math.abs(dA - dB) < bA.width * C('padBothZone') ? ['run', 'jump'] : dA < dB ? ['jump'] : ['run']; }); }   // between the two = both
     document.querySelectorAll('#pad .mid button').forEach(b => { const on = v => e => { e.preventDefault(); press(b.dataset.k, v); b.classList.toggle('on', v); if (v) unlockAudio(); };
       b.addEventListener('pointerdown', on(true)); b.addEventListener('pointerup', on(false)); b.addEventListener('pointercancel', on(false)); b.addEventListener('pointerleave', on(false)); }); }
+  // touch buttons editor (tester request 2026-12-17): menu > TOUCH BUTTONS lets a player drag the d-pad and the A/B pair,
+  // and set their size and how see-through they are. Saved in localStorage s7_touch; places are kept per orientation.
+  let padEditOn = false; const LAY0 = { ds: 1, as: 1, op: 0.38, land: {}, port: {} };
+  let lay = (() => { try { return Object.assign({}, LAY0, JSON.parse(localStorage.getItem('s7_touch')) || {}); } catch (e) { return Object.assign({}, LAY0); } })();
+  const orient = () => innerWidth > innerHeight ? 'land' : 'port';
+  function applyLay() { const st = document.documentElement.style, o = lay[orient()] || {};
+    st.setProperty('--ds', lay.ds); st.setProperty('--as', lay.as); st.setProperty('--padop', lay.op);
+    for (const k of ['dx', 'dy', 'ax', 'ay']) st.setProperty('--' + k, (o[k] || 0) + 'px'); }
+  const saveLay = () => { try { localStorage.setItem('s7_touch', JSON.stringify(lay)); } catch (e) { } };
+  function keepOnScreen(el, kx, ky) { const r = el.getBoundingClientRect(), o = lay[orient()], m = 4;   // pull a dragged group back inside the screen
+    if (r.left < m) o[kx] += m - r.left; if (r.right > innerWidth - m) o[kx] -= r.right - innerWidth + m;
+    if (r.top < m) o[ky] += m - r.top; if (r.bottom > innerHeight - m) o[ky] -= r.bottom - innerHeight + m; applyLay(); }
+  function dragGroup(el, kx, ky) { let st = null; const stop = e => { if (!padEditOn) return false; e.stopImmediatePropagation(); e.preventDefault(); return true; };
+    el.addEventListener('pointerdown', e => { if (!stop(e)) return; const o = lay[orient()] = lay[orient()] || {}; try { el.setPointerCapture(e.pointerId); } catch (er) { } st = { id: e.pointerId, x: e.clientX, y: e.clientY, ox: o[kx] || 0, oy: o[ky] || 0 }; }, true);
+    el.addEventListener('pointermove', e => { if (!stop(e) || !st || e.pointerId !== st.id) return; const o = lay[orient()]; o[kx] = st.ox + e.clientX - st.x; o[ky] = st.oy + e.clientY - st.y; applyLay(); }, true);
+    const end = e => { if (!stop(e) || !st) return; st = null; keepOnScreen(el, kx, ky); saveLay(); }; el.addEventListener('pointerup', end, true); el.addEventListener('pointercancel', end, true); }
+  { const dp = document.querySelector('#pad .dpad'), ab = document.querySelector('#pad .ab'), pe = document.getElementById('padEdit');
+    if (dp) dragGroup(dp, 'dx', 'dy'); if (ab) dragGroup(ab, 'ax', 'ay');
+    const sl = [['peD', 'ds'], ['peA', 'as'], ['peO', 'op']];
+    for (const [id, k] of sl) { const i = document.getElementById(id); if (i) i.addEventListener('input', () => { lay[k] = +i.value; applyLay(); saveLay(); }); }
+    const show = () => { for (const [id, k] of sl) { const i = document.getElementById(id); if (i) i.value = lay[k]; } };
+    window.padEditOpen = () => { padEditOn = true; for (const k in held) held[k] = false; document.querySelectorAll('#pad button').forEach(b => b.classList.remove('on')); show(); document.body.classList.add('padedit'); if (pe) pe.classList.add('open'); };
+    const close = () => { padEditOn = false; document.body.classList.remove('padedit'); if (pe) pe.classList.remove('open'); saveLay(); };
+    const bd = document.getElementById('peDone'), br = document.getElementById('peReset');
+    if (bd) bd.addEventListener('click', close);
+    if (br) br.addEventListener('click', () => { lay = JSON.parse(JSON.stringify(LAY0)); applyLay(); saveLay(); show(); });
+    addEventListener('resize', applyLay); applyLay(); }
   let padPrev = {};
   // gamepad: each action has a list of inputs, 'b3' = button 3, 'a0-' / 'a0+' = stick axis 0 pushed past half way,
   // 'a9=0.71' = an axis that must sit at that value (hat switches on non-standard controllers). The default list is the
@@ -482,6 +509,7 @@
     if (!bubble && th.talk && !hero.dead) { const r = th.talk(L, hero); if (r && !said.has(r[3])) { said.add(r[3]); say(r[0], r[1], r[2]); } } }
   function update() {
     if (padSetup) { padSetupStep(); return; }
+    if (padEditOn) return;   // game waits while the touch buttons are being moved
     if (menu) { menuStep(); return; }
     stT += DT;
     if (state === 'title') { if (hit.back) { openMenu('title'); return; } if ((hit.down || hit.up) && hasSave()) { titleSel = 1 - titleSel; sfx('select'); } if (hit.start || hit.jump) { if (titleSel === 1 && hasSave()) { save = fresh(); persist(); map.node = 1; [map.x, map.y] = NODES[1]; titleSel = 0; } setState('map'); sfx('select'); } }
@@ -520,6 +548,7 @@
     const items = where === 'title' ? [['BACK', () => menu = null]] : where === 'level' ? [['RESUME', () => menu = null], ['RETRY FROM CHECKPOINT', () => { menu = null; startLevel(cur, L.cpReached, true); }], ['WORLD MAP', () => { menu = null; setState('map'); }]]
       : [['RESUME', () => menu = null], ['TITLE SCREEN', () => { menu = null; setState('title'); }]];
     items.push([sndLabel, () => { muted = !muted; }], ['FULL SCREEN', () => { toggleFS(); }], ['CONTROLLER SETUP', () => { menu = null; padSetupStart(); }]);
+    if (isTouch) items.push(['TOUCH BUTTONS: SIZE + PLACE', () => { menu = null; window.padEditOpen(); }]);
     if (padMap) items.push(['CONTROLLER: USE DEFAULT', () => { padMap = null; try { localStorage.removeItem('s7_pad'); } catch (e) { } menu = null; banner = 'CONTROLLER RESET'; bannerT = 1.5; }]);
     items.push( ['TEST TOOLS', () => { menu = null; document.getElementById('dev').classList.add('open'); }]);
     menu = { where, items, sel: 0 }; sfx('select');
