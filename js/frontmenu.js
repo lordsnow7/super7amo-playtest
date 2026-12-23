@@ -24,6 +24,7 @@
     records: ['Records', 'الأرقام القياسية'], howto: ['How to play', 'إزاي تلعب'], credits: ['Credits', 'فريق العمل'], later: ['(this screen comes later)', '(الشاشة دي بعدين)'],
     select: ['SELECT', 'اختيار'],
   };
+  const LOGO = 'assets/common/logo/logo.png';   // the owner's logo, cut from the testers poster (owner 2026-12-23)
   const HAMO = 'assets/common/a1/hamo_run_outlined.png';
   const HEROES = [{ id: 'hamo', name: ['HAMO', 'حمو'], img: HAMO, st: [70, 65, 60] }, { lock: 1 }, { lock: 1 }, { lock: 1 }];
   const WORLDS = [{ n: 1, k: 'w1', img: 'assets/map/world1_map.jpg' }, { n: 2, k: 'w2', img: 'assets/map/world2_map.jpg' }, { n: 3, k: 'w3', lock: 1 }];
@@ -60,9 +61,8 @@
 #fm .lock{filter:brightness(0) opacity(.55)}#fm img{image-rendering:pixelated}
 #fm .toast{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);padding:8px 14px;font-size:11px;font-weight:700;z-index:9;width:max-content;max-width:380px;text-align:center;line-height:1.5}
 #fm .fmcoin{display:inline-block;width:7px;height:8px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ffe9a0,#e8a92c 60%,#9a5a12);vertical-align:-1px;margin-inline-end:2px}
-#fm .logo{position:absolute;top:34px;left:0;right:0;text-align:center}
-#fm .logo .en{font:900 34px/1 Impact,"Arial Black",sans-serif;letter-spacing:.06em;color:#ffd36a;-webkit-text-stroke:2px #5a2414;text-shadow:3px 3px 0 #5a2414}
-#fm .logo .ar{font:900 22px/1.2 Tahoma,Arial,sans-serif;color:#fff;text-shadow:2px 2px 0 #5a2414;margin-top:2px}
+#fm .logo{position:absolute;top:22px;left:0;right:0;text-align:center}#fm .logo img{width:215px;height:auto;image-rendering:auto}
+#fm .logo.small{top:6px}#fm .logo.small img{width:112px}
 #fm .press{position:absolute;bottom:40px;left:0;right:0;text-align:center;font-weight:900;font-size:13px;color:#fff;text-shadow:2px 2px 0 #5a2414;animation:fmblink 1s steps(2) infinite}#fm .press.f{box-shadow:none}
 @keyframes fmblink{50%{opacity:0}}
 #fm .hamoT{position:absolute;bottom:24px;left:60px;width:36px;height:64px}
@@ -113,8 +113,8 @@
   const hint = () => `<div class="hint"><span><b>A</b> ${t('select')}</span><span><b>B</b> ${t('back')}</span></div>`;
   const slotWL = f => `${t('world')} ${n(f.w + '-' + f.l)}`;
   const S = {
-    title: () => `<div class="logo"><div class="en">SUPER 7AMO</div><div class="ar">سوبر حمو</div></div><img class="hamoT" src="${HAMO}"><div class="press it" data-a="start">${t('press')}</div>`,
-    main: () => { const f = G().slotInfo(G().lastSlot()); return `<div class="shade"></div><div class="logo" style="top:16px"><div class="en" style="font-size:26px">SUPER 7AMO</div></div>
+    title: () => `<div class="logo"><img src="${LOGO}" alt="SUPER 7AMO"></div><img class="hamoT" src="${HAMO}"><div class="press it" data-a="start">${t('press')}</div>`,
+    main: () => { const f = G().slotInfo(G().lastSlot()); return `<div class="shade"></div><div class="logo small"><img src="${LOGO}" alt="SUPER 7AMO"></div>
       <div class="menu">${f ? `<div class="btn it" data-a="cont">${t('cont')}<span class="cont">${n(G().lastSlot())} · ${f.hero} · ${slotWL(f)} · ${coin}${n(f.coins)} · ♥${n(f.lives)}</span></div>` : ''}
       <div class="btn it" data-a="play">${t('play')}</div><div class="btn it" data-a="maker">${t('maker')} 🔒</div><div class="btn it" data-a="opts">${t('opts')}</div><div class="btn it" data-a="extras">${t('extras')}</div></div>${hint()}`; },
     files: () => `<div class="shade"></div><div class="scr"><h1>${t('files')}</h1><div class="sub ${cur.mode ? 'mode' : ''}">${cur.mode === 'copy1' ? t('pickSrc') : cur.mode === 'copy2' ? t('pickDst') : cur.mode === 'erase' ? t('pickErase') : ''}</div>
