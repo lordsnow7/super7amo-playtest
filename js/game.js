@@ -290,7 +290,8 @@
     let gr = L.water ? C('swimGravity') : h.vy > 0 ? C('gravityFall') : C('gravityUp'); if (!L.water && h.vy < 0 && !jHeld) gr *= C('jumpCutMult');
     const fl = L.water && L.flow.find(f => h.x + h.w / 2 >= f.x0 * B && h.x + h.w / 2 < (f.x1 + 1) * B); if (fl) gr += fl.dir > 0 ? C('flowDown') : -C('flowUp');   // currents (2-3)
     const vOld = h.vy; h.vy = Math.min(h.vy + gr * DT, fl && fl.dir > 0 ? C('flowDownMax') : L.water ? C('swimMaxSink') : C('maxFall')); if (fl && fl.dir < 0 && h.vy < -C('flowUpMax')) h.vy = Math.min(-C('flowUpMax'), vOld);
-    h.glide = h.cape && h.big && !h.ground && h.vy > 0 && jHeld && !L.water; if (h.glide) h.vy = Math.min(h.vy, C('glideFall')); // galabeya cape: hold jump to glide
+    if (h.ground || jHit) h.glideWait = 0; else if (h.glideWait > 0) h.glideWait -= DT;   // set by a head bump: the press that hit the box is not a glide; a new press is (owner 2026-12-24)
+    h.glide = h.cape && h.big && !h.ground && h.vy > 0 && jHeld && !L.water && !(h.glideWait > 0); if (h.glide) h.vy = Math.min(h.vy, C('glideFall')); // galabeya cape: hold jump to glide
     const dyStep = (vOld + h.vy) / 2 * DT; // half-step: apex matches v^2/2g
     if (h.plat) { h.x += h.plat.dx; h.y += h.plat.dy; }
     const prevBottom = h.y + h.h, wasGround = h.ground;
@@ -308,7 +309,7 @@
     // crumble blocks start shaking when stood on
     if (h.ground && !h.plat) { const r = Math.floor((h.y + h.h) / B); for (let cx = Math.floor(h.x / B); cx <= Math.floor((h.x + h.w - 1) / B); cx++) if (L.grid[r] && L.grid[r][cx] === 'C') { const k = cx + ',' + r; if (!L.crumb[k] || L.crumb[k].st === 0) { L.crumb[k] = { st: 1, t: 0 }; sfx('crumble'); } } }
     // head bump
-    if (h.head) { const [cx, cy] = h.head; for (const p of L.pots) if (!p.dead && Math.abs(p.x + 8 - (cx * B + 8)) < 14 && Math.abs(p.y + 16 - cy * B) < 5) { if (p.dome) knock(p, p.x + 8 < h.x + h.w / 2 ? -1 : 1); else p.dead = DT; stompScore(h, p); }
+    if (h.head) { h.glideWait = C('glideBumpWait'); const [cx, cy] = h.head; for (const p of L.pots) if (!p.dead && Math.abs(p.x + 8 - (cx * B + 8)) < 14 && Math.abs(p.y + 16 - cy * B) < 5) { if (p.dome) knock(p, p.x + 8 < h.x + h.w / 2 ? -1 : 1); else p.dead = DT; stompScore(h, p); }
       if (L.grid[cy][cx] === 'T' && h.big && !L.water) { breakBrick(cx, cy); }   // no brick breaking under water (owner 2026-12-18)
       else { bumps.push({ x: cx, y: cy, t: 8 }); if (L.grid[cy][cx] === 'Q') { L.grid[cy][cx] = 'U'; addCoin(); runScore += 100; pops.push({ x: cx * B + 4, y: cy * B - 14, t: 24 }); }
       else if (L.grid[cy][cx] === 'M') { L.grid[cy][cx] = 'U'; const pk = L.midKind === 'pack', gal = !pk;   /* the power box always gives its level's power, small or big (owner 2026-12-17); picking it up makes small Hamo big too */ L.items.push(pk ? { kind: 'pack', x: cx * B + 1, y: cy * B, by: cy * B, rise: 16, got: false } : gal ? { kind: 'gal', x: cx * B, y: cy * B, by: cy * B, rise: 18, t: 0, bx: cx * B, got: false } : { kind: 'kosh', x: cx * B + 1, y: cy * B, by: cy * B, rise: 15, vx: 0, vy: 0, got: false }); sfx('sprout'); }

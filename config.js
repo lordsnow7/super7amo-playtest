@@ -55,6 +55,7 @@ window.CONFIG = {
   camSmoothY:      { value: 0.18,  min: 0.05, max: 0.6,  step: 0.01 },  // seconds the camera takes to glide to a new floor height
   // ---- power (koshary)
   glideFall:       { value: 45,    min: 10,   max: 200,  step: 5 },     // galabeya cape: fall speed while gliding (hold jump)
+  glideBumpWait:   { value: 0.45,  min: 0,    max: 1,    step: 0.05 },  // after his head hits a box, holding jump glides only after this long (s); a new press glides at once
   featherFall:     { value: 22,    min: 5,    max: 80,   step: 1 },     // the galabeya item drifts down this fast (px/s)
   featherSway:     { value: 14,    min: 0,    max: 40,   step: 1 },     // ... swaying this far either side (px)
   featherSwaySpeed:{ value: 2.4,   min: 0.5,  max: 6,    step: 0.1 },
