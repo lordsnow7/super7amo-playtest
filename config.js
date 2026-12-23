@@ -9,6 +9,7 @@
   window.VIEW = { W: V[i][0], VH: V[i][1], i, list: V }; })();
 window.CONFIG = {
   seed:            { value: 20261215, min: 1, max: 2147483646, step: 1 },
+  renderScale:     { value: 4,     min: 2,    max: 8,    step: 2 },     // screen dots per game px. Even, so Hamo (2 art px) and the world (4 art px) both get equal-sized pixels
   // ---- run (px/s, px/s²)
   walkSpeed:       { value: 125,   min: 60,   max: 260,  step: 5 },     // lab 280
   sprintSpeed:     { value: 200,   min: 100,  max: 320,  step: 5 },     // lab 400 (B / Shift)
@@ -60,6 +61,12 @@ window.CONFIG = {
   kosharySpeed:    { value: 50,    min: 0,    max: 120,  step: 5 },     // the koshary box slides like a mushroom
   hurtInvuln:      { value: 2,     min: 0.5,  max: 4,    step: 0.1 },   // seconds of flashing after big -> small
   // ---- enemies
+  powerScore:      { value: 1000,  min: 0,    max: 5000, step: 100 },   // points for a new power-up
+  repeatScore:     { value: 2000,  min: 0,    max: 9000, step: 100 },   // points for a power-up Hamo already has ...
+  repeatCoins:     { value: 5,     min: 0,    max: 50,   step: 1 },   // ... and the shop coins that come with it
+  kickScore:       { value: 400,   min: 0,    max: 2000, step: 50 },   // points for the first kick of a dome
+  timeScore:       { value: 50,    min: 0,    max: 200,  step: 5 },   // points for each second left at the end of a level
+  bigCoinValue:    { value: 50,     min: 5,    max: 200,  step: 5 },    // shop coins for a level's secret big coin (once per save file)
   brickScore:      { value: 50,    min: 0,    max: 500,  step: 10 },   // points for a brick broken by big Hamo
   poleTiles:       { value: 11,    min: 6,    max: 14,   step: 1 },    // goal street-sign pole height in tiles (shorter under a ceiling)
   fireSpeed:       { value: 200,   min: 80,   max: 400,  step: 10 },   // px/s a cigarette fireball flies sideways
@@ -69,24 +76,76 @@ window.CONFIG = {
   firePotScore:    { value: 200,   min: 0,    max: 1000, step: 50 },   // points for a pot burnt by a fireball
   smokeEvery:      { value: 0.2,   min: 0.05, max: 1.5,  step: 0.01 }, // s between smoke puffs from the big cigarette
   tipTime:         { value: 3.5,   min: 1,    max: 8,    step: 0.5 },  // s an on-screen level tip stays up
+  waterTipTime:    { value: 4.5,   min: 1,    max: 10,   step: 0.5 },   // seconds the one-time dirty-water warning stays
+  waterTipDist:    { value: 8,     min: 2,    max: 15,   step: 1 },     // tiles before the first puddle where it appears
   smokePuffs:      { value: 2,     min: 1,    max: 4,    step: 1 },    // puffs per release (thick smoke, owner 2026-12-17)
   smokeAlpha:      { value: 1,     min: 0.3,  max: 1,    step: 0.05 }, // smoke opacity when fresh
+  brideTalk:       { value: 3.2,   min: 1,    max: 8,    step: 0.2 },  // s the bride talks to Hamo before the stage is clear (jump skips it)
+  brideScore:      { value: 2000,  min: 0,    max: 9000, step: 100 },  // points for reaching the bride (wedding levels have no sign pole)
+  busIn:           { value: 1.1,   min: 0.4,  max: 3,    step: 0.1 },  // street ending: s the microbus takes to reverse in
+  trainIn:         { value: 1.5,   min: 0.5,  max: 4,    step: 0.1 },  // metro ending: s the train takes to roll in and stop
+  trainAccel:      { value: 330,   min: 80,   max: 1200, step: 10 },   // metro ending: how fast it leaves, px/s²
+  busWalk:         { value: 115,   min: 50,   max: 220,  step: 5 },    // street ending: Hamo's walk to the door, px/s
+  busAccel:        { value: 430,   min: 100,  max: 1200, step: 10 },   // street ending: how fast it drives off, px/s²
+  zipScore:        { value: 2000,  min: 0,    max: 9000, step: 100 },  // rooftop ending: points for grabbing the clothesline
+  zipAccel:        { value: 320,   min: 80,   max: 1200, step: 10 },   // rooftop ending: how fast Hamo picks up speed on the line, px/s²
+  zipSpeed:        { value: 290,   min: 80,   max: 600,  step: 10 },   // rooftop ending: his top speed on the line, px/s
+  irisTime:        { value: 0.6,   min: 0.2,  max: 2,    step: 0.05 }, // every ending: s the circle takes to close
   poleSlide:       { value: 130,   min: 40,   max: 300,  step: 10 },   // px/s Hamo and the sign slide down the goal pole
   chandelierTrigger: { value: 56,  min: 16,   max: 120,  step: 4 },    // px before a chandelier's centre where Hamo makes it shake
   chandelierDelay: { value: 0.4,   min: 0.1,  max: 1.5,  step: 0.05 }, // seconds a chandelier shakes before it drops
   chandelierGravity: { value: 900, min: 300,  max: 2000, step: 50 },   // px/s^2 a falling chandelier accelerates
+  // ---- castle traps of World 2 (2-4 and 2-9, owner 2026-12-23)
+  jetOn:           { value: 1.1,   min: 0.3,  max: 4,    step: 0.1 },   // primus stove: seconds the flame shoots up
+  jetOff:          { value: 1.7,   min: 0.5,  max: 5,    step: 0.1 },   // ... and seconds it rests, the small warning flame included
+  jetWarn:         { value: 0.55,  min: 0.1,  max: 2,    step: 0.05 },   // seconds the small flame warns before the big one
+  jetTiles:        { value: 3.2,   min: 1,    max: 8,    step: 0.1 },   // height of the flame in tiles
+  hopTiles:        { value: 6,     min: 2,    max: 11,   step: 0.25 },   // burning falafel: how high above the floor it leaps, in tiles
+  hopEvery:        { value: 2.7,   min: 1.2,  max: 6,    step: 0.1 },   // seconds from one leap to the next
+  hopAir:          { value: 1.35,  min: 0.6,  max: 3,    step: 0.05 },   // seconds it stays in the air
+  slamTrigger:     { value: 96,    min: 16,   max: 160,  step: 4 },   // copper pot: px from its centre where Hamo wakes it. 96 = it lands on a walker; running past or waiting is safe
+  slamShake:       { value: 0.42,  min: 0.1,  max: 1.5,  step: 0.02 },   // seconds it shakes before it drops
+  slamGravity:     { value: 1500,  min: 400,  max: 3000, step: 50 },   // how fast it falls, px/s²
+  slamRest:        { value: 0.55,  min: 0.1,  max: 3,    step: 0.05 },   // seconds it stays on the floor
+  slamRise:        { value: 62,    min: 10,   max: 300,  step: 2 },   // how fast the chain pulls it back up, px/s
   fireBarSpeed:    { value: 2,     min: 0.5,  max: 5,    step: 0.1 },   // radians per second a fire bar turns (bride's house)
   potSpeed:        { value: 24,    min: 0,    max: 80,   step: 2 },
+  traySpeed:       { value: 230,   min: 120,  max: 320,  step: 10 },   // px/s of the empty tray after Hamo kicks it (faster than his sprint)
   stompBounce:     { value: -195,  min: -400, max: -100, step: 5 },
   stompMargin:     { value: 12,    min: 4,    max: 16,   step: 1 },     // px: feet this far into a pot's top still count as a stomp
   springSafe:      { value: 0.5,   min: 0,    max: 1.5,  step: 0.05 },  // s after a spring launch: any pot Hamo touches is squashed
   stompBounceHeld: { value: -254,  min: -450, max: -100, step: 5 },
   bossSpeed:       { value: 46,    min: 10,   max: 140,  step: 2 },
   bossHp:          { value: 3,     min: 1,    max: 8,    step: 1 },
+  ammSpeed:        { value: 32,    min: 0,    max: 120,  step: 2 },     // 2-9 boss (the uncle): walking speed
+  ammSafe:         { value: 1.7,   min: 0.6,  max: 4,    step: 0.1 },   // s after a hit when he cannot be hit again (he throws in that time)
+  shebshebEvery:   { value: 1.9,   min: 0.5,  max: 6,    step: 0.1 },   // s of walking between two throws (shorter after each hit)
+  shebshebAim:     { value: 0.6,   min: 0.2,  max: 2,    step: 0.05 },  // s he holds the slipper up before throwing (the warning)
+  shebshebSpeed:   { value: 140,   min: 60,   max: 300,  step: 5 },     // the straight throw, px/s
+  shebshebLob:     { value: 1.0,   min: 0.5,  max: 2,    step: 0.05 },  // s the high throw is in the air
+  // ---- World 2: swimming (2-3) and the jellyfish (owner 2026-12-18)
+  swimStroke:      { value: -150,  min: -320, max: -60,  step: 10 },    // px/s up per press of jump under water
+  swimGravity:     { value: 300,   min: 80,   max: 900,  step: 20 },    // px/s² sinking pull
+  swimMaxSink:     { value: 70,    min: 20,   max: 200,  step: 5 },     // px/s top sinking speed
+  swimStartFps:    { value: 40,    min: 10,   max: 90,   step: 5 },     // frames/s from standing to swimming (and back when he lands)
+  swimFloatFps:    { value: 8,     min: 2,    max: 30,   step: 1 },     // frames/s while he only floats
+  swimPullTime:    { value: 0.18,  min: 0.05, max: 0.6,  step: 0.01 },  // s for the fast half of a stroke
+  swimReturnTime:  { value: 0.42,  min: 0.1,  max: 1.2,  step: 0.02 },  // s for the arms to come back
+  swimSpeed:       { value: 90,    min: 40,   max: 200,  step: 5 },     // px/s top side speed while swimming
+  flowDown:        { value: 260,   min: 0,    max: 700,  step: 20 },    // px/s² extra pull of a downward current (over the drains)
+  flowDownMax:     { value: 130,   min: 60,   max: 260,  step: 5 },     // px/s top sinking speed inside it
+  flowUp:          { value: 440,   min: 300,  max: 900,  step: 20 },    // px/s² push of an upward current (must beat swimGravity)
+  flowUpMax:       { value: 105,   min: 40,   max: 220,  step: 5 },     // px/s top rising speed inside it
+  jellyPulse:      { value: 55,    min: 10,   max: 140,  step: 5 },     // px/s up during a jellyfish pulse
+  jellySink:       { value: 16,    min: 4,    max: 60,   step: 2 },     // px/s drift down between pulses
+  flySpeed:        { value: 1,     min: 0.3,  max: 3,    step: 0.1 },   // winged pots: 1 = each one keeps its own round-trip time
   // ---- run rules
   lives:           { value: 3,     min: 1,    max: 9,    step: 1 },
   levelTime:       { value: 400,   min: 60,   max: 999,  step: 10 },
-  oneUpPrice:      { value: 30,    min: 5,    max: 200,  step: 5 },     // البقال shop
+  oneUpPrice:      { value: 100,   min: 5,    max: 200,  step: 5 },     // البقال shop
+  koshPrice:       { value: 50,    min: 5,    max: 500,  step: 5 },     // koshary in the shop: makes Hamo big
+  galPrice:        { value: 120,   min: 10,   max: 500,  step: 10 },    // galabeya in the shop (owner 2026-12-17)
+  packPrice:       { value: 120,   min: 10,   max: 500,  step: 10 },    // cigarette pack in the shop
 };
 window.C = k => window.CONFIG[k].value;
 

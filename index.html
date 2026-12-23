@@ -5,8 +5,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
-<title>Super 7amo · World 1 Cairo</title>
-<meta name="claude:search" content="Super 7amo World 1: a playable pixel-art platformer set in Cairo. Walk the world map, play nine levels (street, metro, rooftops, the bride's house, sewers, streets by dusk and night, sewers again and a boss), buy extra lives at the grocer's shop and save progress. Plays full screen with keyboard, gamepad or an on-screen controller.">
+<title>Super 7amo · Playtest 2</title>
+<meta name="claude:search" content="Super 7amo, Playtest 2: a playable pixel-art platformer with two worlds, Cairo and Alexandria. Walk the world map, play street, metro, rooftop, wedding hall, sewer, seafront, tram and underwater levels, buy extra lives at the grocer's shop and save progress. Fine modern pixel art with a retro hero. Plays full screen with keyboard, gamepad or an on-screen controller.">
 <style>
 /* The page is the game: black around the screen, a handheld-style controller under it on a phone held upright,
    see-through buttons over the picture when the phone is turned sideways. */
@@ -15,7 +15,7 @@
 html,body{margin:0;height:100%;background:#000;overflow:hidden;overscroll-behavior:none}
 body{color:var(--ink);font:15px/1.4 system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
 #app{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-#stage{flex:1 1 auto;width:100%;display:flex;align-items:center;justify-content:center;min-height:0}
+#stage{position:relative;flex:1 1 auto;width:100%;display:flex;align-items:center;justify-content:center;min-height:0}
 canvas{display:block;image-rendering:pixelated;background:#000}
 #fs{position:fixed;top:calc(8px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));z-index:5;width:40px;height:40px;border-radius:10px;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:20px;cursor:pointer;opacity:.7}
 #fs:hover{opacity:1}
@@ -87,9 +87,13 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
   <p style="font-size:13px;opacity:.8;margin:0 0 10px">The sliders change the game live. Jump heights follow the desktop adaptation guide (hop 2, stand 4, run 5 tiles). Screen size reloads the game. Debug overlay (or the G key) shows the tile grid and collision boxes. Reload to restore them.</p>
   <div class="rows" id="tune"></div>
 </div>
-<script src="config.js"></script>
-<script src="js/levels.js"></script>
-<script src="js/art.js"></script>
-<script src="js/game.js"></script>
+<script src="config.js?v=220"></script>
+<script src="js/levels.js?v=220"></script>
+<script src="js/levels2.js?v=220"></script>
+<script src="js/pack.js?v=220"></script>
+<script src="js/art.js?v=220"></script>
+<script src="js/bubbles.js?v=220"></script>
+<script src="js/frontmenu.js?v=220"></script>
+<script src="js/game.js?v=220"></script>
 </body>
 </html>

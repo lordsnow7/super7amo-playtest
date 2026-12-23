@@ -40,6 +40,9 @@
   const plat = (L, x, k, kind, opt = {}) => L.plats.push(Object.assign({ k: kind, tx: x, row: row(L, k) }, opt));
   const spring = (L, x, k = 0) => L.springs.push({ tx: x, row: row(L, k) });            // stands on a surface k tiles up
   const pot = (L, x, k = 0) => L.pots.push({ tx: x, row: row(L, k) - 1 });               // walks on a surface k tiles up
+  // winged pot (owner 2026-12-18): flies a fixed path centred k tiles up; kind 'v' up-down or 'h' side-to-side, range tiles end
+  // to end, one round trip every per seconds, ph = start phase 0..1
+  const flyPot = (L, x, k, kind = 'v', range = 4, per = 2.6, ph = 0) => L.pots.push({ tx: x, row: row(L, k) - 1, fly: { kind, range, per, ph } });
   const coins = (L, x, k, n = 1, step = 1) => { for (let i = 0; i < n; i++) L.coins.push({ tx: x + i * step, row: row(L, k) }); };
   const cp = (L, x) => L.cps.push(x);
   const slick = (L, x0, x1, k = 0) => { for (let x = x0; x <= x1; x++) L.slick.add(x + ',' + row(L, k)); };
@@ -57,13 +60,16 @@
     L.cps = L.cps.map(sh); if (L.braziers) L.braziers = L.braziers.map(sh); for (const b of L.firebars || []) b.x = sh(b.x);
     if (L.goal) L.goal.x = sh(L.goal.x); L.slick = new Set([...L.slick].map(q => { const [x, y] = q.split(','); return sh(+x) + ',' + y; }));
     if (L.boss) L.boss.tx = sh(L.boss.tx); if (L.arena) for (const k of ['gateX', 'x0', 'x1']) L.arena[k] = sh(L.arena[k]);
+    for (const a of [L.jellies, L.fishes]) for (const o of a || []) o.tx = sh(o.tx); for (const f of L.flows || []) { f.x0 = sh(f.x0); f.x1 = sh(f.x1); } if (L.rampAt) L.rampAt = sh(L.rampAt);
     if (L.goalAfterBoss) L.goalAfterBoss.x = sh(L.goalAfterBoss.x); return at; };
   const firebar = (L, x, k, n = 5, dir = 1, ph = 0) => { put(L, x, k, 'O'); (L.firebars = L.firebars || []).push({ x, row: row(L, k), n, dir, ph }); };                                        // the koshary block, 4 up
 
+  // busRoom: every street and metro level ends with the same 14 clear tiles after the sign pole, where the microbus or train picks Hamo up (owner 2026-12-23)
+  const busRoom = L => { if (L.theme !== 'street' && L.theme !== 'metro') return; const n = L.goal.x + 14 - L.w; if (n <= 0) return; L.grid.forEach((r, y) => r.push(...Array(n).fill(y === L.GY ? 'G' : y > L.GY ? 'F' : y < (L.ceil || 0) ? 'c' : ''))); L.w += n; };
   const LEVELS = [];
 
   // ---------------------------------------------------------------- 1-1 Cairo Street: intro level (140 x 20)
-  { const L = mk({ id: 1, name: 'CAIRO STREET', ar: 'شارع القاهرة', theme: 'street', look: 'day', w: 140, h: 20, teach: 'Walk, jump, stomp pots, get big on koshary', teachAr: 'امشي، انط، دوس على القلل، وكُل كشري عشان تكبر' });
+  { const L = mk({ id: 1, name: 'CAIRO STREETS', ar: 'شوارع القاهرة', theme: 'street', look: 'day', w: 140, h: 20, teach: 'Walk, jump, stomp pots, get big on koshary', teachAr: 'امشي، انط، دوس على القلل، وكُل كشري عشان تكبر' });
     ground(L, 0, 139);
     // 1 intro (0-24): koshary, one pot on flat ground
     kosh(L, 10); coins(L, 15, 1, 3); pot(L, 21);
@@ -90,7 +96,7 @@
 
   // underground levels are one screen tall (17 rows at 480 x 270): the ceiling always shows
   // ---------------------------------------------------------------- 1-2 Cairo Metro: one-way platforms, drop through, springs (200 x 20)
-  { const L = mk({ id: 2, name: 'CAIRO METRO', ar: 'مترو القاهرة', theme: 'metro', w: 200, h: 17, teach: 'One-way platforms, drop through (Down + Jump), springs', teachAr: 'منصات تطلع عليها من تحت، انزل منها بـ تحت + نط، والسوست' });
+  { const L = mk({ id: 2, name: 'SHOHADAA STATION', ar: 'محطة الشهداء', theme: 'metro', w: 200, h: 17, teach: 'One-way platforms, drop through (Down + Jump), springs', teachAr: 'منصات تطلع عليها من تحت، انزل منها بـ تحت + نط، والسوست' });
     ground(L, 0, 199); ceiling(L);
     kosh(L, 10); pot(L, 18);
     // one-way tower with an upper route
@@ -122,11 +128,13 @@
     LEVELS.push(L); }
 
   // ---------------------------------------------------------------- 1-3 Cairo Rooftops: the vertical tower (40 x 72, special challenge)
-  { const o = 8, L = mk({ id: 3, name: 'CAIRO ROOFTOPS', ar: 'سطوح القاهرة', theme: 'roofs', w: 40, h: 72, vertical: true, start: [3 + o, 70], teach: 'Climb: one-way ledges, moving ledges, a spring', teachAr: 'اطلع لفوق: حواف تطلع عليها، حواف بتتحرك، وسوستة' });
+  { const o = 8, L = mk({ id: 3, name: 'THE ROOFTOPS', ar: 'السطوح', theme: 'roofs', w: 40, h: 72, vertical: true, start: [3 + o, 70], teach: 'Climb: one-way ledges, moving ledges, a spring', teachAr: 'اطلع لفوق: حواف تطلع عليها، حواف بتتحرك، وسوستة' });
     const rp = (x, r, s) => put(L, x, L.GY - r, s), rk = r => L.GY - r;
     for (let x = 0; x < L.w; x++) { L.grid[70][x] = 'G'; L.grid[71][x] = 'G'; }
     L.topRow = 9; L.bx = 57 + o * 16; for (let x = 4 + o; x < 14 + o; x++) L.grid[9][x] = 'R';   // goal roof (the building's top slab)
-    L.goal = { x: 5 + o, base: 9, pole: true };   // the street-sign pole stands on the roof slab
+    // no sign pole here (owner 2026-12-23): touching the clothesline ends the level. It runs from a post on the roof (ax, ay) down to a post on
+    // the next building, left of the level's edge (bx, by; its roof at y = roof). Left, so the big coin's glide off the right edge stays free
+    L.goal = { x: 5 + o, base: 9, zip: { ax: 262, ay: 100, bx: -150, by: 122, roof: 167, left: -236 } };
     put(L, 2, 4, 'TKT');                                                                   // koshary, left of the start
     const P = [[2, 67, 'wood_trestle'], [8, 64, 'wood_bridge'], [13, 61, 'wood_lid'], [17, 58, 'plat_scaffold'],
       [12, 55, 'wood_shelf', { ax: 20, per: 3 }], [6, 52, 'wood_bridge'], [1, 49, 'wood_lid'], [5, 46, 'wood_stool'],
@@ -172,7 +180,7 @@
     LEVELS.push(L); }
 
   // ---------------------------------------------------------------- 1-5 Cairo Sewers: crumble bridges (200 x 24)
-  { const L = mk({ id: 5, name: 'CAIRO SEWERS', ar: 'مجاري القاهرة', theme: 'sewer', wallOn: [1, 0, 0, 1, 1], w: 200, h: 17, teach: 'Crumble bridges: keep moving', teachAr: 'الكباري بتقع: خليك ماشي' });
+  { const L = mk({ id: 5, name: 'THE SEWERS', ar: 'المجاري', theme: 'sewer', wallOn: [1, 0, 0, 1, 1], w: 200, h: 17, teach: 'Crumble bridges: keep moving', teachAr: 'الكباري بتقع: خليك ماشي' });
     ground(L, 0, 199); ceiling(L);
     kosh(L, 10); pot(L, 16);
     gap(L, 21, 23, true); put(L, 21, 0, 'CCC');                                               // first crumble over a shallow ditch
@@ -202,7 +210,7 @@
     LEVELS.push(L); }
 
   // ---------------------------------------------------------------- 1-6 Cairo Streets (dusk): stomp chains (220 x 20)
-  { const L = mk({ id: 6, name: 'CAIRO STREETS', ar: 'شوارع القاهرة', theme: 'street', look: 'dusk', w: 220, h: 20, teach: 'Stomp chains: bounce pot to pot (hold jump to bounce higher)', teachAr: 'دوس ورا بعض: نط من قلة لقلة (خليك دايس نط عشان تعلى أكتر)' });
+  { const L = mk({ id: 6, name: 'LATE AFTERNOON', ar: 'ساعة العصاري', theme: 'street', look: 'dusk', w: 220, h: 20, teach: 'Stomp chains: bounce pot to pot (hold jump to bounce higher)', teachAr: 'دوس ورا بعض: نط من قلة لقلة (خليك دايس نط عشان تعلى أكتر)' });
     ground(L, 0, 219);
     kosh(L, 10); pot(L, 15); pot(L, 18); pot(L, 21);
     gap(L, 26, 28);
@@ -231,7 +239,7 @@
     LEVELS.push(L); }
 
   // ---------------------------------------------------------------- 1-7 Streets After Dark: slick oil (230 x 22)
-  { const L = mk({ id: 7, name: 'STREETS AFTER DARK', ar: 'الشوارع بالليل', theme: 'street', look: 'night', w: 230, h: 22, teach: 'Spilled oil is slick: brake early', teachAr: 'الزيت المدلوق بيزحلق: فرمل بدري' });
+  { const L = mk({ id: 7, name: 'CAIRO NIGHTS', ar: 'ليالي القاهرة', theme: 'street', look: 'night', w: 230, h: 22, teach: 'Dirty water is slippery: brake early', teachAr: 'المية الوسخة بتزحلق: فرمل بدري' });
     ground(L, 0, 229);
     kosh(L, 10);
     slick(L, 14, 29); put(L, 20, 4, 'TQT'); pot(L, 24); gap(L, 30, 34);
@@ -257,7 +265,7 @@
     LEVELS.push(L); }
 
   // ---------------------------------------------------------------- 1-8 Sewers Again: the gauntlet (240 x 26)
-  { const L = mk({ id: 8, name: 'SEWERS AGAIN', ar: 'المجاري تاني', theme: 'sewer', wallOn: [0, 1, 0, 0, 1], w: 240, h: 17, teach: 'Everything together: slime, crumbles, shuttles, springs', teachAr: 'كله مع بعض: طين، كباري بتقع، منصات بتتحرك، وسوست' });
+  { const L = mk({ id: 8, name: 'SEWERS AGAIN', ar: 'المجاري تاني', theme: 'sewer', wallOn: [0, 1, 0, 0, 1], w: 240, h: 17, teach: 'Everything together: dirty water, crumbles, shuttles, springs', teachAr: 'كله مع بعض: مية وسخة، كباري بتقع، منصات بتتحرك، وسوست' });
     ground(L, 0, 239); ceiling(L);
     kosh(L, 10);
     slick(L, 14, 19); gap(L, 20, 26); put(L, 20, 0, 'CCCCCCC');
@@ -284,7 +292,7 @@
     LEVELS.push(L); }
 
   // ---------------------------------------------------------------- 1-9 House of Another Bride: final exam + boss (140 x 24)
-  { const L = mk({ id: 9, name: 'ANOTHER BRIDE: BOSS', ar: 'عروسة تانية: الزعيم', theme: 'bride', look: 'night', w: 140, h: 17, teach: 'Final exam, then the boss: stomp it 3 times', teachAr: 'الامتحان الأخير، وبعدين الزعيم: دوس عليه ٣ مرات' });
+  { const L = mk({ id: 9, name: 'ANOTHER BRIDE', ar: 'عروسة تانية', theme: 'bride', look: 'night', w: 140, h: 17, teach: 'Final exam, then the boss: stomp it 3 times', teachAr: 'الامتحان الأخير، وبعدين الزعيم: دوس عليه ٣ مرات' });
     ground(L, 0, 139); ceiling(L);                                                          // indoor hall, one screen tall
     kosh(L, 10); brazier(L, 14);
     gap(L, 18, 22); put(L, 18, 0, 'CCCCC');
@@ -355,15 +363,83 @@
   };
   for (const L of LEVELS) { const [mul, n, add] = RAMP[L.id]; L.potMul = mul; if (!n) continue;
     const s = widen(L, seam(L, (L.arena ? L.arena.gateX : L.goal.x) - 12), n); add(L, s); L.rampAt = s; L.rampN = n; L.cps.sort((a, b) => a - b); }
+  // ---------------------------------------------------------------- 20 % longer (owner 2026-12-23: "make all levels 20 percent longer")
+  // Every level gets one new section of about a fifth of its length, built from its own ideas and with its own checkpoint. It opens
+  // at the clear stretch of ground nearest to 'at', picked inside the longest walk between two checkpoints. World 2: levels2.js.
+  // strict: 2 clear tiles each side; World 2 is packed tighter, so there the second try takes 1 clear tile (never cutting a platform or a wet run in two)
+  const clearAt = (L, x, m) => { const near = (q, l, r) => (q || []).some(o => { const t = o.tx ?? o.x ?? o; return t >= x - l && t <= x + r; });
+    for (let d = -m; d <= m; d++) { if (L.grid[L.GY][x + d] !== 'G') return false; for (let y = L.ceil || 0; y < L.GY; y++) if (L.grid[y][x + d]) return false; }
+    if (L.slick.has(x + ',' + L.GY) && L.slick.has((x - 1) + ',' + L.GY)) return false;
+    return ![L.springs, L.pots, L.coins, L.cps, L.braziers, L.firebars].some(q => near(q, m, m)) && !near(L.plats, m + 3, m) && !near(L.jellies, 3, 3) && !near(L.fishes, 9, 9); };
+  const extend = (L, at, n, add) => { for (const m of [2, 1]) for (let r = 0; r < 30; r++) for (const x of [at - r, at + r]) if (x > 14 && clearAt(L, x, m)) { const s = widen(L, x, n); add(L, s); L.longAt = s; L.longN = n; L.cps.sort((a, b) => a - b); return; }
+    throw new Error('no clear ground for the longer section in ' + L.name); };
+  const LONG = {
+    1: [52, 42, (L, s) => { pot(L, s + 4); stairs(L, s + 7, 3, 1); gap(L, s + 10, s + 12); coins(L, s + 10, 5, 3); stairs(L, s + 13, 3, -1); cp(L, s + 18);
+      put(L, s + 22, 4, 'TTQTT'); coins(L, s + 22, 5, 2); coins(L, s + 25, 5, 2); pot(L, s + 23); pot(L, s + 26); pipe(L, s + 30, 2); coins(L, s + 32, 1, 3); pipe(L, s + 35, 3); }],
+    2: [43, 60, (L, s) => { pot(L, s + 4); plat(L, s + 8, 3, 'wood_bridge'); put(L, s + 12, 6, 'TTTTTT'); coins(L, s + 12, 7, 6); pot(L, s + 14); pot(L, s + 17);
+      gap(L, s + 21, s + 24); plat(L, s + 22, 2, 'wood_lid', { ay: 16, per: 2.6 }); cp(L, s + 28); spring(L, s + 32, 0); plat(L, s + 34, 7, 'wood_shutter'); plat(L, s + 37, 9, 'wood_bridge'); coins(L, s + 37, 10, 3); pot(L, s + 37);
+      gap(L, s + 42, s + 45); coins(L, s + 42, 5, 4); put(L, s + 50, 4, 'TQT'); pot(L, s + 52); pot(L, s + 55); }],
+    4: [192, 62, (L, s) => { coins(L, s + 3, 1, 5); brazier(L, s + 11); gap(L, s + 17, s + 23); plat(L, s + 19, 2, 'wood_bridge', { ay: 24, per: 3 }); cp(L, s + 27);
+      firebar(L, s + 32, 6); pot(L, s + 35); put(L, s + 38, 4, 'TQQT'); pot(L, s + 41); gap(L, s + 45, s + 48); coins(L, s + 45, 5, 4); firebar(L, s + 55, 6, 5, -1); }],
+    5: [106, 62, (L, s) => { pot(L, s + 4); gap(L, s + 8, s + 15); put(L, s + 8, 0, 'CCC'); put(L, s + 13, 0, 'CCC'); stack(L, s + 19, 2, 'X'); put(L, s + 21, 4, 'TQT'); pot(L, s + 23); pot(L, s + 26);
+      gap(L, s + 30, s + 38); put(L, s + 30, 1, 'CC'); put(L, s + 33, 2, 'CC'); put(L, s + 36, 1, 'CC'); coins(L, s + 33, 4, 2); cp(L, s + 42);
+      put(L, s + 45, 3, 'CC'); put(L, s + 48, 6, 'TTTT'); coins(L, s + 48, 7, 4); pot(L, s + 49); gap(L, s + 54, s + 57); plat(L, s + 55, 2, 'wood_lid'); }],
+    6: [56, 66, (L, s) => { pot(L, s + 4); pot(L, s + 7); pot(L, s + 10); pipe(L, s + 14, 2); put(L, s + 19, 4, 'TTTTTTTTT'); pot(L, s + 21, 4); pot(L, s + 24, 4); coins(L, s + 19, 2, 8);
+      gap(L, s + 31, s + 35); plat(L, s + 32, 2, 'wood_bridge', { ax: 16, per: 2.4 }); cp(L, s + 39); spring(L, s + 43, 0); put(L, s + 45, 8, 'TTQTT'); coins(L, s + 45, 9, 5);
+      pot(L, s + 47); pot(L, s + 50); pot(L, s + 53); gap(L, s + 57, s + 60); coins(L, s + 57, 5, 4); }],
+    7: [228, 70, (L, s) => { slick(L, s + 3, s + 12); gap(L, s + 13, s + 16); pot(L, s + 20); pot(L, s + 23); pipe(L, s + 26, 2); slick(L, s + 29, s + 37); pot(L, s + 33); gap(L, s + 38, s + 42); plat(L, s + 39, 2, 'wood_bridge', { ax: 16, per: 2.6 });
+      cp(L, s + 46); stack(L, s + 49, 1); put(L, s + 50, 3, 'XXXXXXXX'); slick(L, s + 50, s + 57, 3); coins(L, s + 50, 5, 8); pot(L, s + 54, 3); pot(L, s + 60); gap(L, s + 63, s + 66); coins(L, s + 63, 5, 4); }],
+    8: [250, 72, (L, s) => { pot(L, s + 4); pot(L, s + 7); gap(L, s + 11, s + 19); plat(L, s + 12, 2, 'wood_lid'); plat(L, s + 15, 3, 'wood_lid', { ax: 12, per: 2.4 }); plat(L, s + 18, 2, 'wood_lid');
+      slick(L, s + 24, s + 31); gap(L, s + 32, s + 36); cp(L, s + 40); spring(L, s + 44, 0); gap(L, s + 47, s + 54); put(L, s + 50, 1, 'CC'); coins(L, s + 47, 6, 4);
+      pot(L, s + 58); pot(L, s + 61); gap(L, s + 64, s + 68); put(L, s + 64, 0, 'CCCCC'); }],
+    9: [140, 48, (L, s) => { firebar(L, s + 6, 6); pot(L, s + 9); gap(L, s + 14, s + 20); plat(L, s + 16, 2, 'wood_lid', { ay: 16, per: 2.4 }); brazier(L, s + 26); put(L, s + 31, 4, 'QTQ'); pot(L, s + 33);
+      gap(L, s + 37, s + 40); put(L, s + 37, 0, 'CCCC'); cp(L, s + 44); }],
+  };
+  for (const L of LEVELS) if (LONG[L.id]) extend(L, ...LONG[L.id]);
+  // 1-3 is a tower, so it grows up instead: 14 more rows open at row 30 with seven more steps to climb
+  { const L = LEVELS[2], at = 30, n = 14, o = 8, dn = y => y >= at ? y + n : y; L.h += n; L.GY += n; L.start[1] += n;
+    L.grid.splice(at, 0, ...[...Array(n)].map(() => Array(L.w).fill(''))); for (const a of [L.plats, L.springs, L.pots, L.coins]) for (const q of a) q.row = dn(q.row); L.slick = new Set(); L.longAt = at; L.longN = n;
+    const rk = r => L.GY - r; [[11, 42, 'wood_bridge'], [16, 39, 'wood_lid', { ax: 16, per: 3 }], [20, 36, 'plat_scaffold'], [14, 34, 'wood_shelf'], [8, 31, 'wood_lid', { ax: 16, per: 3.2 }]].forEach(([x, r, k, opt]) => plat(L, x + o, rk(r), k, opt));
+    [[12, 40], [21, 34], [15, 32]].forEach(([x, r]) => coins(L, x + o, rk(r))); plat(L, 1, rk(37), 'wood_bridge'); coins(L, 1, rk(39), 3); pot(L, 15 + o, rk(34)); }
   // pickPower: look at the AHEAD tiles after the block. A boss ahead, or WAVE or more pots there, = the pack; else the galabeya.
   const AHEAD = 45, WAVE = 4;
   function pickPower(L) { const m = L.midPower; if (m == null) return;
-    const pots = L.pots.filter(p => p.tx >= m && p.tx < m + AHEAD).length;
+    const pots = L.pots.concat(L.jellies || []).filter(p => p.tx >= m && p.tx < m + AHEAD).length;   // jellyfish (2-3) count as enemies: fire is the only thing that kills them
     L.midKind = L.arena || pots >= WAVE ? 'pack' : 'gal'; }
   // on-screen tutorial tips (owner 2026-12-17): shown once per try when Hamo reaches tile x. key = keyboard text, touch = phone.
   const RUN_JUMP = { key: 'اجري (خليك دايس Shift) ونط فوق الحفرة!', touch: 'اجري (خليك دايس B) ونط فوق الحفرة!' };
-  LEVELS[1].tips = [{ x: 39, ...RUN_JUMP }];   // 1-2: first metro gap at x46
-  LEVELS[4].tips = [{ x: 31, key: 'اجري (خليك دايس Shift) ونط فوق الحفرة!', touch: 'اجري (خليك دايس B) ونط فوق الحفرة!' }];   // 1-5: first big gap, crumble bridge at x38
-  for (const L of LEVELS) { midPower(L); pickPower(L); }   // 1-2, 1-6, 1-8, 1-9 -> pack; 1-1, 1-3, 1-4, 1-5, 1-7 -> galabeya
+  // 1-4, not the metro (owner 2026-12-23: 1-2 can be passed without running, and so can 1-5): first on the safe runway
+  // before the shallow practice ditch (x32), then again before the first hole that really needs a run (x102, 7 tiles)
+  LEVELS[3].tips = [{ x: 22, ...RUN_JUMP }, { x: 91, ...RUN_JUMP }];
+  // the dome enemy (golden tray, works like a turtle shell) is a normal enemy in every level (owner 2026-12-23): in the wedding
+  // house all enemies are domes; elsewhere every third walking enemy is one, starting with the second, so each level shows both.
+  // Boss levels (tea glasses) get them too. A level can pick its own by setting dome on a pot
+  function domes(L) { const walk = L.pots.filter(p => !p.fly).sort((a, b) => a.tx - b.tx); if (L.pots.some(p => p.dome)) return;
+    if (L.theme === 'bride' && L.id !== 9) L.pots.forEach(p => { p.dome = true; }); else walk.forEach((p, i) => { p.dome = i % 3 === 1; }); }
+  for (const L of LEVELS) { midPower(L); pickPower(L); domes(L); busRoom(L); }   // 1-2, 1-6, 1-7, 1-9 -> pack; 1-1, 1-3, 1-4, 1-5, 1-8 -> galabeya (since the longer levels, 2026-12-23)
+  // the big coin (owner 2026-12-23): one secret coin per level, worth bigCoinValue coins once per save file. The spots were accepted from diagrams and
+  // each one was reached by a test bot. c = [x, height of its centre above the ground]; ledges, springs = new pieces that lead to it; cave = rock cleared away
+  function bigCoin(L, c, { ledges = [], springs = [], cave = [] } = {}) { L.big = { tx: c[0], up: c[1] };
+    for (const [x, k] of ledges) plat(L, x, k, 'wood_bridge');
+    for (const [x, k] of springs) { spring(L, x, k); L.coins = L.coins.filter(q => q.tx !== x || q.row !== row(L, k + 1)); }
+    for (const [x, k] of cave) L.grid[row(L, k)][x] = ''; }
+  // the old blue-flame stoves are gone from every castle (owner 2026-12-23). brazier() only keeps their old spots while a level is being
+  // built, so the layouts and seams stay exactly where they were
+  for (const L of LEVELS) L.braziers = [];
+  // the new stoves sunk in the floor, in Cairo's castles too (owner 2026-12-23): [x, start phase 0..1], the first one alone on open floor. How they work: TRAPS in levels2.js
+  const JETS = { 4: [[122, 0], [149, 0.3], [205, 0.6], [346, 0]], 9: [[14, 0], [158, 0.4], [205, 0], [247, 0.5]] };
+  for (const L of LEVELS) if (JETS[L.id]) { L.jets = JETS[L.id]; L.coins = L.coins.filter(c => c.row < L.GY - 2 || !L.jets.some(([x]) => c.tx === x)); }
+  const BIG = { 1: [[207, 14.1], { ledges: [[206, 13]] }],                                              // trampoline, then up from the coin bricks
+    2: [[25, 11.1], { ledges: [[24, 10]] }],                                                            // up the shelves, then back left
+    3: [[38, 75.1], { ledges: [[37, 74]] }],                                                            // glide off the tower
+    4: [[314, 10.1], { ledges: [[313, 9]] }],                                                           // glide over the honey
+    5: [[207, 10.1], { ledges: [[206, 9]] }],                                                           // glide over the slime (cape only)
+    6: [[291, 15.8], { springs: [[291, 8]] }],                                                          // second trampoline on the high bricks
+    7: [[162, 17.1], { ledges: [[161, 8], [155, 12], [161, 16]] }],                                     // three ledges up into the night sky
+    8: [[248, 8.1], { ledges: [[247, 7]] }],                                                            // glide through the dark
+    9: [[108, 11.1], { ledges: [[107, 10]] }] };                                                        // trampoline, back left over the fire wheel
+  for (const L of LEVELS) bigCoin(L, ...BIG[L.id]);
   window.WORLD1 = { LEVELS };
+  // the same helpers and placement rules for World 2 (js/levels2.js)
+  window.LV = { mk, row, ground, gap, put, stack, stairs, pipe, plat, spring, pot, flyPot, coins, cp, slick, ceiling, kosh, brazier, widen, firebar, midPower, pickPower, seam, extend, domes, busRoom, bigCoin };
 })();
