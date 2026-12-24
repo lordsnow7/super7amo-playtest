@@ -69,6 +69,7 @@ window.CONFIG = {
   timeScore:       { value: 50,    min: 0,    max: 200,  step: 5 },   // points for each second left at the end of a level
   bigCoinValue:    { value: 50,     min: 5,    max: 200,  step: 5 },    // shop coins for a level's secret big coin (once per save file)
   brickScore:      { value: 50,    min: 0,    max: 500,  step: 10 },   // points for a brick broken by big Hamo
+  stickerChance:   { value: 0.75,  min: 0,    max: 1,    step: 0.05 },  // how many pipes carry a sticker (the rest stay clean)
   poleTiles:       { value: 11,    min: 6,    max: 14,   step: 1 },    // goal street-sign pole height in tiles (shorter under a ceiling)
   fireSpeed:       { value: 200,   min: 80,   max: 400,  step: 10 },   // px/s a cigarette fireball flies sideways
   fireBounce:      { value: 180,   min: 80,   max: 400,  step: 10 },   // px/s upward kick each time a fireball hits the floor
@@ -88,6 +89,14 @@ window.CONFIG = {
   trainAccel:      { value: 330,   min: 80,   max: 1200, step: 10 },   // metro ending: how fast it leaves, px/s²
   busWalk:         { value: 115,   min: 50,   max: 220,  step: 5 },    // street ending: Hamo's walk to the door, px/s
   busAccel:        { value: 430,   min: 100,  max: 1200, step: 10 },   // street ending: how fast it drives off, px/s²
+  ladderClimb:     { value: 90,   min: 40,   max: 300,  step: 5 },    // sewer ending: how fast Hamo climbs the ladder, px/s
+  climbStep:       { value: 11,    min: 4,    max: 30,   step: 1 },     // sewer ending: px climbed per hand
+  deathHold:       { value: 0.7,   min: 0,    max: 1,    step: 0.05 },  // seconds Hamo stands hurt before he falls off the screen
+  deathPop:        { value: 400,   min: 200,  max: 800,  step: 10 },    // how high he hops when an enemy gets him (px/s)
+  pitHang:         { value: 0.35,  min: 0,    max: 1,    step: 0.05 },  // seconds he hangs at the top of the hop out of a pit
+  hurtShow:        { value: 0.4,   min: 0,    max: 1,    step: 0.05 },  // seconds big Hamo's hurt picture shows when a hit makes him small
+  pitPop:          { value: 710,   min: 200,  max: 1000, step: 10 },    // how hard he pops back up out of a pit (px/s); green only from the sewer water
+  lidTime:         { value: 0.6,   min: 0.1,  max: 2,    step: 0.05 },  // sewer ending: seconds the manhole cover takes to slide open
   zipScore:        { value: 2000,  min: 0,    max: 9000, step: 100 },  // rooftop ending: points for grabbing the clothesline
   zipAccel:        { value: 320,   min: 80,   max: 1200, step: 10 },   // rooftop ending: how fast Hamo picks up speed on the line, px/s²
   zipSpeed:        { value: 290,   min: 80,   max: 600,  step: 10 },   // rooftop ending: his top speed on the line, px/s

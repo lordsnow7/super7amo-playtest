@@ -65,7 +65,8 @@
   const firebar = (L, x, k, n = 5, dir = 1, ph = 0) => { put(L, x, k, 'O'); (L.firebars = L.firebars || []).push({ x, row: row(L, k), n, dir, ph }); };                                        // the koshary block, 4 up
 
   // busRoom: every street and metro level ends with the same 14 clear tiles after the sign pole, where the microbus or train picks Hamo up (owner 2026-12-23)
-  const busRoom = L => { if (L.theme !== 'street' && L.theme !== 'metro') return; const n = L.goal.x + 14 - L.w; if (n <= 0) return; L.grid.forEach((r, y) => r.push(...Array(n).fill(y === L.GY ? 'G' : y > L.GY ? 'F' : y < (L.ceil || 0) ? 'c' : ''))); L.w += n; };
+  // sewers: 15 clear tiles after the sign pole: the ladder stands 5 tiles past it, and the open manhole sits between the words at the top of the screen
+  const busRoom = L => { if (!['street', 'metro', 'sewer'].includes(L.theme)) return; const n = L.goal.x + (L.theme === 'sewer' ? 15 : 14) - L.w; if (n <= 0) return; L.grid.forEach((r, y) => r.push(...Array(n).fill(y === L.GY ? 'G' : y > L.GY ? 'F' : y < (L.ceil || 0) ? 'c' : ''))); L.w += n; };
   const LEVELS = [];
 
   // ---------------------------------------------------------------- 1-1 Cairo Street: intro level (140 x 20)

@@ -10,10 +10,10 @@
   const MAN = {
     'common/p2': ['pound_spin'],
     'common/bc4': ['big_0', 'big_1', 'big_2', 'big_3', 'big_map'],   // the secret big coin and its small sign on the map (owner 2026-12-23)
-    'common/o2': ['hamo_small_swimstart', 'hamo_small_swimfloat', 'hamo_small_swim', 'hamo_big_swimstart', 'hamo_big_swimfloat', 'hamo_big_swim', 'hamo_big_idle', 'hamo_big_run', 'hamo_big_skid', 'hamo_big_jump', 'hamo_small_idle', 'hamo_small_run', 'hamo_small_skid', 'hamo_small_jump'],
+    'common/o2': ['hamo_small_climb1', 'hamo_small_climb2', 'hamo_small_hurt', 'hamo_small_dead', 'hamo_small_dirtydead', 'hamo_big_climb1', 'hamo_big_climb2', 'hamo_big_hurt', 'hamo_big_dead', 'hamo_big_dirtydead', 'hamo_small_swimstart', 'hamo_small_swimfloat', 'hamo_small_swim', 'hamo_big_swimstart', 'hamo_big_swimfloat', 'hamo_big_swim', 'hamo_big_idle', 'hamo_big_run', 'hamo_big_skid', 'hamo_big_jump', 'hamo_small_idle', 'hamo_small_run', 'hamo_small_skid', 'hamo_small_jump'],
     'common/a1': ['coin_spin', 'hamo_run_outlined', 'hamo_small', 'koshary'],
     'common/c2': ['runcape_0', 'runcape_1', 'runcape_2', 'runcape_3', 'idlecape_0', 'idlecape_1', 'idlecape_2', 'idlecape_3', 'jumpcape_0', 'jumpcape_1', 'jumpcape_2', 'jumpcape_3', 'glide_0', 'glide_1', 'glide_2', 'glide_3', 'knot'],   // galabeya cape (2026-12-16)
-    'common/b2': ['hamo_small_swimstart', 'hamo_small_swimfloat', 'hamo_small_swim', 'hamo_big_swimstart', 'hamo_big_swimfloat', 'hamo_big_swim', 'hamo_big_idle', 'hamo_big_run', 'hamo_big_skid', 'hamo_big_jump', 'hamo_small_idle', 'hamo_small_run', 'hamo_small_skid', 'hamo_small_jump', 'runcape_0', 'runcape_1', 'runcape_2', 'runcape_3', 'idlecape_0', 'idlecape_1', 'idlecape_2', 'idlecape_3', 'jumpcape_0', 'jumpcape_1', 'jumpcape_2', 'jumpcape_3', 'glide_0', 'glide_1', 'glide_2', 'glide_3', 'knot'],   // Hamo with BLACK outlines, jumps rebuilt so the raised fist no longer fuses with the face (owner 2026-12-21), loaded as 'common/<name>_bk'
+    'common/b2': ['hamo_small_climb1', 'hamo_small_climb2', 'hamo_small_hurt', 'hamo_small_dead', 'hamo_small_dirtydead', 'hamo_big_climb1', 'hamo_big_climb2', 'hamo_big_hurt', 'hamo_big_dead', 'hamo_big_dirtydead', 'hamo_small_swimstart', 'hamo_small_swimfloat', 'hamo_small_swim', 'hamo_big_swimstart', 'hamo_big_swimfloat', 'hamo_big_swim', 'hamo_big_idle', 'hamo_big_run', 'hamo_big_skid', 'hamo_big_jump', 'hamo_small_idle', 'hamo_small_run', 'hamo_small_skid', 'hamo_small_jump', 'runcape_0', 'runcape_1', 'runcape_2', 'runcape_3', 'idlecape_0', 'idlecape_1', 'idlecape_2', 'idlecape_3', 'jumpcape_0', 'jumpcape_1', 'jumpcape_2', 'jumpcape_3', 'glide_0', 'glide_1', 'glide_2', 'glide_3', 'knot'],   // Hamo with BLACK outlines, jumps rebuilt so the raised fist no longer fuses with the face (owner 2026-12-21), loaded as 'common/<name>_bk'
     'common/h2': ['hamo_big_idle', 'hamo_big_run', 'hamo_big_skid', 'hamo_big_jump', 'hamo_small_idle', 'hamo_small_run', 'hamo_small_skid', 'hamo_small_jump', 'runcape_0', 'runcape_1', 'runcape_2', 'runcape_3', 'idlecape_0', 'idlecape_1', 'idlecape_2', 'idlecape_3', 'jumpcape_0', 'jumpcape_1', 'jumpcape_2', 'jumpcape_3', 'glide_0', 'glide_1', 'glide_2', 'glide_3', 'knot'],   // Hamo with NO outline (owner 2026-12-21, after trying black): the owner's accepted frames as they were before the outline, loaded as 'common/<name>_no'
     'common/k4': ['pack_item', 'cig_big', 'fire_0', 'fire_1', 'fire_2', 'fire_3', 'smoke_s', 'smoke_m', 'smoke_l', 'spark_0', 'spark_1'],
     'common/s4': ['pole_cap', 'pole_shaft', 'pole_base', 'sign_1', 'sign_2', 'sign_3', 'sign_4', 'sign_5', 'sign_6', 'sign_7', 'sign_8', 'sign_9'],   // level-end street-sign pole, one sign per level (2026-12-16)
@@ -30,9 +30,12 @@
     'street/g4': ['ground_top', 'ground_fill'],
     'street/n4': ['sign_0', 'sign_1', 'sign_2'],
     'gags/p4': ['kiosk', 'garage', 'moto_sign'],   // Cairo street props redrawn at full size, flat feet (2026-12-23)
-    'gags/g4': ['graffiti_bol', 'no_smoking', 'sewer_plaque', 'water_sign', 'manhole', 'st_masr', 'st_gada', 'st_eye', 'st_mahlak', 'aunt1', 'aunt2', 'bride_npc'],   // Egyptian street-sign gags (owner 2026-12-16)
+    'pipe/u4': ['top', 'body'],   // the plum pipe (owner 2026-12-24); the copper one is only used far back on the sewer walls
+    'stick/p4': ['ahly', 'zamalek', 'dalou3a', 'helwa', 'billiard', 'eye', 'plumber', 'akbar', 'lion'],   // pipe stickers (owner's words, 2026-12-24)
+    'gags/g4': ['graffiti_bol', 'no_smoking', 'sewer_plaque', 'water_sign', 'manhole', 'aunt1', 'aunt2', 'bride_npc'],   // Egyptian street-sign gags (owner 2026-12-16)
     'metro/t4': ['train_shut', 'train_open', 'train_mid'],   // the metro ending: Hamo leaves on the train (owner 2026-12-23)
     'metro/m4': ['floor_top', 'floor_fill', 'brick', 'ceil_brick', 'hazard', 'cap_l', 'cap_r', 'shaft', 'base', 'wall', 'earth', 'lamp', 'sign_metro', 'sign_exit', 'bench', 'turnstile', 'bin', 'clock', 'pipe_run', 'wall_tall'],
+    'sewer/e4': ['ladder', 'shaft', 'lid'],   // the sewer ending: the manhole opens and Hamo climbs out (owner 2026-12-24)
     'roofs/z4': ['wash_0', 'wash_1', 'wash_2', 'wash_3', 'wash_4', 'wash_5', 'fly_0', 'fly_1', 'fly_2', 'fly_3', 'fly_4', 'fly_5', 'line_post', 'dish', 'tank', 'loft'],   // the rooftop ending: the clothesline (owner 2026-12-23)
     'roofs/r4': ['skyline', 'roof', 'building', 'roof_stubs'],
     'sewer/s4': ['floor', 'brick', 'ceil', 'wall', 'wall_l', 'wall_r', 'wall_lr', 'water0', 'water1', 'chunk_a', 'chunk_b', 'chunk_c',
@@ -122,7 +125,7 @@
   const R = {};
   function D(img, x, y, sc = 1) { if (!img || !img.width) return; const d = img.den || 1, g = R.g; const q = v => Math.round(v * R.S) / R.S; if (d === 1 && sc === 1) { g.drawImage(img, q(x), q(y)); return; } g.imageSmoothingEnabled = d > R.S * sc; g.drawImage(img, q(x), q(y), img.width / d * sc, img.height / d * sc); g.imageSmoothingEnabled = false; }
   const size = img => img && img.width ? [img.width / (img.den || 1), img.height / (img.den || 1)] : [0, 0];
-  function strip(img, f, y) { if (!img || !img.width) return; const d = img.den || 1, w = img.width / d, h = img.height / d, g = R.g; const off = ((Math.round(R.cam * f * d) / d) % w + w) % w; g.imageSmoothingEnabled = d > R.S; for (let x = -off; x < W; x += w) g.drawImage(img, x, Math.round(y), w, h); g.imageSmoothingEnabled = false; }
+  function strip(img, f, y, ox = 0) { if (!img || !img.width) return; const d = img.den || 1, w = img.width / d, h = img.height / d, g = R.g; const off = ((Math.round((R.cam * f + ox) * d) / d) % w + w) % w; g.imageSmoothingEnabled = d > R.S; for (let x = -off; x < W; x += w) g.drawImage(img, x, Math.round(y), w, h); g.imageSmoothingEnabled = false; }
   // a parallax strip drawn at scale sc with its bottom edge at yBottom (for art made for the 216-tall screen)
   function sstrip(img, f, yBottom, sc) { if (!img || !img.width) return; const d = img.den || 1, w = Math.round(img.width / d * sc), h = Math.round(img.height / d * sc), g = R.g;
     const off = ((Math.round(R.cam * f)) % w + w) % w; g.imageSmoothingEnabled = d / sc > R.S; for (let x = -off; x < W; x += w) g.drawImage(img, x, Math.round(yBottom - h), w, h); g.imageSmoothingEnabled = false; }
@@ -204,9 +207,15 @@
 
   // microbus-style stickers on the copper pipes ("عاش يا مصر", "يا جدع يا سواق", the evil eye, "على مهلك"): two pipes in three
   // get one, the biggest that fits the pipe's height, so every pipe tells a little joke
-  function stickers(L, tint) { for (const k of ['st_masr', 'st_gada', 'st_eye', 'st_mahlak']) L.img[k] = tint ? V('gags/' + k, tint) : im['gags/' + k]; }
-  function pipeDeco(L, x, y, px, py, rows) { if (!L.img.st_masr) stickers(L, L.stTint || (L.theme === 'sewer' ? 'teal' : '')); if ( (x * 7) % 3 === 0) return; const ks = ['st_masr', 'st_eye', 'st_gada', 'st_mahlak'], room = rows * B - 3;
-    for (let j = 0; j < ks.length; j++) { const k = ks[(x + j) % ks.length], i = L.img[k], [w, h] = size(i); if (h <= room) { D(i, px + 16 - w / 2, py + B + 2 + Math.max(0, Math.min(6, (room - h) / 2))); return; } } }
+  // funny Egyptian street stickers, one shared set for both worlds (owner's words, 2026-12-24). Wide ones fit every pipe, tall ones need two rows of pipe.
+  // Which pipe gets which is rolled once per visit: some pipes stay empty, and a sticker never repeats among the last three
+  const ST = { wide: ['ahly', 'zamalek', 'dalou3a', 'helwa', 'billiard'], tall: ['eye', 'plumber', 'akbar', 'lion'] }, stRoll = {};
+  function stickers(L, tint) { L.stT = tint; }
+  function pipeDeco(L, x, y, px, py, rows) { const id = (L.world || 1) + '-' + L.id; let roll = stRoll[id];
+    if (!roll) { roll = stRoll[id] = {}; const last = []; let blank = false; for (let cx = 0; cx < L.w; cx++) for (let cy = 0; cy < L.h; cy++) if (L.grid[cy][cx] === 'P0') { let n = 0; while (L.grid[cy + 1 + n] && L.grid[cy + 1 + n][cx] === 'P') n++;
+      if (!n || (!blank && Math.random() > CONFIG.stickerChance.value)) { blank = true; continue; } blank = false;   // looks only, so not the seeded gameplay dice
+      const from = (n > 1 && Math.random() < 0.65 ? ST.tall : ST.wide).filter(k => !last.includes(k)), k = from[Math.floor(Math.random() * from.length)]; last.push(k); if (last.length > 3) last.shift(); roll[cx + ',' + cy] = k; } }
+    const k = roll[x + ',' + y]; if (!k) return; const t = L.stT, i = t ? V('stick/' + k, t) : im['stick/' + k]; if (!i || !i.width) return; const [w, h] = size(i); D(i, px + 16 - w / 2, py + 15 + Math.max(0, Math.min(8, (rows * B - 1.5 - h) / 2)));   /* just under the rim, always 2.5+ px clear of the ground */ }
 
   // ======================================================================= themes
   const THEMES = {};
@@ -225,7 +234,7 @@
         pit: V(AL ? 'alex/h4/pit_wall' : 'street/pit_cairo', gT), pitWater: AL ? V('alex/h4/pit_water', gT) : null,
         G: V('street/ground_top', gT), F: V('street/ground_fill', gT), T: V('street/brick_terra', itT), X: V('common/block_sand', itT),
         C: V('common/block_cracked', itT), Q: V('common/qblock', lk === 'night' ? 'nightPlay' : ''), U: V('common/qblock_used', itT),
-        pipe_top: V('common/pipe_top', itT), pipe_body: V('common/pipe_body', itT),
+        pipe_top: V('pipe/top', gT), pipe_body: V('pipe/body', gT),
         shrub_s: V('street/shrub_s', itT), shrub_m: V('street/shrub_m', itT), shrub_l: V('street/shrub_l', itT),
         ful_cart: V('street/ful_cart', gT), bus_shut: V('street/microbus_shut', gT), bus_open: V('street/microbus_open', gT), bus_wheel: V('street/microbus_wheel', gT), garage: V('gags/garage', gT), moto_sign: V('gags/moto_sign', gT), kiosk: V(AL ? 'alex/p4/kiosk' : 'gags/kiosk', gT), sign_0: V('street/sign_0', gT), sign_1: V('street/sign_1', gT), sign_2: V('street/sign_2', gT),
         ...Object.fromEntries(CLOUDS.map(k => [k, V('common/' + k, bgT ? 'B+' + bgT : 'B')])),
@@ -239,7 +248,7 @@
       for (const want of AL ? [] : ['garage', 'kiosk']) { if (gags.some(([, k]) => k === 'moto_sign')) break; // beside a garage, else (no room there) beside a kiosk
       for (const [gx, gk] of gags.slice()) if (gk === want) { const [sw, h] = size(L.img.moto_sign);
         for (const x of [gx + size(L.img[want])[0] / B + 0.6, gx - sw / B - 0.6]) if (propFits(L, x * B, L.GY * B - h, sw, h, true) && solidAround(L, x, sw, 3) && !gags.some(([ox, ok]) => ok !== want && Math.abs(ox - x) < 5)) { gags.push([x, 'moto_sign']); break; } } }
-      stickers(L, itT);
+      stickers(L, lk === 'night' ? 'nightPlay' : lk === 'dusk' ? 'dusk' : '');   // without the street's 'B' colour change: it turned the pink one blue
       // World 2: no Cairo street-name signs (sign_0..2 are Cairo streets, e.g. Al-Muizz)
       L.decor = gags.concat(clear(autoDecor(L, beach ? ['shrub_s', 'shrub_m'] : AL ? ['shrub_s', 'shrub_m', 'shrub_l', 'shrub_m'] : ['shrub_s', 'shrub_m', 'shrub_l', 'shrub_m', 'sign_0', 'shrub_l', 'sign_1', 'sign_2'], beach ? 16 : 7, beach ? 30 : 15, L.id * 97), gags));
       // every Cairo street keeps at least one street-name sign, even when the bigger props took its place
@@ -287,7 +296,7 @@
       const bk = 'metroBack';
       L.img = { earth: V('metro/earth', 'metro'), wall: V('metro/wall_tall', 'metro'), G: V('metro/floor_top', 'dim'), F: V('metro/floor_fill', 'metro'), T: V('metro/brick', 'dim'), X: V('common/block_lime', 'dim'), c: V('metro/ceil_brick', 'metro'),
         C: V('common/block_cracked', 'dim'), Q: im['common/qblock'], U: im['common/qblock_used'], hazard: V('metro/hazard', 'dim'),
-        pipe_top: V('common/pipe_top', 'dim'), pipe_body: V('common/pipe_body', 'dim'),
+        pipe_top: V('pipe/top', 'dim'), pipe_body: V('pipe/body', 'dim'),
         train_shut: im['metro/train_shut'], train_open: im['metro/train_open'], train_mid: im['metro/train_mid'],
         lamp: im['metro/lamp'], sign_metro: V('metro/sign_metro', 'dim'), sign_exit: V('metro/sign_exit', 'dim'), bench: V('metro/bench', bk), turnstile: V('metro/turnstile', bk), bin: V('metro/bin', bk), clock: V('metro/clock', 'dim'), pipe_run: V('metro/pipe_run', bk), graffiti_bol: V('gags/graffiti_bol', 'dim'), no_smoking: V('gags/no_smoking', 'dim') }; stickers(L, 'dim');
       // wall_tall = the station wall built up to the ceiling with its own tiles (208 px: floor to the 2-row ceiling of a
@@ -332,7 +341,7 @@
   // ---- ROOFTOPS (1-3, vertical tower). The building is drawn at world x = L.bx (its top slab is the goal roof).
   THEMES.roofs = {
     pipeDeco,
-    prep(L) { L.stTint = ''; L.img = { skyline: im['roofs/skyline'], roof: im['roofs/roof'], building: im['roofs/building'], roof_stubs: im['roofs/roof_stubs'], T: im['common/block_brick'], X: im['common/block_sand'], Q: im['common/qblock'], U: im['common/qblock_used'], C: im['common/block_cracked'], pipe_top: im['common/pipe_top'], pipe_body: im['common/pipe_body'], ...Object.fromEntries(CLOUDS.map(k => [k, im['common/' + k]])) };
+    prep(L) { L.stTint = ''; L.img = { skyline: im['roofs/skyline'], roof: im['roofs/roof'], building: im['roofs/building'], roof_stubs: im['roofs/roof_stubs'], T: im['common/block_brick'], X: im['common/block_sand'], Q: im['common/qblock'], U: im['common/qblock_used'], C: im['common/block_cracked'], pipe_top: im['pipe/top'], pipe_body: im['pipe/body'], ...Object.fromEntries(CLOUDS.map(k => [k, im['common/' + k]])) };
       const rnd = seeded(31); L.clouds = []; for (let y = 0; y < 1100; y += 90 + rnd() * 60) L.clouds.push([rnd() * (W - 40), y, CLOUDS[Math.floor(rnd() * CLOUDS.length)]]); },
     bg(L) {
       const g = R.g, camMax = L.h * B - VH, up = camMax - R.camY, t = Math.min(1, up / camMax);
@@ -358,7 +367,7 @@
     pipeDeco,
     prep(L) {
       L.img = { floor: im['sewer/floor'], T: im['sewer/brick'], X: V('common/block_granite', 'teal'), c: im['sewer/ceil'], C: V('common/block_cracked', 'teal'), Q: im['common/qblock'], U: im['common/qblock_used'],
-        pipe_top: im['common/pipe_top'], pipe_body: im['common/pipe_body'], wall: im['sewer/wall'], wall_l: im['sewer/wall_l'], wall_r: im['sewer/wall_r'], wall_lr: im['sewer/wall_lr'],
+        pipe_top: im['pipe/top'], pipe_body: im['pipe/body'], wall: im['sewer/wall'], wall_l: im['sewer/wall_l'], wall_r: im['sewer/wall_r'], wall_lr: im['sewer/wall_lr'],
         water0: im['sewer/water0'], water1: im['sewer/water1'], chunk_a: im['sewer/chunk_a'], chunk_b: im['sewer/chunk_b'], chunk_c: im['sewer/chunk_c'],
         bg_pipe_top: V('common/pipe_top', 'back'), bg_pipe_body: V('common/pipe_body', 'back') };
       for (const n of ['barrel', 'crate', 'trash', 'tyre', 'grate', 'chain', 'slime_big', 'slime_small', 'outlet', 'valve_pipe']) L.img[n] = V('sewer/' + n, 'back');
@@ -383,7 +392,7 @@
       const g = R.g; g.fillStyle = '#061416'; g.fillRect(0, 0, W, VH);
       toWorld();
       if (L.h * B - (L.ceil || 2) * B - 2 * B <= 208) { // one-screen tunnel: the arched wall built up to the ceiling with its own bricks
-        strip(L.img.wall_tall, 0.5, L.GY * B - 208); return; }
+        strip(L.img.wall_tall, 0.5, L.GY * B - 208, L.wallX || 0); return; }
       const WR = 368, f = 0.5, on = k => L.wallOn[((k % L.wallOn.length) + L.wallOn.length) % L.wallOn.length] ?? 1, wt = L.wt;
       const DARK = [[20, 0, 'chunk_a'], [110, 52, 'chunk_b'], [150, 4, 'hpipe', 3], [215, 20, 'chunk_c'], [250, 70, 'valve_pipe'], [300, 0, 'chunk_b'], [345, 4, 'hpipe', 2]];
       const darkSet = (x, y) => { for (const [wx, wy, n, len] of DARK) { if (n === 'hpipe') { for (let i = 0; i < len; i++) D(L.img.bg_pipe_body, x + wx + 2, y + wy + i * 16); g.save(); g.translate(0, y + wy + len * 16 + 16); g.scale(1, -1); D(L.img.bg_pipe_top, x + wx, 0); g.restore(); } else D(L.img[n], x + wx, y + wy); } };
@@ -405,6 +414,7 @@
       for (const [a, b] of L.pits) for (let x = a; x <= b; x++) hole(x * B + 8 - R.cam, sy(fy + 6), 30, 0.5 + 0.08 * Math.sin(t / 20 + x));
       for (const x of L.cps) hole(x * B + 8 - R.cam, sy(fy - 22), 62, 0.9);
       for (const q of L.wet || []) for (let x = q.a + 1; x <= q.b; x += 3) hole(x * B + 8 - R.cam, sy(q.y * B + 2), 30, 0.55);   // the puddles shine a little in the dark
+      if (L.goal && L.goal.lx) { hole(L.goal.px + 24 - R.cam, sy(L.goal.signY + 8), 44, 0.7); const x = L.goal.lx - R.cam, k = L.goal.open; for (let y = 40; y < fy; y += 36) hole(x, sy(y), 34 + 50 * k, 0.5 + 0.45 * k); hole(x, sy(12), 46, 0.6 + 0.4 * k); }   // the way out
       const h = R.hero; if (h) hole(h.x + h.w / 2 - R.cam, sy(h.y + h.h / 2), 84 + 3 * Math.sin(t / 9), 0.85);
       for (const p of L.P || []) hole(p.x + (p.w || 32) / 2 - R.cam, sy(p.y + 4), 34, 0.7);   // platforms and springs glow a little: the player can see where to land (playtest v7.18)
       for (const s of L.springs) hole(s.x + 8 - R.cam, sy(s.base - 8), 26, 0.7);
@@ -430,7 +440,7 @@
     prep(L) { L.stTint = L.look === 'night' ? 'dim' : '';
       const n = L.look === 'night', bt = n ? 'dim' : '', b = k => bt ? V('bride/' + k, bt) : im['bride/' + k];
       L.img = { wall: b('wall'), G: b('floor_top'), F: b('floor_fill'), T: V('common/block_brick', n ? 'nightPlay' : 'dusk'), X: b('block'), C: b('block_crack'), O: im['bride/firebar_pivot'],
-        Q: im['common/qblock'], U: im['common/qblock_used'], pipe_top: im['common/pipe_top'], pipe_body: im['common/pipe_body'], chain: b('chain'),
+        Q: im['common/qblock'], U: im['common/qblock_used'], pipe_top: im['pipe/top'], pipe_body: im['pipe/body'], chain: b('chain'),
         cr: [b('ceil'), b('ceil_drape'), b('ceil'), b('ceil_beads')], fill: b('floor_fill'), honey: [0, 1, 2].map(i => im['bride/honey_' + i]), honeyFill: im['bride/honey_fill'] };
       // background props are a step darker than the play layer and stand 3 px behind the floor edge (the floor tile covers
       // their feet), so they read as furniture against the wall, not as things Hamo can touch
@@ -488,7 +498,7 @@
     pipeDeco,
     prep(L) { L.stTint = 'sea'; const P3 = 'alex/p3/';
       L.img = { far: im['alex/u4/far_270'], mid: im['alex/u4/mid_270'], floor: im[P3 + 'floor'], T: V('street/brick_terra', 'seaBlue'), Q: V('common/qblock', 'seaQ'), U: V('common/qblock_used', 'seaBlue'), C: V('common/block_cracked', 'seaBlue'),
-        X: V('common/block_granite', 'sea'), pipe_top: V('common/pipe_top', 'sea'), pipe_body: V('common/pipe_body', 'sea') };
+        X: V('common/block_granite', 'sea'), pipe_top: V('pipe/top', 'sea'), pipe_body: V('pipe/body', 'sea') };
       L.midBase = 'rgb(118,150,140)'; },
     bg(L) { const g = R.g, { gs0, dy } = groundLine(L);
       sky([[0, '#072a4a'], [0.34, '#0b4466'], [0.68, '#15617d'], [1, '#267a8c']]);

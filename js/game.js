@@ -135,7 +135,7 @@
     bump: () => tone(130, 90, 0.07), kick: () => { tone(1250, 900, 0.1, 'triangle', 0.09); tone(1880, 1500, 0.16, 'sine', 0.05, 0.02); }, spring: () => tone(200, 900, 0.18, 'triangle', 0.1), die: () => { tone(500, 120, 0.5, 'square', 0.07); }, crumble: () => tone(120, 60, 0.15, 'sawtooth', 0.04),
     clear: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, f, 0.14, 'square', 0.06, i * 0.12)), cp: () => tone(660, 990, 0.15, 'triangle', 0.08), oneup: () => [660, 880, 1320].forEach((f, i) => tone(f, f, 0.1, 'square', 0.06, i * 0.08)),
     select: () => tone(700, 700, 0.05), brk: () => { tone(180, 60, 0.12, 'sawtooth', 0.07); tone(90, 40, 0.18, 'square', 0.05, 0.03); },
-    crash: () => { tone(900, 200, 0.25, 'square', 0.06); tone(140, 50, 0.3, 'sawtooth', 0.07, 0.05); }, zip: () => tone(420, 1500, 1.3, 'sawtooth', 0.025), swish: () => tone(1300, 500, 0.09, 'triangle', 0.05), shake: () => tone(500, 520, 0.08, 'triangle', 0.04), sprout: () => tone(300, 700, 0.3, 'triangle', 0.08),
+    crash: () => { tone(900, 200, 0.25, 'square', 0.06); tone(140, 50, 0.3, 'sawtooth', 0.07, 0.05); }, lid: () => { tone(95, 70, 0.55, 'sawtooth', 0.07); tone(620, 480, 0.5, 'triangle', 0.03, 0.04); tone(180, 90, 0.12, 'square', 0.06, 0.55); }, rung: () => tone(520, 430, 0.05, 'triangle', 0.05), zip: () => tone(420, 1500, 1.3, 'sawtooth', 0.025), swish: () => tone(1300, 500, 0.09, 'triangle', 0.05), shake: () => tone(500, 520, 0.08, 'triangle', 0.04), sprout: () => tone(300, 700, 0.3, 'triangle', 0.08),
     grow: () => [392, 523, 659, 784, 1047].forEach((f, i) => tone(f, f, 0.07, 'square', 0.05, i * 0.06)), shrink: () => [784, 523, 392, 262].forEach((f, i) => tone(f, f, 0.08, 'square', 0.05, i * 0.07)), buzz: () => tone(110, 100, 0.18, 'sawtooth', 0.05), boss: () => tone(90, 60, 0.4, 'sawtooth', 0.08), fire: () => tone(900, 300, 0.09, 'square', 0.05), swim: () => tone(420, 640, 0.08, 'sine', 0.05), beep: () => tone(1050, 1050, 0.13, 'square', 0.035), door: () => { tone(260, 150, 0.12, 'sawtooth', 0.05); tone(110, 70, 0.08, 'square', 0.06, 0.11); }, engine: () => { tone(60, 170, 0.9, 'sawtooth', 0.07); tone(90, 240, 0.9, 'square', 0.025, 0.05); }, chime: () => { tone(784, 784, 0.16, 'sine', 0.07); tone(622, 622, 0.24, 'sine', 0.07, 0.16); }, rumble: () => { tone(48, 62, 0.5, 'sawtooth', 0.045); tone(95, 80, 0.12, 'square', 0.03, 0.1); tone(95, 80, 0.12, 'square', 0.03, 0.24); }, brake: () => tone(1500, 700, 0.5, 'sine', 0.03), count: () => tone(1400, 1400, 0.03, 'square', 0.03) };
   const sfx = k => SFX[k] && SFX[k]();
 
@@ -178,7 +178,7 @@
     if (L.bossO && src.boss.kind === 'amm') Object.assign(L.bossO, { amm: true, w: 28, h: 42, x: src.boss.tx * B, y: L.GY * B - 42, st: 'walk', t: C('shebshebEvery') * 0.6, n: 0, two: false }); L.slip = [];
     // wedding levels have no sign pole: reaching the bride ends them (owner 2026-12-23). In 1-9 and 2-9 she comes after the boss
     if (L.theme === 'bride' && L.goal) { L.brideX = L.goal.x * B; L.goal = null; }
-    if (L.goal && L.goal.pole) setupPole(L.goal);
+    if (L.goal && L.goal.pole) { setupPole(L.goal); if (L.theme === 'sewer') setupLadder(L.goal); }
     worldH = L.h * B; OY = Math.max(0, VH - worldH);
     let sx = src.start[0], sr = src.start[1];
     if (cpIdx >= 0) { sx = L.cps[cpIdx]; sr = surfaceRow(sx); }
@@ -249,15 +249,15 @@
   // breakable bricks ('T', a brick pattern): big Hamo's head breaks them into four flying pieces. Solid stones ('X') never break
   function breakBrick(cx, cy) { const img = THEMES[L.theme].tile(L, 'T'); L.grid[cy][cx] = ''; points(C('brickScore'), cx * B + 2, cy * B - 4); sfx('brk');
     for (let i = 0; i < 4; i++) L.debris.push({ img, q: i, x: cx * B + (i % 2) * 8, y: cy * B + (i >> 1) * 8, vx: (i % 2 ? 1 : -1) * 60, vy: (i >> 1 ? -170 : -260), t: 0 }); }
-  function hurt() { const h = hero; if (h.dead || h.inv > 0 || state !== 'level') return; if (h.big) { setSize(false); h.inv = C('hurtInvuln'); sfx('shrink'); say('satr'); } else die(); }
+  function hurt() { const h = hero; if (h.dead || h.inv > 0 || state !== 'level') return; if (h.big) { setSize(false); h.inv = C('hurtInvuln'); h.hurtT = C('hurtShow'); sfx('shrink'); say('satr'); } else die(); }
   // speech bubbles (Egyptian gags): follow Hamo when x is null, else stay at a world spot; one at a time
   // look, font and lines live in js/bubbles.js. x, y = the speaker's mouth (tail tip); at() = a moving speaker; t = seconds (by text length if left out)
-  function say(key, x = null, y = null, t = BUBBLES.readTime(key), at = null) { bubble = { key, x, y, t, t0: t, at: at || (x === null ? () => [hero.x + hero.w / 2, hero.y - 1] : () => [x, y]), f: null }; }
+  function say(key, x = null, y = null, t = BUBBLES.readTime(key), at = null) { bubble = { key, x, y, t, t0: t, at: at || (x === null ? () => [hero.x + hero.w / 2, hero.y - 1 - (hero.hurtT > 0 ? 18 : 0)] : () => [x, y]), f: null }; }
   const overBoss = () => { const b = L.bossO; return [b.x + b.w / 2, b.y - 13]; };   // just above its health bar
   // what a bubble there would hide: blocks, the score line, a hint on screen, or its own words off screen
   function bubbleCost(x, y, w, h) { let n = 0; for (let r = Math.floor(y / B); r <= Math.floor((y + h) / B); r++) for (let c = Math.floor(x / B); c <= Math.floor((x + w) / B); c++) if (L.grid[r] && L.grid[r][c]) n += 2;
     const sx = x - cam, sy = y + OY - camY, my = VH / 2 - 20; if (sx < 4) n += (4 - sx) / 8; if (sx + w > W - 4) n += (sx + w - W + 4) / 8; if (sy < 30) n += 5; if (bannerT > 0 && banner && sy < my + 22 && sy + h > my - 2) n++; return n; }
-  function die() { const h = hero; if (h.dead || state !== 'level') return; runDeaths++; h.dead = true; save.power = ''; persist(); h.deadT = 0; h.vy = -280; h.vx = 0; sfx('die'); }
+  function die(pit) { const h = hero; if (h.dead || state !== 'level') return; runDeaths++; h.dead = true; save.power = ''; persist(); h.deadT = 0; h.pose = null; h.inv = 0; h.flashT = 0; h.hurtT = 0; h.pit = !!pit; h.dirty = h.pit && L.theme === 'sewer';   /* only the sewer water makes him green */ h.hang = C('pitHang'); h.vy = h.pit ? -C('pitPop') : -C('deathPop'); h.vx = 0; sfx('die'); }
   // add points and show the number where they were earned (owner 2026-12-23: every stomp, brick and boss hit shows its number)
   function points(n, x, y) { runScore += n; pops.push({ x, y: Math.round(y) - 5, t: 40, txt: String(n) }); }
   // a power-up: a new power pays powerScore; one Hamo already has pays repeatScore and some shop coins (owner 2026-12-23)
@@ -268,7 +268,9 @@
   function addCoin(n = 1) { save.coins += n; runScore += 100 * n; sfx('coin'); }
   function heroStep() {
     const h = hero, jHeld = held.jump || held.jup, jHit = hit.jump || hit.jup; // keyboard Up/W also jumps; touch and gamepad Up never do
-    if (h.dead) { h.vy = Math.min(h.vy + C('gravityFall') * DT, C('maxFall')); h.y += h.vy * DT; h.deadT += DT; return; }
+    if (h.dead) { if (h.deadT < C('deathHold') && !h.pit) { h.deadT += DT; return; }   // a short hurt look before he falls
+      if (h.pit && h.vy >= 0 && h.hang > 0) { h.hang -= DT; h.deadT += DT; return; }   // out of a pit he hops back into view and hangs a moment at the top
+      h.vy = Math.min(h.vy + C('gravityFall') * DT, C('maxFall')); h.y += h.vy * DT; h.deadT += DT; return; }
     const dir = (held.right ? 1 : 0) - (held.left ? 1 : 0); if (held.run) h.lastRun = tick;   // like NES Mario, run speed lasts runKeep frames after B is let go
     const walk = C('walkSpeed'), max = L.water && !h.ground ? C('swimSpeed') : tick - (h.lastRun ?? NEVER) <= C('runKeep') ? C('sprintSpeed') : walk;
     let acc = h.slick ? C('iceAccel') : C('groundAccel'), dec = h.slick ? C('iceDecel') : C('groundDecel'), racc = h.slick ? C('iceAccel') : C('runAccel'), skid = h.slick ? C('iceDecel') : C('skidDecel');
@@ -315,6 +317,7 @@
       else if (L.grid[cy][cx] === 'M') { L.grid[cy][cx] = 'U'; const pk = L.midKind === 'pack', gal = !pk;   /* the power box always gives its level's power, small or big (owner 2026-12-17); picking it up makes small Hamo big too */ L.items.push(pk ? { kind: 'pack', x: cx * B + 1, y: cy * B, by: cy * B, rise: 16, got: false } : gal ? { kind: 'gal', x: cx * B, y: cy * B, by: cy * B, rise: 18, t: 0, bx: cx * B, got: false } : { kind: 'kosh', x: cx * B + 1, y: cy * B, by: cy * B, rise: 15, vx: 0, vy: 0, got: false }); sfx('sprout'); }
       else if (L.grid[cy][cx] === 'K') { L.grid[cy][cx] = 'U'; L.items.push({ kind: 'kosh', x: cx * B + 1, y: cy * B, by: cy * B, rise: 15, vx: 0, vy: 0, got: false }); sfx('sprout'); } else sfx('bump'); } }
     if (h.flashT > 0) h.flashT -= DT;
+    if (h.hurtT > 0) h.hurtT -= DT;
     if (h.inv > 0) h.inv -= DT;
     if (h.x < 0) h.x = 0;
     // coins, checkpoints, goal, falling, time
@@ -333,7 +336,7 @@
     if (h.ground && !h.plat && !h.dead) L.safe = [h.x, h.y];   // last solid ground, for the pit rescue bubble
     if (h.y > worldH + 32 || (L.deadY && h.y + h.h > L.deadY + 4 && !L.grid[L.h - 1][Math.floor((h.x + h.w / 2) / B)])) {   // honey only fills real pits
       if (OPTS.helpPit && L.safe && !h.dead) { [h.x, h.y] = L.safe; h.vx = 0; h.vy = 0; h.inv = Math.max(h.inv, 1.5); sfx('spring'); banner = isTouch ? 'RESCUED!' : 'RESCUED!'; bannerT = 1; }   // HELP: back to the last ground, no life lost
-      else die(); }
+      else die(true); }
   }
   // the koshary box: rises out of its block, then slides like a mushroom (turns at walls, falls into pits)
   function itemsStep() {
@@ -453,6 +456,25 @@
     if (L.theme === 'metro') { const from = L.w * B - W - TRAIN.w - 12; L.ride = { ...base, kind: 'metro', x: from, from, stop: gl.px + sw + 34 - TRAIN.door, door: TRAIN.door }; sfx('rumble'); }
     else L.ride = { ...base, kind: 'bus', x: L.w * B + 4, from: L.w * B + 4, stop: gl.px + sw + 8, door: BUS.door };
     setState('ride'); }
+  // sewers: after the sign pole a cutscene (owner 2026-12-24): the manhole slides open, light beams down, Hamo walks to the ladder and climbs out
+  function setupLadder(gl) { gl.lx = gl.px + 80; gl.open = 0; const end = L.w * B - W;
+    L.wallX = 375 - (end * 0.5 + gl.lx - end);   // slides the wall picture so that none of its signs is behind the pole or the ladder
+    if (L.props) L.props = L.props.filter(([x, , k]) => { const w = size(L.img[k])[0]; return x * B + w < gl.lx - 22 || x * B > gl.lx + 22; }); }
+  function ladderStart() { L.ride = { kind: 'ladder', st: 'walk', t: 0, up: 0 }; hero.vx = 0; hero.face = 1; sfx('lid'); setState('ride'); }
+  function ladderStep() { const r = L.ride, h = hero, gl = L.goal; r.t += DT; gl.open = Math.min(1, r.t / C('lidTime'));
+    if (r.st === 'walk') { const far = gl.lx - h.w / 2 - h.x; h.y = gl.base * B - h.h; h.lastGround = tick; h.ground = true; h.vx = C('busWalk'); h.ph = (h.ph || 0) + 0.35 * C('runAnimFps') * DT; h.x += Math.min(far, h.vx * DT); if (far <= 1) { h.vx = 0; r.st = 'climb'; h.pose = 'climb1'; } }
+    else { const d = C('ladderClimb') * DT, n = C('climbStep'); h.y -= d; if (Math.floor((r.up + d) / n) !== Math.floor(r.up / n)) sfx('rung'); r.up += d; h.pose = Math.floor(r.up / n) % 2 ? 'climb2' : 'climb1'; }   // the owner's two climbing frames, seen from behind
+    if (h.y + h.h < 6 || (stT > 0.3 && hit.jump)) finish(); }
+  function drawLadder() { const gl = L.goal; if (!gl || !gl.lx) return; const x = sp(gl.lx - cam); if (x < -40 || x > W + 40) return; const I = k => im['sewer/' + k], ch = (L.ceil || 2) * B, [sw, sh] = size(I('shaft')), [lw, lh] = size(I('ladder')), [cw] = size(I('lid')), half = 16.5, k = gl.open;
+    g.save(); g.beginPath(); g.rect(x - half, 0, half * 2, ch); g.clip(); g.fillStyle = '#04100f'; g.fillRect(x - half, 0, half * 2, ch); g.restore();
+    for (let y = gl.base * B - lh; y > -lh; y -= lh) D(I('ladder'), x - lw / 2, y);
+    g.save(); g.beginPath(); g.rect(x - half, 0, half * 2, ch); g.clip(); D(I('lid'), x - cw / 2 + sp(k * (half * 2 + 4)), 7); g.restore();
+    D(I('shaft'), x - sw / 2, ch - sh + 1.5); }
+  // the light (behind Hamo, so his colours stay): thin rays through the holes of the shut lid, a beam straight down from the street once it is open
+  function drawDaylight() { const gl = L.goal; if (!gl || !gl.lx) return; const x = gl.lx - cam; if (x < -90 || x > W + 90) return; const k = gl.open, y0 = (L.ceil || 2) * B, y1 = gl.base * B, h2 = 16.5, ray = (a, b, c, d, v) => { const q = g.createLinearGradient(0, y0, 0, y1); q.addColorStop(0, 'rgba(255,244,205,' + v + ')'); q.addColorStop(1, 'rgba(255,236,180,' + v * 0.3 + ')'); g.fillStyle = q; g.beginPath(); g.moveTo(a, y0); g.lineTo(b, y0); g.lineTo(d, y1); g.lineTo(c, y1); g.closePath(); g.fill(); };
+    g.save(); g.globalCompositeOperation = 'lighter'; for (const o of [-7, 6]) ray(x + o - 1, x + o + 1, x + o * 2.2 - 3, x + o * 2.2 + 3, 0.2 * (1 - k));
+    if (k > 0) { const q = g.createLinearGradient(0, 0, 0, y0); q.addColorStop(0, 'rgba(255,248,220,0.95)'); q.addColorStop(1, 'rgba(255,244,205,0.62)'); g.fillStyle = q; g.fillRect(x - h2, 0, h2 * 2 * k, y0);
+      ray(x - h2, x - h2 + h2 * 2 * k, x - h2 - 20 * k, x - h2 + (h2 * 2 + 20) * k, 0.42); ray(x - 10, x - 10 + 20 * k, x - 10 - 8 * k, x - 10 + 28 * k, 0.2); } g.restore(); }
   // rooftops: Hamo grabs the clothesline by the hand he raises in his jump picture, slides to the next building and knocks the washing off on the way
   const HANG = { small: [18, 4], big: [34, 6.5] };   // his feet below the line and his hand in front of his middle, game px, measured on the jump pictures
   const WASH = [[0, 172], [2, 136], [4, 98], [1, 60], [5, 26], [3, -8], [0, -44]];   // which piece hangs where (x)
@@ -478,7 +500,7 @@
     for (const [c, w, dy] of [['#3a2a2c', 1.5, 0.25], ['#e9e2cf', 0.75, 0]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); for (let x = z.ax; x >= z.bx; x -= 4) { const q = x > z.ax - 0.1 ? 'moveTo' : 'lineTo'; g[q](x - cam, zipY(x) + dy); } g.stroke(); }
     for (const c of wash) { const i = I((c.off ? 'fly_' : 'wash_') + c.k), [w] = size(i), x = X(c.x - w / 2); if (x > W || x + w < 0) continue;
       if (c.off) D(i, x, sp(c.y + Math.sin(tick / 5 + c.k) * 1.5)); else { const a = Math.round(Math.sin(tick / 38 + c.k * 1.7) * 3) * 0.02; g.save(); g.translate(X(c.x), sp(zipY(c.x) - 1.5)); g.transform(1, 0, a, 1, 0, 0); D(i, -w / 2, 0); g.restore(); } } }
-  function rideStep() { if (L.ride.kind === 'zip') { zipStep(); return; } const r = L.ride, h = hero, x0 = r.x, foot = L.goal.base * B, tr = r.kind === 'metro', every = s => Math.floor((r.t - DT) / s) !== Math.floor(r.t / s); r.t += DT; const go = st => { r.st = st; r.t = 0; };
+  function rideStep() { if (L.ride.kind === 'zip') { zipStep(); return; } if (L.ride.kind === 'ladder') { ladderStep(); return; } const r = L.ride, h = hero, x0 = r.x, foot = L.goal.base * B, tr = r.kind === 'metro', every = s => Math.floor((r.t - DT) / s) !== Math.floor(r.t / s); r.t += DT; const go = st => { r.st = st; r.t = 0; };
     if (r.st === 'in') { const k = Math.min(1, r.t / C(tr ? 'trainIn' : 'busIn')), e = 1 - (1 - k) * (1 - k); r.x = r.from + (r.stop - r.from) * e; if (every(tr ? 0.4 : 0.32) && k < (tr ? 0.7 : 0.95)) sfx(tr ? 'rumble' : 'beep'); if (tr && k >= 0.7 && !r.braked) { r.braked = true; sfx('brake'); } if (k >= 1) { r.open = true; sfx(tr ? 'chime' : 'door'); go('board'); } }
     else if (r.st === 'board') { if (r.inside && r.t > 0.12) { r.open = false; sfx('door'); go('shut'); } }
     else if (r.st === 'shut') { if (r.t > 0.22) { sfx(tr ? 'rumble' : 'engine'); go('off'); } }
@@ -724,12 +746,15 @@
     else if (state === 'shop') shopStep();
     else if (state === 'level') {
       if (hit.start || hit.back) { openMenu('level'); return; }
+      if (hero.dead) {   // the whole game stands still while he dies (owner 2026-12-24): enemies, platforms, coins, water, camera
+        heroStep(); tick--;   // every picture runs on tick, and the loop adds one after each update
+        if (hero.deadT > 2) { save.lives--; runScore = 0; persist(); /* points of a failed try don't count, coins are kept (owner 2026-12-23) */ if (save.lives <= 0) { setState('gameover'); } else startLevel(cur, L.cpReached, true); }
+        return; }
       L.tk++; movePlats(); heroStep(); fireStep(); talkStep(); potsStep(); jellyStep(); fishStep(); bossStep(); barsStep(); hazardStep(); trapStep(); crumbStep();
       for (const s of L.springs) if (s.t > 0) s.t -= DT;
       for (const b of bumps) b.t--; bumps = bumps.filter(b => b.t > 0); for (const p of pops) p.t--; pops = pops.filter(p => p.t > 0);
       if (bannerT > 0) bannerT -= DT;
       if (!hero.dead) { runT += DT; time -= DT; if (time <= 0) { time = 0; die(); } }
-      if (hero.dead && hero.deadT > 2) { save.lives--; runScore = 0; persist(); /* points of a failed try don't count, coins are kept (owner 2026-12-23) */ if (save.lives <= 0) { setState('gameover'); } else startLevel(cur, L.cpReached, true); }
       updateCamera();
     }
     else if (state === 'bride') { const h = hero, d = L.meetX - h.x, o = { x: h.x, y: h.y, w: h.w, h: h.h, vy: 0, ground: false };
@@ -745,7 +770,7 @@
       const gl = L.goal, h = hero, v = C('poleSlide') * DT, foot = gl.base * B, signBot = foot - size(im[L.sign || 'common/sign_' + L.id])[1] - 2;
       h.y = Math.min(foot - h.h, h.y + v); h.ground = h.y + h.h >= foot; gl.signY = Math.min(signBot, gl.signY + v);
       for (const p of pops) p.t--; pops = pops.filter(p => p.t > 0);
-      if (h.ground && gl.signY >= signBot && stT > 0.55) { if (L.theme === 'street' || L.theme === 'metro') rideStart(); else finish(); }
+      if (h.ground && gl.signY >= signBot && stT > 0.55) { if (L.theme === 'street' || L.theme === 'metro') rideStart(); else if (gl.lx) ladderStart(); else finish(); }
       L.tk++; movePlats(); updateCamera();
     }
     else if (state === 'clear') {
@@ -845,6 +870,7 @@
   const HI = k => { if (OPTS.hamoBlack && im[k + '_bk'] && im[k + '_bk'].width) k += '_bk'; return tintK ? V(k, tintK) : im[k]; };   // Hamo: 42%-darker outline (common/o2, default, owner 2026-12-21) or black outline (option)
   function drawHamo(size, anim, i, cx, feet, face, dead) { const set = HAMO[size][anim], img = HI('common/hamo_' + size + '_' + anim); if (!img || !img.width) return; const [sx, ax, by] = set.f[i % set.f.length], flip = (face < 0 ? -1 : 1) !== (anim === 'skid' && HAMO[size].skidFacesLeft ? -1 : 1);
     g.save(); g.imageSmoothingEnabled = 2 > R.S; g.translate(sp(cx), sp(dead ? feet - by / 2 : feet)); g.scale(flip ? -0.5 : 0.5, dead ? -0.5 : 0.5); const fw = set.f.length === 1 ? img.width : set.w; g.drawImage(img, sx, 0, fw, set.h, -ax, dead ? -set.h : -by, fw, set.h); g.imageSmoothingEnabled = false; g.restore(); }
+  function drawPose(size, pose, cx, feet) { const i = HI('common/hamo_' + size + '_' + pose); if (!i || !i.width) return; g.save(); g.imageSmoothingEnabled = 2 > R.S; g.translate(sp(cx), sp(feet)); g.drawImage(i, -i.width / 4, -i.height / 2, i.width / 2, i.height / 2); g.imageSmoothingEnabled = false; g.restore(); }
   // galabeya cape on big Hamo (art from _qa/cape_test, 2 art px per game px like Hamo): a cape layer behind the idle and
   // run frames, hung from each frame's back-of-neck anchor, a collar knot over him, a jump frame with the cape, and the
   // gliding pose while he glides
@@ -952,18 +978,19 @@
       if (b.active && !b.deadT) for (let i = 0; i < C('bossHp'); i++) { g.fillStyle = i < b.hp ? '#e83a2a' : '#40303a'; g.fillRect(b.x - cam + 2 + i * 9, b.y - 10, 7, 4); } }
     for (const s of L.slip) { const p = im['bride/amm_shebsheb'], [w, h2] = size(p); g.save(); g.translate(sp(s.x - cam), sp(s.y)); g.rotate(Math.floor(s.t * 12) % 4 * Math.PI / 2); g.scale(s.vx > 0 ? -1 : 1, 1); D(p, -w / 2, -h2 / 2); g.restore(); }
     if (L.brideX) { const bi = im['gags/bride_npc'], [bw, bh] = size(bi); if (L.bossO) g.globalAlpha = Math.min(1, Math.max(0, (L.bossO.deadT - 0.6) * 2)); D(bi, Math.round(L.brideX - cam), L.GY * B - bh); g.globalAlpha = 1; }
-    drawZip();
+    drawZip(); drawLadder(); drawDaylight();
     if (L.goal && L.goal.pole) { const gl = L.goal, cap = im['common/pole_cap'], sh = im['common/pole_shaft'], bs = im['common/pole_base'], sg = im[L.sign || 'common/sign_' + L.id];
       const [cw, ch] = size(cap), [, shh] = size(sh), [, bh] = size(bs), x = Math.round(gl.px - cw / 2 - cam), top = gl.top * B, foot = gl.base * B;
       for (let y = top + ch; y < foot - bh; y += shh) D(sh, x, Math.min(y, foot - bh - shh)); D(cap, x, top); D(bs, x, foot - bh);
       if (sg && sg.width) D(sg, Math.round(gl.px + 2 - cam), Math.round(gl.signY)); }   // the sign hangs on the right of the pole like a flag
     tintK = L.water ? 'hamoSea' : '';
     drawRide();
-    const h = hero; if (!(L.ride && L.ride.inside) && !(h.inv > 0 && (tick >> 2) % 2 && !OPTS.flash)) { const small = h.flashT > 0 && !OPTS.flash ? (tick >> 2) % 2 === (h.big ? 1 : 0) : !h.big;
+    const h = hero; if (!(L.ride && L.ride.inside) && !(h.inv > 0 && !(h.hurtT > 0) && (tick >> 2) % 2 && !OPTS.flash)) { const small = h.flashT > 0 && !OPTS.flash ? (tick >> 2) % 2 === (h.big ? 1 : 0) : !h.big;
       const size = small ? 'small' : 'big', [an, fi] = heroAnim(h, size), into = L.ride && L.ride.kind === 'bus' && L.ride.hop > 0.12;
       if (into) { g.save(); g.beginPath(); g.rect(L.ride.x + 53.5 - cam, L.goal.base * B - BUS.h + 9, 14.5, 36); g.clip(); }   // half-way through the hop only the part in the doorway shows
-      if (size === 'big' && h.cape && !h.dead && (an !== 'skid' || h.glide)) drawCapeHamo(an, fi, h.x + h.w / 2 - cam, h.y + h.h, h.face); else drawHamo(size, an, fi, h.x + h.w / 2 - cam, h.y + h.h, an === 'skid' ? (size === 'big' ? h.face : -h.face) : h.face, h.dead);
-      if (size === 'big' && h.fire) drawBigCig(h); if (into) g.restore(); } tintK = '';
+      const pose = h.dead ? (h.dirty ? 'dirtydead' : (h.pit ? h.vy < 0 || h.hang > 0 : h.deadT < C('deathHold')) ? 'hurt' : 'dead') : h.hurtT > 0 ? 'hurt' : h.pose;   // the owner's front and back views (2026-12-24)
+      if (pose) drawPose(h.hurtT > 0 ? 'big' : size, pose, h.x + h.w / 2 - cam, h.y + h.h); else if (size === 'big' && h.cape && !h.dead && (an !== 'skid' || h.glide)) drawCapeHamo(an, fi, h.x + h.w / 2 - cam, h.y + h.h, h.face); else drawHamo(size, an, fi, h.x + h.w / 2 - cam, h.y + h.h, an === 'skid' ? (size === 'big' ? h.face : -h.face) : h.face, h.dead);
+      if (size === 'big' && h.fire && !pose) drawBigCig(h); if (into) g.restore(); } tintK = '';
     drawFire();
     if (debugOn) drawDebug();
     if (th.post) th.post(L);
