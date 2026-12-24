@@ -135,7 +135,7 @@
     bump: () => tone(130, 90, 0.07), kick: () => { tone(1250, 900, 0.1, 'triangle', 0.09); tone(1880, 1500, 0.16, 'sine', 0.05, 0.02); }, spring: () => tone(200, 900, 0.18, 'triangle', 0.1), die: () => { tone(500, 120, 0.5, 'square', 0.07); }, crumble: () => tone(120, 60, 0.15, 'sawtooth', 0.04),
     clear: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, f, 0.14, 'square', 0.06, i * 0.12)), cp: () => tone(660, 990, 0.15, 'triangle', 0.08), oneup: () => [660, 880, 1320].forEach((f, i) => tone(f, f, 0.1, 'square', 0.06, i * 0.08)),
     select: () => tone(700, 700, 0.05), brk: () => { tone(180, 60, 0.12, 'sawtooth', 0.07); tone(90, 40, 0.18, 'square', 0.05, 0.03); },
-    crash: () => { tone(900, 200, 0.25, 'square', 0.06); tone(140, 50, 0.3, 'sawtooth', 0.07, 0.05); }, lid: () => { tone(95, 70, 0.55, 'sawtooth', 0.07); tone(620, 480, 0.5, 'triangle', 0.03, 0.04); tone(180, 90, 0.12, 'square', 0.06, 0.55); }, rung: () => tone(520, 430, 0.05, 'triangle', 0.05), zip: () => tone(420, 1500, 1.3, 'sawtooth', 0.025), swish: () => tone(1300, 500, 0.09, 'triangle', 0.05), shake: () => tone(500, 520, 0.08, 'triangle', 0.04), sprout: () => tone(300, 700, 0.3, 'triangle', 0.08),
+    crash: () => { tone(900, 200, 0.25, 'square', 0.06); tone(140, 50, 0.3, 'sawtooth', 0.07, 0.05); }, suck: () => { tone(240, 760, 0.75, 'sine', 0.06); tone(120, 300, 0.75, 'triangle', 0.05); }, gulp: () => { tone(300, 80, 0.16, 'sine', 0.12); tone(160, 420, 0.12, 'sine', 0.08, 0.17); }, lid: () => { tone(95, 70, 0.55, 'sawtooth', 0.07); tone(620, 480, 0.5, 'triangle', 0.03, 0.04); tone(180, 90, 0.12, 'square', 0.06, 0.55); }, rung: () => tone(520, 430, 0.05, 'triangle', 0.05), zip: () => tone(420, 1500, 1.3, 'sawtooth', 0.025), swish: () => tone(1300, 500, 0.09, 'triangle', 0.05), shake: () => tone(500, 520, 0.08, 'triangle', 0.04), sprout: () => tone(300, 700, 0.3, 'triangle', 0.08),
     grow: () => [392, 523, 659, 784, 1047].forEach((f, i) => tone(f, f, 0.07, 'square', 0.05, i * 0.06)), shrink: () => [784, 523, 392, 262].forEach((f, i) => tone(f, f, 0.08, 'square', 0.05, i * 0.07)), buzz: () => tone(110, 100, 0.18, 'sawtooth', 0.05), boss: () => tone(90, 60, 0.4, 'sawtooth', 0.08), fire: () => tone(900, 300, 0.09, 'square', 0.05), swim: () => tone(420, 640, 0.08, 'sine', 0.05), beep: () => tone(1050, 1050, 0.13, 'square', 0.035), door: () => { tone(260, 150, 0.12, 'sawtooth', 0.05); tone(110, 70, 0.08, 'square', 0.06, 0.11); }, engine: () => { tone(60, 170, 0.9, 'sawtooth', 0.07); tone(90, 240, 0.9, 'square', 0.025, 0.05); }, chime: () => { tone(784, 784, 0.16, 'sine', 0.07); tone(622, 622, 0.24, 'sine', 0.07, 0.16); }, rumble: () => { tone(48, 62, 0.5, 'sawtooth', 0.045); tone(95, 80, 0.12, 'square', 0.03, 0.1); tone(95, 80, 0.12, 'square', 0.03, 0.24); }, brake: () => tone(1500, 700, 0.5, 'sine', 0.03), count: () => tone(1400, 1400, 0.03, 'square', 0.03) };
   const sfx = k => SFX[k] && SFX[k]();
 
@@ -332,6 +332,8 @@
     if (L.goal && L.goal.zip) { const z = L.goal.zip, cx = h.x + h.w / 2, ly = zipY(cx), foot = h.y + h.h;   // the rooftops: touching the clothesline ends the level; at the roof's left edge he hops up to it by himself
       if (!h.dead && cx < z.ax - 4 && ((h.y <= ly + 3 && foot >= ly) || (cx <= L.goal.x * B + 6 && foot <= L.goal.base * B + 2))) zipStart(h); }
     else if (L.goal && L.goal.pole) { const gl = L.goal; if (!h.dead && h.x + h.w >= gl.px - 2 && h.x <= gl.px + 2 && h.y + h.h > gl.top * B && h.y < gl.base * B) poleGrab(h); }
+    else if (L.goal && L.water) { const mx = L.goal.x * B + 16, my = L.goal.y * B, near = Math.hypot(h.x + h.w / 2 - mx, h.y + h.h / 2 - my) < C('suckRange');   // the sea: the pipe pulls him in when he comes close to its mouth or touches it
+      if (!h.dead && (near || (h.x + h.w >= mx - 17 && h.x <= mx + 17 && h.y + h.h >= my - 1))) suckStart(h); }
     else if (L.goal && h.x + h.w >= L.goal.x * B - 1 && h.x <= L.goal.x * B + 33 && h.y + h.h >= L.goal.y * B - 1 && h.y <= (L.goal.y2 || L.goal.y + 2) * B) finish(); // touching the exit pipe (top or side) clears
     if (h.ground && !h.plat && !h.dead) L.safe = [h.x, h.y];   // last solid ground, for the pit rescue bubble
     if (h.y > worldH + 32 || (L.deadY && h.y + h.h > L.deadY + 4 && !L.grid[L.h - 1][Math.floor((h.x + h.w / 2) / B)])) {   // honey only fills real pits
@@ -475,6 +477,20 @@
     g.save(); g.globalCompositeOperation = 'lighter'; for (const o of [-7, 6]) ray(x + o - 1, x + o + 1, x + o * 2.2 - 3, x + o * 2.2 + 3, 0.2 * (1 - k));
     if (k > 0) { const q = g.createLinearGradient(0, 0, 0, y0); q.addColorStop(0, 'rgba(255,248,220,0.95)'); q.addColorStop(1, 'rgba(255,244,205,0.62)'); g.fillStyle = q; g.fillRect(x - h2, 0, h2 * 2 * k, y0);
       ray(x - h2, x - h2 + h2 * 2 * k, x - h2 - 20 * k, x - h2 + (h2 * 2 + 20) * k, 0.42); ray(x - 10, x - 10 + 20 * k, x - 10 - 8 * k, x - 10 + 28 * k, 0.2); } g.restore(); }
+  // the sea (2-3): the pipe sucks him in: he is pulled in an arc over its mouth, spinning faster and faster, slips in feet first, and it gulps up a burst of bubbles
+  function suckStart(h) { L.ride = { kind: 'suck', st: 'pull', t: 0, x0: h.x + h.w / 2, y0: h.y + h.h / 2, turn: 0, v: 0, gulp: 0 }; h.vx = 0; h.vy = 0; h.inv = 0; h.flashT = 0; h.hurtT = 0; h.ground = false; h.plat = null; h.lastGround = -99; h.swM = 'float'; h.swT = 0; points(C('suckScore'), h.x + h.w + 4, h.y - 8); sfx('suck'); banner = ''; bannerT = 0; setState('ride'); }
+  function suckStep() { const r = L.ride, h = hero, mx = L.goal.x * B + 16, my = L.goal.y * B; r.t += DT; h.lastGround = -99; h.swT += DT;
+    if (r.st !== 'in' && (r.turn -= DT) <= 0) { h.face = -h.face; r.turn = r.st === 'pull' ? Math.max(0.06, 0.2 - r.t * 0.18) : 0.06; }
+    if (r.st === 'pull') { const k = Math.min(1, r.t / C('suckTime')), e = k * k * (3 - 2 * k), ty = my - h.h / 2 - 5, cy = Math.min(r.y0, ty) - 12, q = 1 - e;   // up and over, never through the pipe's side
+      h.x = q * q * r.x0 + 2 * q * e * (r.x0 + (mx - r.x0) * 0.35) + e * e * mx - h.w / 2; h.y = q * q * r.y0 + 2 * q * e * cy + e * e * ty - h.h / 2; if (k >= 1) { r.st = 'sink'; r.t = 0; } }
+    else if (r.st === 'sink') { r.v += 520 * DT; h.x = mx - h.w / 2; h.y += r.v * DT; if (h.y > my + 16) { h.y = my + 16; r.st = 'in'; r.t = 0; r.gulp = tick; sfx('gulp'); } }
+    else if (r.t > 0.55) { finish(); return; }
+    if (stT > 0.3 && hit.jump) { h.x = mx - h.w / 2; h.y = my + 16; r.st = 'in'; finish(); } }
+  // bubbles always drift into the mouth, so the way out shows; more and faster while it pulls; a burst flies up after the gulp
+  function drawSuck() { if (!L.water || !L.goal) return; const mx = L.goal.x * B + 16, my = L.goal.y * B + 2, r = L.ride && L.ride.kind === 'suck' ? L.ride : null; if (mx - cam < -80 || mx - cam > W + 80) return;
+    const put = (s, x, y, a) => { const i = im['alex/r4/bub_' + s]; if (!i || !i.width) return; const [w, ih] = size(i); g.globalAlpha = Math.max(0, Math.min(1, a)); D(i, sp(x - cam - w / 2), sp(y - ih / 2)); g.globalAlpha = 1; };
+    if (!r || r.st !== 'in') for (let n = r ? 18 : 8, i = 0; i < n; i++) { const p = (tick / (r ? 34 : 110) + i * 0.377) % 1, e = 1 - p * p, a = -Math.PI / 2 + Math.sin(i * 12.9) * 1.1 + (e - 0.5) * (r ? 0.9 : 0.35), d = e * (r ? 58 : 44); put(p > 0.75 || i % 3 === 1 ? 's' : i % 4 ? 'm' : 'l', mx + Math.cos(a) * d, my + Math.sin(a) * d, p * 5 * (r ? 1 : 0.85)); }
+    if (r && r.gulp) { const q = (tick - r.gulp) / 60; for (let i = 0; i < 16; i++) { const sx = Math.sin(i * 7.3), v = 70 + (i * 37 % 60), t = q - (i % 4) * 0.05; if (t > 0) put(['l', 'm', 's'][i % 3], mx + sx * 10 + sx * 34 * (1 - Math.exp(-3 * t)) + Math.sin(t * 7 + i) * 2, my - v * t, 1.6 - t * 1.3); } } }
   // rooftops: Hamo grabs the clothesline by the hand he raises in his jump picture, slides to the next building and knocks the washing off on the way
   const HANG = { small: [18, 4], big: [34, 6.5] };   // his feet below the line and his hand in front of his middle, game px, measured on the jump pictures
   const WASH = [[0, 172], [2, 136], [4, 98], [1, 60], [5, 26], [3, -8], [0, -44]];   // which piece hangs where (x)
@@ -500,7 +516,7 @@
     for (const [c, w, dy] of [['#3a2a2c', 1.5, 0.25], ['#e9e2cf', 0.75, 0]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); for (let x = z.ax; x >= z.bx; x -= 4) { const q = x > z.ax - 0.1 ? 'moveTo' : 'lineTo'; g[q](x - cam, zipY(x) + dy); } g.stroke(); }
     for (const c of wash) { const i = I((c.off ? 'fly_' : 'wash_') + c.k), [w] = size(i), x = X(c.x - w / 2); if (x > W || x + w < 0) continue;
       if (c.off) D(i, x, sp(c.y + Math.sin(tick / 5 + c.k) * 1.5)); else { const a = Math.round(Math.sin(tick / 38 + c.k * 1.7) * 3) * 0.02; g.save(); g.translate(X(c.x), sp(zipY(c.x) - 1.5)); g.transform(1, 0, a, 1, 0, 0); D(i, -w / 2, 0); g.restore(); } } }
-  function rideStep() { if (L.ride.kind === 'zip') { zipStep(); return; } if (L.ride.kind === 'ladder') { ladderStep(); return; } const r = L.ride, h = hero, x0 = r.x, foot = L.goal.base * B, tr = r.kind === 'metro', every = s => Math.floor((r.t - DT) / s) !== Math.floor(r.t / s); r.t += DT; const go = st => { r.st = st; r.t = 0; };
+  function rideStep() { if (L.ride.kind === 'zip') { zipStep(); return; } if (L.ride.kind === 'ladder') { ladderStep(); return; } if (L.ride.kind === 'suck') { suckStep(); return; } const r = L.ride, h = hero, x0 = r.x, foot = L.goal.base * B, tr = r.kind === 'metro', every = s => Math.floor((r.t - DT) / s) !== Math.floor(r.t / s); r.t += DT; const go = st => { r.st = st; r.t = 0; };
     if (r.st === 'in') { const k = Math.min(1, r.t / C(tr ? 'trainIn' : 'busIn')), e = 1 - (1 - k) * (1 - k); r.x = r.from + (r.stop - r.from) * e; if (every(tr ? 0.4 : 0.32) && k < (tr ? 0.7 : 0.95)) sfx(tr ? 'rumble' : 'beep'); if (tr && k >= 0.7 && !r.braked) { r.braked = true; sfx('brake'); } if (k >= 1) { r.open = true; sfx(tr ? 'chime' : 'door'); go('board'); } }
     else if (r.st === 'board') { if (r.inside && r.t > 0.12) { r.open = false; sfx('door'); go('shut'); } }
     else if (r.st === 'shut') { if (r.t > 0.22) { sfx(tr ? 'rumble' : 'engine'); go('off'); } }
@@ -978,7 +994,7 @@
       if (b.active && !b.deadT) for (let i = 0; i < C('bossHp'); i++) { g.fillStyle = i < b.hp ? '#e83a2a' : '#40303a'; g.fillRect(b.x - cam + 2 + i * 9, b.y - 10, 7, 4); } }
     for (const s of L.slip) { const p = im['bride/amm_shebsheb'], [w, h2] = size(p); g.save(); g.translate(sp(s.x - cam), sp(s.y)); g.rotate(Math.floor(s.t * 12) % 4 * Math.PI / 2); g.scale(s.vx > 0 ? -1 : 1, 1); D(p, -w / 2, -h2 / 2); g.restore(); }
     if (L.brideX) { const bi = im['gags/bride_npc'], [bw, bh] = size(bi); if (L.bossO) g.globalAlpha = Math.min(1, Math.max(0, (L.bossO.deadT - 0.6) * 2)); D(bi, Math.round(L.brideX - cam), L.GY * B - bh); g.globalAlpha = 1; }
-    drawZip(); drawLadder(); drawDaylight();
+    drawZip(); drawLadder(); drawDaylight(); drawSuck();
     if (L.goal && L.goal.pole) { const gl = L.goal, cap = im['common/pole_cap'], sh = im['common/pole_shaft'], bs = im['common/pole_base'], sg = im[L.sign || 'common/sign_' + L.id];
       const [cw, ch] = size(cap), [, shh] = size(sh), [, bh] = size(bs), x = Math.round(gl.px - cw / 2 - cam), top = gl.top * B, foot = gl.base * B;
       for (let y = top + ch; y < foot - bh; y += shh) D(sh, x, Math.min(y, foot - bh - shh)); D(cap, x, top); D(bs, x, foot - bh);
@@ -987,10 +1003,11 @@
     drawRide();
     const h = hero; if (!(L.ride && L.ride.inside) && !(h.inv > 0 && !(h.hurtT > 0) && (tick >> 2) % 2 && !OPTS.flash)) { const small = h.flashT > 0 && !OPTS.flash ? (tick >> 2) % 2 === (h.big ? 1 : 0) : !h.big;
       const size = small ? 'small' : 'big', [an, fi] = heroAnim(h, size), into = L.ride && L.ride.kind === 'bus' && L.ride.hop > 0.12;
+      const down = L.ride && L.ride.kind === 'suck' && L.ride.st !== 'pull'; if (down) { g.save(); g.beginPath(); g.rect(0, camY - 40, W, L.goal.y * B + 3 - camY + 40); g.clip(); }   // the part of him inside the pipe is hidden
       if (into) { g.save(); g.beginPath(); g.rect(L.ride.x + 53.5 - cam, L.goal.base * B - BUS.h + 9, 14.5, 36); g.clip(); }   // half-way through the hop only the part in the doorway shows
       const pose = h.dead ? (h.dirty ? 'dirtydead' : (h.pit ? h.vy < 0 || h.hang > 0 : h.deadT < C('deathHold')) ? 'hurt' : 'dead') : h.hurtT > 0 ? 'hurt' : h.pose;   // the owner's front and back views (2026-12-24)
       if (pose) drawPose(h.hurtT > 0 ? 'big' : size, pose, h.x + h.w / 2 - cam, h.y + h.h); else if (size === 'big' && h.cape && !h.dead && (an !== 'skid' || h.glide)) drawCapeHamo(an, fi, h.x + h.w / 2 - cam, h.y + h.h, h.face); else drawHamo(size, an, fi, h.x + h.w / 2 - cam, h.y + h.h, an === 'skid' ? (size === 'big' ? h.face : -h.face) : h.face, h.dead);
-      if (size === 'big' && h.fire && !pose) drawBigCig(h); if (into) g.restore(); } tintK = '';
+      if (size === 'big' && h.fire && !pose) drawBigCig(h); if (into || down) g.restore(); } tintK = '';
     drawFire();
     if (debugOn) drawDebug();
     if (th.post) th.post(L);

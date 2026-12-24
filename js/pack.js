@@ -1,5 +1,5 @@
 // made by tools/nes_test/pack_playtest.cjs: where each small picture sits in the sheets [sheet, x, y, w, h]
-window.PACK = {"sheets":["assets/sheets/s0.png?v=223","assets/sheets/s1.png?v=223"],
+window.PACK = {"sheets":["assets/sheets/s0.png?v=224","assets/sheets/s1.png?v=224"],
 "at":{"roofs/r4/building":[0,0,0,704,576],
 "alex/r4/reef":[0,706,0,512,512],
 "sewer/e4/ladder":[0,1220,0,64,320],

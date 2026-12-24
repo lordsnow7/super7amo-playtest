@@ -213,6 +213,7 @@
   function stickers(L, tint) { L.stT = tint; }
   function pipeDeco(L, x, y, px, py, rows) { const id = (L.world || 1) + '-' + L.id; let roll = stRoll[id];
     if (!roll) { roll = stRoll[id] = {}; const last = []; let blank = false; for (let cx = 0; cx < L.w; cx++) for (let cy = 0; cy < L.h; cy++) if (L.grid[cy][cx] === 'P0') { let n = 0; while (L.grid[cy + 1 + n] && L.grid[cy + 1 + n][cx] === 'P') n++;
+      if (L.water && L.goal && cx === L.goal.x) continue;   // the pipe that sucks Hamo in is always empty, in every water level (owner 2026-12-24)
       if (!n || (!blank && Math.random() > CONFIG.stickerChance.value)) { blank = true; continue; } blank = false;   // looks only, so not the seeded gameplay dice
       const from = (n > 1 && Math.random() < 0.65 ? ST.tall : ST.wide).filter(k => !last.includes(k)), k = from[Math.floor(Math.random() * from.length)]; last.push(k); if (last.length > 3) last.shift(); roll[cx + ',' + cy] = k; } }
     const k = roll[x + ',' + y]; if (!k) return; const t = L.stT, i = t ? V('stick/' + k, t) : im['stick/' + k]; if (!i || !i.width) return; const [w, h] = size(i); D(i, px + 16 - w / 2, py + 15 + Math.max(0, Math.min(8, (rows * B - 1.5 - h) / 2)));   /* just under the rim, always 2.5+ px clear of the ground */ }

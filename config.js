@@ -97,6 +97,9 @@ window.CONFIG = {
   hurtShow:        { value: 0.4,   min: 0,    max: 1,    step: 0.05 },  // seconds big Hamo's hurt picture shows when a hit makes him small
   pitPop:          { value: 710,   min: 200,  max: 1000, step: 10 },    // how hard he pops back up out of a pit (px/s); green only from the sewer water
   lidTime:         { value: 0.6,   min: 0.1,  max: 2,    step: 0.05 },  // sewer ending: seconds the manhole cover takes to slide open
+  suckRange:       { value: 40,    min: 16,   max: 90,   step: 2 },     // sea ending: how close to the pipe's mouth Hamo gets pulled in, px
+  suckTime:        { value: 0.85,  min: 0.3,  max: 2,    step: 0.05 },  // sea ending: seconds the pull over the mouth takes
+  suckScore:       { value: 2000,  min: 0,    max: 9000, step: 100 },   // sea ending: points for reaching the pipe
   zipScore:        { value: 2000,  min: 0,    max: 9000, step: 100 },  // rooftop ending: points for grabbing the clothesline
   zipAccel:        { value: 320,   min: 80,   max: 1200, step: 10 },   // rooftop ending: how fast Hamo picks up speed on the line, px/s²
   zipSpeed:        { value: 290,   min: 80,   max: 600,  step: 10 },   // rooftop ending: his top speed on the line, px/s
