@@ -59,25 +59,22 @@
     'alex/w4': ['w2sign_1', 'w2sign_2', 'w2sign_3', 'w2sign_4', 'w2sign_5'],               // goal-pole street signs
   };
   const im = {};
-  function load(done, prog) { // prog(loaded, total) drives the loading screen
-    let left = 1, total = 1; const fin = () => { if (prog) prog(total - left + 1, total); if (--left === 0) done(); };
+// what is downloaded when (index.html, BOOT): core before the title, cairo right behind it, alex when World 2 is near.
+  // a picture enters `im` only when it is really there, so nothing can cache an empty one
+  const groupOf = dir => dir.startsWith('alex/') ? 'alex' : dir !== 'bride/t4' && /^(metro|roofs|sewer|bride)\//.test(dir) ? 'cairo' : 'core';   // bride/t4 = the domes, in every level
+  const ready = {}, loads = {};
+  function load(name) { return loads[name] = loads[name] || (async () => {
     // a built copy (tools/nes_test/pack_playtest.cjs) has the small pictures packed in sheets, listed in window.PACK; while developing every picture is its own file
-    const PK = window.PACK, waiting = {};
-    if (PK) PK.sheets.forEach((url, k) => { left++; total++; waiting[k] = []; const sh = new Image(); let tries = 0;
-      sh.onload = () => { for (const [c, a] of waiting[k]) c.getContext('2d').drawImage(sh, a[1], a[2], a[3], a[4], 0, 0, a[3], a[4]); fin(); };
-      sh.onerror = () => { if (++tries <= 3) setTimeout(() => { sh.src = url + '?retry=' + tries; }, 400 * tries); else { for (const [c] of waiting[k]) c.width = 0; fin(); } }; sh.src = url; });
-    for (const [dir, list] of Object.entries(MAN)) {
+    const PK = window.PACK, inSheet = {}, jobs = [];
+    for (const [dir, list] of Object.entries(MAN)) { if (groupOf(dir) !== name) continue;
       const den = +dir.slice(-1), base = dir.split('/')[0];
-      for (const n0 of list) { const [n, dd] = n0.split('@'), key = base === 'alex' ? dir + '/' + n : base + '/' + n + (dir === 'common/h2' ? '_no' : dir === 'common/b2' ? '_bk' : '');
-        const at = PK && PK.at[dir + '/' + n]; if (at) { const c = document.createElement('canvas'); c.width = at[3]; c.height = at[4]; c.den = dd ? +dd : den; c.src = dir + '/' + n; waiting[at[0]].push([c, at]); im[key] = c; continue; }
-        left++; total++; const i = new Image(), url = 'assets/' + dir + '/' + n + '.png'; let tries = 0; i.den = dd ? +dd : den; i.onload = fin;
-        // a picture that fails (weak phone signal) is asked for again up to 3 times before the game gives up on it (playtest 2026-12-17: 1-3 sky missing)
-        i.onerror = () => { if (++tries <= 3) setTimeout(() => { i.src = url + '?retry=' + tries; }, 400 * tries); else fin(); }; i.src = url; im[key] = i; }
-    }
-    left++; total++; const m = new Image(); m.onload = m.onerror = fin; m.src = 'assets/map/world1_map.jpg'; im.map = m;
-    left++; total++; const m2 = new Image(); m2.onload = m2.onerror = fin; m2.src = 'assets/map/world2_map.jpg'; im.map2 = m2;
-    fin();
-  }
+      for (const n0 of list) { const [n, dd] = n0.split('@'), key = base === 'alex' ? dir + '/' + n : base + '/' + n + (dir === 'common/h2' ? '_no' : dir === 'common/b2' ? '_bk' : ''), d = dd ? +dd : den;
+        const at = PK && PK.at[dir + '/' + n]; if (at) { (inSheet[at[0]] = inSheet[at[0]] || []).push([key, d, dir + '/' + n, at]); continue; }
+        jobs.push(BOOT.pic('assets/' + dir + '/' + n + (PK ? '.webp' : '.png'), name).then(i => { i.den = d; im[key] = i; })); } }
+    for (const k in inSheet) jobs.push(BOOT.pic(PK.sheets[k], name).then(sh => { for (const [key, d, id, a] of inSheet[k]) { const c = document.createElement('canvas'); c.width = a[3]; c.height = a[4]; c.den = d; c.src = id; c.getContext('2d').drawImage(sh, a[1], a[2], a[3], a[4], 0, 0, a[3], a[4]); im[key] = c; } }));
+    if (name === 'core') { jobs.push(BOOT.pic('assets/map/world1_map.jpg', name).then(i => { im.map = i; })); for (const f of ['logo/logo', 'a1/hamo_run_outlined']) jobs.push(BOOT.pic('assets/common/' + f + '.png', name)); }
+    if (name === 'alex') jobs.push(BOOT.pic('assets/map/world2_map.jpg', name).then(i => { im.map2 = i; }));
+    await Promise.all(jobs); ready[name] = true; })(); }
 
   // ---- colour transforms (per pixel). B = the accepted 1-1 grade "teal shade, golden light".
   function rgb2hsl(r, g, b) { r /= 255; g /= 255; b /= 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b); let h = 0, s = 0; const l = (mx + mn) / 2; if (mx !== mn) { const d = mx - mn; s = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn); h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; } return [h, s, l]; }
@@ -559,5 +556,5 @@
     for (const [d, c] of (o.shadow === false ? [[0, o.col || '#fff']] : [[sc * 0.75, o.sh || '#281e3c'], [0, o.col || '#fff']])) { let cx = x + d; for (const ch of s) { const i = glyph(ch, c); if (i) g.drawImage(i, cx, y + d, 5 * sc, 7 * sc); cx += 6 * sc; } }
     g.imageSmoothingEnabled = sm; }
 
-  window.ART = { im, load, V, R, D, size, strip, THEMES, txt, seeded, propFits, shadow, propShadows, puddles };
+  window.ART = { im, load, ready, V, R, D, size, strip, THEMES, txt, seeded, propFits, shadow, propShadows, puddles };
 })();

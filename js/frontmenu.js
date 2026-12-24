@@ -113,21 +113,21 @@
   const hint = () => `<div class="hint"><span><b>A</b> ${t('select')}</span><span><b>B</b> ${t('back')}</span></div>`;
   const slotWL = f => `${t('world')} ${n(f.w + '-' + f.l)}`;
   const S = {
-    title: () => `<div class="logo"><img src="${LOGO}" alt="SUPER 7AMO"></div><img class="hamoT" src="${HAMO}"><div class="press it" data-a="start">${t('press')}</div>`,
-    main: () => { const f = G().slotInfo(G().lastSlot()); return `<div class="shade"></div><div class="logo small"><img src="${LOGO}" alt="SUPER 7AMO"></div>
+    title: () => `<div class="logo"><img src="${BOOT.at(LOGO)}" alt="SUPER 7AMO"></div><img class="hamoT" src="${BOOT.at(HAMO)}"><div class="press it" data-a="start">${t('press')}</div>`,
+    main: () => { const f = G().slotInfo(G().lastSlot()); return `<div class="shade"></div><div class="logo small"><img src="${BOOT.at(LOGO)}" alt="SUPER 7AMO"></div>
       <div class="menu">${f ? `<div class="btn it" data-a="cont">${t('cont')}<span class="cont">${n(G().lastSlot())} · ${f.hero} · ${slotWL(f)} · ${coin}${n(f.coins)} · ♥${n(f.lives)}</span></div>` : ''}
       <div class="btn it" data-a="play">${t('play')}</div><div class="btn it" data-a="maker">${t('maker')} 🔒</div><div class="btn it" data-a="opts">${t('opts')}</div><div class="btn it" data-a="extras">${t('extras')}</div></div>${hint()}`; },
     files: () => `<div class="shade"></div><div class="scr"><h1>${t('files')}</h1><div class="sub ${cur.mode ? 'mode' : ''}">${cur.mode === 'copy1' ? t('pickSrc') : cur.mode === 'copy2' ? t('pickDst') : cur.mode === 'erase' ? t('pickErase') : ''}</div>
-      <div class="slots">${[1, 2, 3, 4, 5].map(i => { const f = G().slotInfo(i); return f ? `<div class="slot panel it" data-a="slot" data-i="${i}"><span class="n">${n(i)}</span><img src="${HAMO}"><span class="w">${slotWL(f)}</span><span class="s">${coin}${n(f.coins)}  ♥${n(f.lives)}  ⏱${n(f.time)}</span><span class="pc">${n(f.pct)}%</span></div>`
+      <div class="slots">${[1, 2, 3, 4, 5].map(i => { const f = G().slotInfo(i); return f ? `<div class="slot panel it" data-a="slot" data-i="${i}"><span class="n">${n(i)}</span><img src="${BOOT.at(HAMO)}"><span class="w">${slotWL(f)}</span><span class="s">${coin}${n(f.coins)}  ♥${n(f.lives)}  ⏱${n(f.time)}</span><span class="pc">${n(f.pct)}%</span></div>`
         : `<div class="slot panel it new" data-a="slot" data-i="${i}"><span class="n">${n(i)}</span><span class="w">${t('newg')}</span><span class="s"></span></div>`; }).join('')}</div>
       <div class="bar"><div class="btn it" data-a="copy">${t('copy')}</div><div class="btn it" data-a="erase">${t('erase')}</div></div></div>${hint()}`,
     chars: () => `<div class="shade"></div><div class="scr"><h1>${t('chars')}</h1><div class="sub">${t('charNote')}</div><div class="chars">${HEROES.map((h, i) => `<div class="ch panel it" data-a="hero" data-i="${i}">
-        <div class="stage"><img class="${h.lock ? 'lock' : ''}" src="${HAMO}"></div>${h.lock ? `<div class="nm">???</div><div class="soon">🔒 ${t('soon')}</div>`
+        <div class="stage"><img class="${h.lock ? 'lock' : ''}" src="${BOOT.at(HAMO)}"></div>${h.lock ? `<div class="nm">???</div><div class="soon">🔒 ${t('soon')}</div>`
         : `<div class="nm">${h.name[lang()]}</div>${['speed', 'jump', 'power'].map((k, j) => `<div class="stat"><span style="width:30px">${t(k)}</span><i style="--v:${h.st[j]}%"></i></div>`).join('')}`}</div>`).join('')}</div></div>${hint()}`,
     worlds: () => { const W = 170, gap = 16, mid = 480 / 2 - W / 2;
       return `<div class="shade"></div><div class="scr"><h1>${t('worlds')}</h1></div><div class="worlds">${WORLDS.map((w, i) => { const d = i - cur.world, x = mid + d * (W + gap), lk = isLocked(w), done = lk ? 0 : G().worldDone(w.n);
         return `<div class="wc panel it" data-a="world" data-i="${i}" style="left:${x}px;transform:scale(${d ? 0.86 : 1});opacity:${Math.abs(d) > 1 ? 0 : d ? .6 : 1}">
-          <div class="thumb" style="${lk || !w.img ? 'background:#111' : `background-image:url(${w.img})`}">${lk ? '🔒' : ''}</div>
+          <div class="thumb" style="${lk || !w.img ? 'background:#111' : `background-image:url(${BOOT.at(w.img)})`}">${lk ? '🔒' : ''}</div>
           <div class="nm">${t(w.k)}</div><div class="pr">${lk ? t(w.n === 2 ? 'lock2' : 'lock3') : t('levels', n(done))}</div>${lk ? '' : `<div class="pb"><b style="width:${done / 9 * 100}%"></b></div>`}</div>`; }).join('')}</div>
         <div class="arrow" style="left:8px">◀</div><div class="arrow" style="right:8px">▶</div>${hint()}`; },
     opts: () => { const o = O(), tabs = ['sound', 'controls', 'display', 'help', 'lang'], sl = k => `<div class="v"><div class="sl"><b style="width:${o[k] * 10}%"></b></div>${n(o[k])}</div>`,

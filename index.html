@@ -52,6 +52,15 @@ canvas{display:block;image-rendering:pixelated;background:#000}
 #padEdit .btns{display:flex;gap:8px;justify-content:center;margin-top:8px}#padEdit button{font:700 15px Tahoma,system-ui;padding:8px 16px;border-radius:10px;border:2px solid var(--cu);background:#2a1710;color:#ffd9b0}
 #padEdit button.ok{background:var(--cu);color:#2a1206}
 .padedit #pad{opacity:.9!important}.padedit .dpad,.padedit .ab{outline:2px dashed #ffd36a;outline-offset:-4px;border-radius:14px;cursor:move}
+/* loading screen: real bytes, and a try-again button when the signal drops */
+#load{position:absolute;inset:0;z-index:8;display:none;flex-direction:column;align-items:center;justify-content:center;gap:clamp(6px,2.2vh,18px);background:#1c120c;color:#f6dfb8;font:700 clamp(13px,2.2vw,18px)/1.4 Tahoma,system-ui;text-align:center}
+#load.open{display:flex}
+#load img{width:min(46%,340px);height:auto;image-rendering:auto}
+#load .bar{width:min(70%,460px);height:clamp(14px,3vh,22px);padding:3px;background:#5a2414;border-radius:4px}
+#load .bar i{display:block;height:100%;width:0;background:linear-gradient(#fff3c4 0 22%,#ffd36a 22%);border-radius:2px}
+#load .n{direction:ltr;font-variant-numeric:tabular-nums}#load .n b{color:#ffd36a;font-size:1.25em;margin-right:.7em}
+#load button{display:none;font:700 17px Tahoma,system-ui;padding:10px 26px;min-height:44px;border-radius:10px;border:0;background:var(--cu);color:#2a1206;cursor:pointer}
+#load.bad button{display:block}
 /* test tools overlay (opened from the in-game menu) */
 #dev{position:fixed;inset:0;z-index:20;background:rgba(10,8,8,.94);overflow:auto;padding:20px max(4vw,14px);display:none;user-select:text;touch-action:auto}
 #dev.open{display:block}
@@ -66,7 +75,8 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 </head>
 <body>
 <div id="app">
-  <div id="stage"><canvas id="c" width="768" height="432" aria-label="Super 7amo game screen"></canvas></div>
+  <div id="stage"><canvas id="c" width="768" height="432" aria-label="Super 7amo game screen"></canvas>
+    <div id="load" class="open" role="status"><img src="assets/common/logo/logo.png" alt="Super 7amo"><div class="m" dir="auto">LOADING · جاري التحميل</div><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div><div class="n"></div><button type="button">حاول تاني · TRY AGAIN</button></div></div>
   <div id="logo">SUPER 7AMO</div>
   <div id="pad">
     <div class="dpad"><button class="u" data-k="up" aria-label="Up">▲</button><button class="l" data-k="left" aria-label="Left">◀</button><span class="c"></span><button class="r" data-k="right" aria-label="Right">▶</button><button class="d" data-k="down" aria-label="Down">▼</button></div>
@@ -87,13 +97,44 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
   <p style="font-size:13px;opacity:.8;margin:0 0 10px">The sliders change the game live. Jump heights follow the desktop adaptation guide (hop 2, stand 4, run 5 tiles). Screen size reloads the game. Debug overlay (or the G key) shows the tile grid and collision boxes. Reload to restore them.</p>
   <div class="rows" id="tune"></div>
 </div>
-<script src="config.js?v=224"></script>
-<script src="js/levels.js?v=224"></script>
-<script src="js/levels2.js?v=224"></script>
-<script src="js/pack.js?v=224"></script>
-<script src="js/art.js?v=224"></script>
-<script src="js/bubbles.js?v=224"></script>
-<script src="js/frontmenu.js?v=224"></script>
-<script src="js/game.js?v=224"></script>
+<script>
+// Loader. Every file is fetched with a byte count, given up on when no byte arrives for STALL ms, and asked for again; when
+// that keeps failing the loading screen shows a try-again button (playtest 2026-12-24: "sometimes the link doesn't load").
+// Groups: core = title, map and Cairo's streets; cairo = the other Cairo levels; alex = World 2. SIZES and VER are filled in by the pack tool.
+window.BOOT = (() => {
+  const SCRIPTS = ['config.js', 'js/levels.js', 'js/levels2.js', 'js/pack.js', 'js/art.js', 'js/bubbles.js', 'js/frontmenu.js', 'js/game.js'];
+  const SIZES = {"core":{"config.js":18284,"js/levels.js":43800,"js/levels2.js":28536,"js/pack.js":14850,"js/art.js":69292,"js/bubbles.js":4511,"js/frontmenu.js":24514,"js/game.js":155931,"assets/map/world1_map.jpg":502020,"assets/common/logo/logo.png":34273,"assets/common/a1/hamo_run_outlined.png":566,"assets/sheets/s0.webp":962302,"assets/common/o2/hamo_small_swim.webp":3492,"assets/common/o2/hamo_big_swim.webp":6236,"assets/common/o2/hamo_big_run.webp":3620,"assets/common/b2/hamo_small_swim.webp":3046,"assets/common/b2/hamo_big_swim.webp":5806,"assets/common/b2/hamo_big_run.webp":3246,"assets/common/h2/hamo_big_run.webp":2116,"assets/street/w4/far_270.webp":120182,"assets/street/w4/mid_270.webp":277868,"assets/street/f2/far.webp":27652,"assets/street/f2/mid.webp":60228},"cairo":{"assets/sheets/s1.webp":1256552,"assets/metro/t4/train_shut.webp":36356,"assets/metro/t4/train_open.webp":43200,"assets/metro/t4/train_mid.webp":33912,"assets/metro/m4/wall.webp":246786,"assets/metro/m4/wall_tall.webp":323728,"assets/roofs/r4/skyline.webp":633234,"assets/roofs/r4/roof.webp":167136,"assets/sewer/s4/wall.webp":482008,"assets/sewer/s4/wall_l.webp":476530,"assets/sewer/s4/wall_r.webp":474852,"assets/sewer/s4/wall_lr.webp":469088,"assets/sewer/s4/wall_tall.webp":614434,"assets/bride/b4/wall.webp":879380},"alex":{"assets/map/world2_map.jpg":665027,"assets/sheets/s2.webp":581134,"assets/alex/m4/corniche_mid.webp":363832,"assets/alex/m4/tram_mid.webp":245550,"assets/alex/m4/sea_far.webp":145032,"assets/alex/u4/far_270.webp":89336,"assets/alex/u4/mid_270.webp":216188,"assets/alex/r4/reef_top.webp":53050,"assets/alex/r4/reef_under.webp":46526}}, VER = '?v=225';
+  const STALL = 15000, TRIES = 4, AT_ONCE = 4, FILE = location.protocol === 'file:', sleep = ms => new Promise(r => setTimeout(r, ms));
+  const box = document.getElementById('load'), G = {}, grp = n => G[n] = G[n] || { got: {}, all: Object.assign({}, SIZES[n]), bad: 0, top: 0 };
+  const urls = {}, at = u => urls[u] || u;   // the start menu (HTML) shows the copy that is already here
+  let shown = 'core', busy = 0, queue = [], again = [];
+  function draw() { if (!shown) return; const g = grp(shown); let a = 0, b = 0; for (const u in g.all) { b += g.all[u] || 3e4; a += Math.min(g.got[u] || 0, g.all[u] || 3e4); }
+    const p = g.top = Math.max(g.top, b ? a / b : 0), mb = v => (v / 1e6).toFixed(1), known = SIZES[shown];
+    box.querySelector('i').style.width = p * 100 + '%'; box.querySelector('.bar').setAttribute('aria-valuenow', Math.floor(p * 100));
+    box.querySelector('.n').innerHTML = '<b>' + Math.floor(p * 100) + '%</b>' + (known ? mb(p * b) + ' / ' + mb(b) + ' MB' : '');
+    box.classList.toggle('bad', g.bad > 0); box.querySelector('.m').textContent = g.bad ? 'النت فصل شوية · CONNECTION PROBLEM' : 'LOADING · جاري التحميل'; }
+  const retry = () => { const a = again; again = []; for (const f of a) f(); };
+  box.querySelector('button').onclick = e => { e.currentTarget.blur(); retry(); }; addEventListener('online', retry);
+  const slot = () => busy < AT_ONCE ? (busy++, Promise.resolve()) : new Promise(r => queue.push(r)), free = () => { const n = queue.shift(); if (n) n(); else busy--; };
+  async function once(url, g, fresh) { const ctl = new AbortController(); let t; const wake = () => { clearTimeout(t); t = setTimeout(() => ctl.abort(), STALL); }; wake(); g.got[url] = 0;
+    try { const r = await fetch(url + VER, { signal: ctl.signal, cache: fresh ? 'reload' : 'default' }); if (!r.ok) throw Error(r.status + ' ' + url);
+      const type = r.headers.get('content-type') || '', parts = []; if (!r.body || !r.body.getReader) return await r.blob();
+      const rd = r.body.getReader(); for (;;) { const { done, value } = await rd.read(); if (done) break; wake(); parts.push(value); g.got[url] += value.length; draw(); }
+      return new Blob(parts, { type }); } finally { clearTimeout(t); } }
+  // get: the file, however long it takes. use(blob) may reject (a broken picture), which counts as a failed try
+  async function get(url, name, use) { const g = grp(name); if (!(url in g.all)) g.all[url] = 0;
+    for (let n = 1; ; n++) { await slot(); let v, ok = false; try { v = await use(await once(url, g, n > 1)); ok = true; } catch (e) { console.warn('load', n, url, e && e.message); } free();
+      if (ok) { g.got[url] = g.all[url] || 3e4; draw(); return v; }
+      if (n % TRIES) await sleep(500 * (n % TRIES)); else { g.bad++; draw(); await new Promise(r => again.push(r)); g.bad--; draw(); } } }
+  const image = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(Error('picture')); i.src = src; });
+  const pic = (url, name) => FILE ? image(url) : get(url, name, async b => { const u = URL.createObjectURL(b), i = await image(u); urls[url] = u; return i; });
+  const show = name => { if (shown === name) return; shown = name; box.classList.add('open'); if (grp(name).bad) retry(); draw(); };
+  const hide = () => { if (!shown) return; shown = ''; box.classList.remove('open'); };
+  (async () => { const tag = o => new Promise((ok, no) => { const s = document.createElement('script'); if (o.src) { s.onload = ok; s.onerror = no; s.src = o.src; } else s.textContent = o.text; document.body.appendChild(s); if (!o.src) ok(); });
+    if (FILE) { for (const u of SCRIPTS) await tag({ src: u }); return; }
+    for (const [u, p] of SCRIPTS.map(u => [u, get(u, 'core', b => b.text())])) await tag({ text: await p + '\n//# sourceURL=' + u }); })();
+  draw(); return { pic, at, show, hide, get shown() { return shown; } };
+})();
+</script>
 </body>
 </html>

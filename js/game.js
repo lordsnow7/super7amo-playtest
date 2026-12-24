@@ -143,7 +143,7 @@
   let state = 'title', tick = 0, stT = 0, menu = null; // menu = {items, sel} in-game menu over the level or the map           // stT = seconds in the current state
   let L = null, cur = 0, hero = null, camX = 0, cam = 0, camYf = 0, camY = 0, camVy = 0, camTY = 0, OY = 0, worldH = 0, time = 0, runScore = 0, paused = false, banner = '', bannerT = 0;
   let bubble = null, said = new Set(), bumps = [], pops = [], rnd = seeded(C('seed')), debugOn = false, runT = 0, runDeaths = 0, camLA = 0;
-  const setState = s => { state = s; stT = 0; };
+  const setState = s => { state = s; stT = 0; if (s === 'map') prefetch(); };
 
   // ------------------------------------------------------------------ level setup
   // the coin is an Egyptian 1-pound coin (silver ring, gold centre, the 1 mark): 4 spin frames of 24x24 art px = 12x12 game px,
@@ -151,8 +151,15 @@
   const drawPound = (fr, x, y) => { const p = im['common/pound_spin']; if (!p || !p.width) return; g.imageSmoothingEnabled = 2 > R.S; g.drawImage(p, fr * 24, 0, 24, 24, Math.round(x) - 2, Math.round(y) + 1, 12, 12); g.imageSmoothingEnabled = false; };
   const platImg = (L, k) => { if (L.platMap) { const src = L.platMap.cake, [w] = size(im['common/' + k]), c = document.createElement('canvas'); c.width = src.width; c.height = src.height; c.getContext('2d').drawImage(src, 0, 0); c.den = src.width / w; return c; }
     return L.platTF ? V('common/' + k, L.platTF) : im['common/' + k]; };
+  // which pictures are still missing: World 2 needs all, Cairo's streets and map only the first download
+  let pend = null;
+  const missing = theme => { const need = world === 2 ? ['cairo', 'alex'] : theme && theme !== 'street' ? ['cairo'] : []; return need.find(n => !ART.ready[n]); };
+  const waitFor = () => pend ? missing(LEVELS[pend[0]].theme) : world === 2 && state !== 'title' ? missing() : '';
+  // quiet downloads while he plays: the rest of Cairo first, Alexandria once it is near
+  function prefetch() { load('cairo').then(() => { if (w2Open() || save.unlocked >= 6) load('alex'); }); }
   // keep = true when restarting the same attempt (after a death or a retry): the attempt's time and deaths carry on
   function startLevel(i, cpIdx = -1, keep = false) {
+    if (missing(LEVELS[i].theme)) { pend = [i, cpIdx, keep]; return; } pend = null;   // its pictures are still coming: the loop waits, then starts it
     if (!keep) { runT = 0; runDeaths = 0; }
     cur = i; const src = LEVELS[i];
     L = Object.assign({}, src, { grid: src.grid.map(r => r.slice()), decor: [] });
@@ -1068,7 +1075,7 @@
     txt('#x' + save.lives, Math.round(150 * q), 10, { col: '#ff8a8a' });
     txt('WORLD', Math.round(214 * q), 4); txt(world + '-' + L.id, Math.round(214 * q) + 6, 13); txt('TIME', W - 54, 4); txt(String(Math.max(0, Math.ceil(time))).padStart(3, '0'), W - 48, 13);
   }
-  function drawMapBg(dim) { g.setTransform(S, 0, 0, S, 0, 0); g.imageSmoothingEnabled = true; g.drawImage(world === 2 && im.map2.width ? im.map2 : im.map, 0, 0, W, VH); g.imageSmoothingEnabled = false; if (dim) { g.fillStyle = `rgba(8,10,24,${dim})`; g.fillRect(0, 0, W, VH); } }
+  function drawMapBg(dim) { g.setTransform(S, 0, 0, S, 0, 0); g.imageSmoothingEnabled = true; g.drawImage(world === 2 && im.map2 ? im.map2 : im.map, 0, 0, W, VH); g.imageSmoothingEnabled = false; if (dim) { g.fillStyle = `rgba(8,10,24,${dim})`; g.fillRect(0, 0, W, VH); } }
   // the map picture's own shop sign and words are unreadable, so the names are written in code: a fresh البقال sign over
   // the shop's painted one, and a small name plate by each level node (under it, or above it near the bottom panel)
   const SHOP_SIGN = [962, 532, 86, 50];                                   // the painted sign, in map units (2000 wide)
@@ -1161,7 +1168,8 @@
   cv.addEventListener('pointerdown', () => { unlockAudio(); if (state === 'won') press('start', true), setTimeout(() => press('start', false), 60); });
   addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 200)); document.addEventListener('fullscreenchange', fit); if (window.ResizeObserver) new ResizeObserver(fit).observe(stage);
   let last = 0, acc = 0;
-  function loop(t) { requestAnimationFrame(loop); try { pollPad(); let dt = Math.min(100, t - last); last = t; if (Math.abs(dt - 1000 / 60) < 1.5) dt = 1000 / 60; acc += dt; if (window.T_HOLD) acc = 0; /* playtest harness drives the frames itself */ if (Math.abs(acc - 1000 / 60) < 1.5) acc = 1000 / 60; while (acc >= 1000 / 60) { update(); tick++; acc -= 1000 / 60; for (const k in hit) hit[k] = false; } render(); } catch (e) { console.error(e); acc = 0; } }
+  function loop(t) { requestAnimationFrame(loop); try { const wf = waitFor(); if (wf) { load(wf); BOOT.show(wf); last = t; acc = 0; for (const k in hit) hit[k] = false; return; } if (BOOT.shown) BOOT.hide(); if (pend) startLevel(...pend);
+    pollPad(); let dt = Math.min(100, t - last); last = t; if (Math.abs(dt - 1000 / 60) < 1.5) dt = 1000 / 60; acc += dt; if (window.T_HOLD) acc = 0; /* playtest harness drives the frames itself */ if (Math.abs(acc - 1000 / 60) < 1.5) acc = 1000 / 60; while (acc >= 1000 / 60) { update(); tick++; acc -= 1000 / 60; for (const k in hit) hit[k] = false; } render(); } catch (e) { console.error(e); acc = 0; } }
 
   // ------------------------------------------------------------------ dev panel: level select, tuning sliders, reset
   function devPanel() {
@@ -1232,14 +1240,7 @@
       for (const k in held) held[k] = false; return { apex: +(apex / B).toFixed(2), dist: +((h.x - x0) / B).toFixed(2), air: +((n + 1) / 60).toFixed(3) }; },
   };
 
-  // loading screen: drawn with the built-in pixel font (no images needed) while the art downloads
-  let loadP = 0, loading = true;
-  function drawLoading(t) { if (!loading) return; requestAnimationFrame(drawLoading); g.setTransform(S, 0, 0, S, 0, 0); g.imageSmoothingEnabled = false; R.S = S; R.g = g;
-    g.fillStyle = '#1c120c'; g.fillRect(0, 0, W, VH); g.setTransform(S, 0, 0, S, 0, Math.round((VH - 216) / 2) * S);
-    txt('SUPER 7AMO', W / 2, 60, { align: 'c', scale: 4, col: '#ffd36a', sh: '#5a2414' }); txt('WORLD 1  -  CAIRO', W / 2, 106, { align: 'c', scale: 2, col: '#f6dfb8' });
-    const bw = 160, bx = Math.round(W / 2 - bw / 2), by = 140; g.fillStyle = '#5a2414'; g.fillRect(bx - 2, by - 2, bw + 4, 12); g.fillStyle = '#2a1a10'; g.fillRect(bx, by, bw, 8);
-    g.fillStyle = '#ffd36a'; g.fillRect(bx, by, Math.round(bw * loadP), 8); g.fillStyle = '#fff3c4'; g.fillRect(bx, by, Math.round(bw * loadP), 2);
-    txt('LOADING' + '...'.slice(0, 1 + ((t / 400) | 0) % 3), bx, by + 18, { col: '#cbb' }); }
-  fit(); requestAnimationFrame(drawLoading);
-  load(() => { loading = false; devPanel(); setDebug(false); fit(); requestAnimationFrame(t => { last = t; loop(t); }); }, (n, tot) => { loadP = Math.min(1, n / tot); });
+  // the loading screen itself is in index.html (BOOT)
+  fit();
+  load('core').then(() => { devPanel(); setDebug(false); fit(); requestAnimationFrame(t => { last = t; loop(t); }); prefetch(); });
 })();
