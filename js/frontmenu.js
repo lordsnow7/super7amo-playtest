@@ -6,7 +6,7 @@
 (function () {
   const TX = {
     press: ['PRESS START', 'اضغط ابدأ'], cont: ['CONTINUE', 'استكمال'], play: ['PLAY', 'العب'], opts: ['OPTIONS', 'الإعدادات'], maker: ['7AMO MAKER', 'صانع حمو'], makerSoon: ['7AMO MAKER: build and share your own levels. Coming soon!', 'صانع حمو: اعمل مراحلك وشاركها. قريباً!'],
-    files: ['SELECT A FILE', 'اختار ملف'], newg: ['NEW GAME', 'لعبة جديدة'], copy: ['COPY', 'نسخ'], erase: ['ERASE', 'مسح'], back: ['BACK', 'رجوع'], world: ['WORLD', 'العالم'],
+    files: ['SELECT A FILE', 'اختار ملف'], newg: ['NEW GAME', 'لعبة جديدة'], copy: ['COPY', 'نسخ'], erase: ['ERASE', 'مسح'], back: ['BACK', 'رجوع'], cancel: ['CANCEL', 'إلغاء'], world: ['WORLD', 'العالم'],
     pickSrc: ['COPY: pick a file to copy', 'نسخ: اختار الملف اللي هتنسخه'], pickDst: ['COPY: pick an empty slot', 'نسخ: اختار خانة فاضية'], pickErase: ['ERASE: pick a file', 'مسح: اختار ملف'],
     sureErase: ['Erase file %? This cannot be undone.', 'تمسح ملف %؟ مش هينفع ترجعه.'], yes: ['YES', 'أيوه'], no: ['NO', 'لأ'], empty: ['pick an empty slot', 'اختار خانة فاضية'],
     chars: ['CHOOSE YOUR HERO', 'اختار البطل'], soon: ['COMING SOON', 'قريباً'], speed: ['SPEED', 'سرعة'], jump: ['JUMP', 'نط'], power: ['POWER', 'قوة'],
@@ -68,10 +68,11 @@
 #fm .menu{position:absolute;top:70px;left:50%;transform:translateX(-50%);width:210px;display:flex;flex-direction:column;gap:4px}#fm .menu .btn{text-align:center;font-size:12px;padding:3px 5px}
 #fm .cont{font-size:9px;color:#c9b79f;display:block;font-weight:400;margin-top:1px}
 #fm .slots{display:flex;flex-direction:column;gap:4px;margin-top:4px}
-#fm .slot{display:flex;align-items:center;gap:8px;height:33px;padding:0 8px;font-size:10px}
+#fm .slot{display:flex;align-items:center;gap:8px;height:29px;padding:0 8px;font-size:10px}
 #fm .slot .n{font-size:16px;font-weight:900;color:#ffd36a;width:14px;text-align:center}#fm .slot img{width:12px;height:22.67px}
 #fm .slot .w{font-weight:700;width:86px}#fm .slot .s{color:#9f8f7a;flex:1}#fm .slot .pc{width:40px;text-align:right;color:#7be38a;font-weight:700}
 #fm .slot.new .w{color:#9f8f7a;font-style:italic}
+#fm .btn.lit{background:#ffcf5a;color:#2a1a12}
 #fm .bar{position:absolute;bottom:20px;left:14px;right:14px;display:flex;gap:6px;justify-content:center}
 #fm .chars{display:flex;gap:8px;justify-content:center;margin-top:10px}
 #fm .ch{width:100px;height:150px;display:flex;flex-direction:column;align-items:center;padding-top:8px;font-size:10px}
@@ -112,7 +113,7 @@
     Object.assign(d.style, { left: (r.left - s.left) + 'px', top: (r.top - s.top) + 'px', width: r.width + 'px', height: r.height + 'px' });
     d.querySelector('.in').style.transform = `scale(${r.width / 480},${r.height / 270})`; }
 
-  const hint = () => `<div class="hint"><span><b>A</b> ${t('select')}</span><span><b>B</b> ${t('back')}</span></div>`;
+  const hint = (b = 'back') => `<div class="hint"><span><b>A</b> ${t('select')}</span><span><b>B</b> ${t(b)}</span></div>`;
   const slotWL = f => `${t('world')} ${n(f.w + '-' + f.l)}`;
   const S = {
     title: () => `<div class="logo"><img src="${BOOT.at(LOGO)}" alt="SUPER 7AMO"></div><div class="press it" data-a="start">${t('press')}</div>`,
@@ -122,7 +123,7 @@
     files: () => `<div class="shade"></div><div class="scr"><h1>${t('files')}</h1><div class="sub ${cur.mode ? 'mode' : ''}">${cur.mode === 'copy1' ? t('pickSrc') : cur.mode === 'copy2' ? t('pickDst') : cur.mode === 'erase' ? t('pickErase') : ''}</div>
       <div class="slots">${[1, 2, 3, 4, 5].map(i => { const f = G().slotInfo(i); return f ? `<div class="slot panel it" data-a="slot" data-i="${i}"><span class="n">${n(i)}</span><img src="${BOOT.at(HAMO)}"><span class="w">${slotWL(f)}</span><span class="s">${coin}${n(f.coins)}  ♥${n(f.lives)}  ⏱${n(f.time)}</span><span class="pc">${n(f.pct)}%</span></div>`
         : `<div class="slot panel it new" data-a="slot" data-i="${i}"><span class="n">${n(i)}</span><span class="w">${t('newg')}</span><span class="s"></span></div>`; }).join('')}</div>
-      <div class="bar"><div class="btn it" data-a="copy">${t('copy')}</div><div class="btn it" data-a="erase">${t('erase')}</div></div></div>${hint()}`,
+      ${[1, 2, 3, 4, 5].some(i => G().slotInfo(i)) ? `<div class="bar"><div class="btn it ${/^copy/.test(cur.mode) ? 'lit' : ''}" data-a="copy">${t('copy')}</div><div class="btn it ${cur.mode === 'erase' ? 'lit' : ''}" data-a="erase">${t('erase')}</div></div>` : ''}</div>${hint(cur.mode ? 'cancel' : 'back')}`,
     chars: () => `<div class="shade"></div><div class="scr"><h1>${t('chars')}</h1><div class="sub">${t('charNote')}</div><div class="chars">${HEROES.map((h, i) => `<div class="ch panel it" data-a="hero" data-i="${i}">
         <div class="stage"><img class="${h.lock ? 'lock' : ''}" src="${BOOT.at(HAMO)}"></div>${h.lock ? `<div class="nm">???</div><div class="soon">🔒 ${t('soon')}</div>`
         : `<div class="nm">${h.name[lang()]}</div>${['speed', 'jump', 'power'].map((k, j) => `<div class="stat"><span style="width:30px">${t(k)}</span><i style="--v:${h.st[j]}%"></i></div>`).join('')}`}</div>`).join('')}</div></div>${hint()}`,
@@ -136,7 +137,7 @@
         tg = k => `<div class="v"><span class="tg ${o[k] ? 'on' : 'off'}">${t(o[k] ? 'on' : 'off')}</span></div>`;
       const R = { sound: [['music', sl], ['sfx', sl], ['mute', tg]],
         controls: [['style', () => `<div class="v"><span class="tg on">${t(G().styleNew() ? 'new_' : 'old_')}</span></div>`]].concat(G().isTouch ? [['padSize', sl], ['padSee', sl], ['lefty', tg], ['swapAB', tg], ['padedit', () => '<div class="v">›</div>']] : [['remap', () => '<div class="v">›</div>'], ['padset', () => '<div class="v">›</div>']]),
-        display: [['fullscreen', () => tg('fullscreen').replace(o.fullscreen ? 'on' : 'off', G().isFS() ? 'on' : 'off').replace(t(o.fullscreen ? 'on' : 'off'), t(G().isFS() ? 'on' : 'off'))], ['flash', tg]],
+        display: [G().canFS && ['fullscreen', () => tg('fullscreen').replace(o.fullscreen ? 'on' : 'off', G().isFS() ? 'on' : 'off').replace(t(o.fullscreen ? 'on' : 'off'), t(G().isFS() ? 'on' : 'off'))], ['flash', tg]].filter(Boolean),
         help: [['helpLives', tg], ['helpTime', tg], ['helpPit', tg]], lang: [['lang', () => `<div class="v"><span class="tg ${lang() ? 'off' : 'on'}">English</span><span class="tg ${lang() ? 'on' : 'off'}">العربية</span></div>`]] };
       const note = { sound: 'musicNote', help: 'helpNote', lang: 'langNote' }[cur.tab];
       return `<div class="shade"></div><div class="scr"><h1>${t('opts')}</h1><div class="tabs">${tabs.map(k => `<div class="btn it ${cur.tab === k ? 'on' : ''}" data-a="tab" data-k="${k}">${t(k)}</div>`).join('')}</div>
@@ -154,7 +155,7 @@
     root.innerHTML = S[scr]();
     if (modal) root.insertAdjacentHTML('beforeend', `<div class="modal"><div class="panel"><div class="q">${modal.q}</div><span class="btn it" data-a="yes">${t('yes')}</span> &nbsp; <span class="btn it" data-a="no">${t('no')}</span></div></div>`);
     pixels(); const its = items(); if (scr === 'worlds') focus = cur.world; focus = Math.max(0, Math.min(focus, its.length - 1)); if (modal) focus = its.length - 1;   // modal: NO is picked first
-    its.forEach((e, i) => { e.classList.toggle('f', i === focus); e.onclick = ev => { ev.stopPropagation(); focus = i; act(e); }; });
+    its.forEach((e, i) => { e.classList.toggle('f', i === focus); e.onclick = ev => { ev.stopPropagation(); focus = i; its.forEach((x, j) => x.classList.toggle('f', j === i)); act(e); }; });
     // the bars: tap or drag them (before, only the arrows moved them, so on a phone they looked dead)
     root.querySelectorAll('.sl').forEach(s => { const k = s.dataset.s, set = ev => { const r = s.getBoundingClientRect(), v = Math.max(0, Math.min(10, Math.round((ev.clientX - r.left) / r.width * 10))); if (v === O()[k]) return; O()[k] = v; s.firstChild.style.width = v * 10 + '%'; s.nextSibling.textContent = n(v); G().saveOpts(k); G().sfx('select'); };
       s.onpointerdown = ev => { ev.preventDefault(); try { s.setPointerCapture(ev.pointerId); } catch (e) { } s.drag = true; set(ev); }; s.onpointermove = ev => { if (s.drag) set(ev); }; s.onpointerup = s.onpointercancel = () => { s.drag = false; }; }); }
@@ -171,11 +172,12 @@
     else if (a === 'cont') { g.loadSlot(g.lastSlot()); close(); g.toMap(); }
     else if (a === 'play') go('files'); else if (a === 'opts') go('opts'); else if (a === 'howto') go('howto');
     else if (a === 'maker') toast(t('makerSoon'));   // level maker + sharing: owner idea 2026-12-18, designed later
-    else if (a === 'copy') { cur.mode = 'copy1'; draw(); } else if (a === 'erase') { cur.mode = 'erase'; draw(); }
+    else if (a === 'copy') { cur.mode = /^copy/.test(cur.mode) ? '' : 'copy1'; draw(); } else if (a === 'erase') { cur.mode = cur.mode === 'erase' ? '' : 'erase'; draw(); }
     else if (a === 'slot') { const f = g.slotInfo(i);
-      if (cur.mode === 'copy1') { if (!f) return; cur.src = i; cur.mode = 'copy2'; draw(); }
+      if (!f && (cur.mode === 'copy1' || cur.mode === 'erase')) cur.mode = '';
+      if (cur.mode === 'copy1') { cur.src = i; cur.mode = 'copy2'; draw(); }
       else if (cur.mode === 'copy2') { if (f) return toast(t('empty')); g.copySlot(cur.src, i); cur.mode = ''; draw(); }
-      else if (cur.mode === 'erase') { if (!f) return; modal = { q: t('sureErase', n(i)), yes: () => { g.eraseSlot(i); cur.mode = ''; } }; draw(); }
+      else if (cur.mode === 'erase') { modal = { q: t('sureErase', n(i)), yes: () => { g.eraseSlot(i); cur.mode = ''; } }; draw(); }
       else { g.loadSlot(i, true); go('chars'); } }
     else if (a === 'yes') { modal.yes(); modal = null; draw(); } else if (a === 'no') { modal = null; draw(); }
     else if (a === 'hero') { if (HEROES[i].lock) return toast('🔒 ' + t('soon')); g.setHero(HEROES[i].id); if (from === 'map') close(); else go('worlds'); }
@@ -207,7 +209,8 @@
     // where: 'title' (start of the game) or 'map' / 'level' (opened from the in-game menu); screen: first screen to show
     show(where = 'title', screen) { if (!root) build(); from = where; stack = []; modal = null; cur.mode = ''; focus = 0; scr = screen || 'title'; if (scr === 'worlds') cur.world = Math.max(0, G().world() - 1);
       open = true; document.getElementById('fm').classList.add('open'); place(); draw(); },
-    key(k) { if (!open) return; if (k === 'a') { const e = items()[focus]; if (e) act(e); } else if (k === 'b') back(); else move(k); },
+    key(k) { if (!open) return; if (k === 'a') { const e = items()[focus], s = e && e.dataset.a === 'opt' && e.dataset.k;
+      if (SLIDERS.includes(s)) { O()[s] = O()[s] >= 10 ? 0 : O()[s] + 1; G().saveOpts(s); G().sfx('select'); draw(); } else if (e) act(e); } else if (k === 'b') back(); else move(k); },
     place, redraw: () => open && draw(),
   };
   addEventListener('resize', () => setTimeout(place, 50)); document.addEventListener('fullscreenchange', () => setTimeout(place, 50));

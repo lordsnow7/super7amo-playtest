@@ -901,6 +901,7 @@
   function setWorld(n, keep) { world = n; LEVELS = WORLDS[n]; ({ NODES, EDGES } = MAPS[n]); save.world = n; map.node = ws().node || 1; map.path = null; [map.x, map.y] = NODES[map.node] || NODES[1]; if (!keep) persist(); }
   function mapStep() {
     if (map.path) { // walk along the road
+      if (hit.jump || hit.start) map.go = true;   // pressed on the way: enter on arrival
       let left = 520 * DT;
       while (left > 0 && map.path) { const [tx, ty] = map.path[map.seg], dx = tx - map.x, dy = ty - map.y, d = Math.hypot(dx, dy);
         if (dx) map.face = Math.sign(dx);
@@ -908,14 +909,15 @@
         else { map.x += dx / d * left; map.y += dy / d * left; left = 0; } }
       return;
     }
-    const want = hit.left ? [-1, 0] : hit.right ? [1, 0] : hit.up ? [0, -1] : hit.down ? [0, 1] : null;
+    const go = map.go; map.go = false;
+    const want = go ? null : hit.left ? [-1, 0] : hit.right ? [1, 0] : hit.up ? [0, -1] : hit.down ? [0, 1] : null;
     if (want) { let best = null, bs = 0.35;
       for (const [a, b, wp] of EDGES) { let to, pts; if (a === map.node) { to = b; pts = [...wp, NODES[b]]; } else if (b === map.node) { to = a; pts = [...wp].reverse().concat([NODES[a]]); } else continue;
         const [fx, fy] = pts[0], dx = fx - map.x, dy = fy - map.y, d = Math.hypot(dx, dy) || 1, s = (dx * want[0] + dy * want[1]) / d;
         if (s > bs) { bs = s; best = { to, pts }; } }
       if (best) { if (nodeOpen(best.to)) { map.node = best.to; map.path = best.pts; map.seg = 0; sfx('select'); } else { map.msg = tx('locked', best.to - 1); map.msgT = 1.5; sfx('buzz'); } }
     }
-    if (hit.jump || hit.start) { if (map.node === 'shop') { setState('shop'); shop.sel = 0; shop.msg = ''; sfx('select'); } else { startLevel(map.node - 1); } }
+    if (go || hit.jump || hit.start) { if (map.node === 'shop') { setState('shop'); shop.sel = 0; shop.msg = ''; sfx('select'); } else { startLevel(map.node - 1); } }
     if (map.msgT > 0) map.msgT -= DT;
   }
 
@@ -948,7 +950,7 @@
     stT += DT; if (state === 'map' || state === 'level') save.time = (save.time || 0) + DT;
     if (state === 'title') { if (window.FM) FM.show('title'); }
     else if (state === 'story') { if (hit.run || hit.back) STORY.skip(); else { if (hit.jump || hit.start) STORY.next(); STORY.step(DT); } if (!STORY.on) endStory(); }
-    else if (state === 'map') { if (hit.back && !map.path) { openMenu('map'); return; } mapStep(); }
+    else if (state === 'map') { if (hit.back) map.bk = true; if (map.bk && !map.path) { map.bk = map.go = false; openMenu('map'); return; } mapStep(); }
     else if (state === 'shop') shopStep();
     else if (state === 'level') {
       if (hit.start || hit.back) { openMenu('level'); return; }
@@ -990,7 +992,7 @@
         /* each level keeps its best score; the map's total grows only by what a better try adds (owner 2026-12-23) */ const st = save.stats[skey(L.id)]; if (runScore > (st.score || 0)) { save.score += runScore - (st.score || 0); st.score = runScore; } const wv = ws(); wv.done[L.id] = true; wv.unlocked = Math.max(wv.unlocked, Math.min(9, L.id + 1)); persist(); setState(L.id === 9 ? 'won' : 'map'); }
       L.tk++; movePlats();
     }
-    else if (state === 'gameover') { if (stT > 3) { save.lives = startLives(); save.power = ''; persist(); setState('map'); } }
+    else if (state === 'gameover') { if (stT > 3 || (stT > 0.6 && (hit.jump || hit.start))) { save.lives = startLives(); save.power = ''; persist(); setState('map'); } }
     else if (state === 'won') { if (stT > 2 && (hit.start || hit.jump)) { if (world === 1) { setWorld(2); toMap(); } else setState('map'); } }   // World 1 cleared: the second scene, then on to Alexandria
   }
   // the story scene before a world, once per file. Files that were already played before the story existed go straight to the map
@@ -1008,7 +1010,7 @@
       : [[tx('resume'), () => menu = null], [tx('title'), () => { menu = null; setState('title'); }]];
     if (where === 'map') items.push([tx('chWorld'), () => { menu = null; FM.show('map', 'worlds'); }], [tx('chHero'), () => { menu = null; FM.show('map', 'chars'); }]);
     items.push([tx('opts'), () => { menu = null; FM.show(where, 'opts'); }]);
-    items.push([sndLabel, () => { muted = !muted; OPTS.mute = muted ? 1 : 0; saveOpts(); }], [tx('full'), () => { toggleFS(); }], [tx('padset'), () => { menu = null; padSetupStart(); }]);
+    items.push([sndLabel, () => { muted = !muted; OPTS.mute = muted ? 1 : 0; saveOpts(); }], ...(canFS ? [[tx('full'), () => { toggleFS(); }]] : []), [tx('padset'), () => { menu = null; padSetupStart(); }]);
     if (isTouch) items.push([tx('touch'), () => { menu = null; window.padEditOpen(); }]);
     if (padMap) items.push([tx('padDef'), () => { padMap = null; try { localStorage.removeItem('s7_pad'); } catch (e) { } menu = null; banner = tx('padReset'); bannerT = 1.5; }]);
     items.push( [tx('tools'), () => { menu = null; document.getElementById('dev').classList.add('open'); }]);
@@ -1382,11 +1384,18 @@
     // whole-number zoom: hard pixels. Any other zoom: smooth, because hard scaling would make some pixels wider than others
     cv.style.imageRendering = shown >= 1 && Math.abs(shown - Math.round(shown)) < 0.01 ? 'pixelated' : 'auto'; g.imageSmoothingEnabled = false; if (window.FM) FM.place();
   }
+  // some phones (iPhone) have no full screen for web pages: hide the button and the menu lines instead of a press that does nothing
+  const canFS = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen); if (!canFS) document.getElementById('fs').style.display = 'none';
   function toggleFS() {
     const el = document.documentElement;
     try { if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
       else { const p = (el.requestFullscreen || el.webkitRequestFullscreen).call(el); if (p && p.then) p.then(() => screen.orientation?.lock?.('landscape').catch(() => { })).catch(() => { }); } } catch (e) { }
   }
+  // a tap on a line of the pause menu picks it; in the shop the first tap chooses, a second tap on the same line buys
+  cv.addEventListener('click', e => { if (padSetup || padEditOn || (window.FM && FM.open)) return; const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * VH;
+    if (menu) { const n = menu.items.length, y0 = Math.round((VH - 30 - n * 16) / 2), i = Math.floor((y - y0 - 20) / 16); if (Math.abs(x - W / 2) < 88 && i >= 0 && i < n) { menu.sel = i; menu.items[i][1](); } return; }
+    if (state !== 'shop') return; const i = Math.floor((y - Math.round((VH - 216) / 2) - 92) / 16); if (Math.abs(x - W / 2) > 122 || i < 0 || i >= ITEMS.length) return;
+    if (shop.sel === i || ITEMS[i].leave) { shop.sel = i; hit.jump = true; } else { shop.sel = i; sfx('select'); } });
   document.getElementById('fs').onclick = e => { e.currentTarget.blur(); toggleFS(); };
   cv.addEventListener('pointerdown', () => { unlockAudio(); if (state === 'story') STORY.next(); if (state === 'won') press('start', true), setTimeout(() => press('start', false), 60); });
   addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 200)); document.addEventListener('fullscreenchange', fit); if (window.ResizeObserver) new ResizeObserver(fit).observe(stage);
@@ -1423,7 +1432,7 @@
   muted = !!OPTS.mute; document.body.classList.toggle('lefty', !!OPTS.lefty);
   const hm = s => { s = Math.floor(s / 60); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
   const ndone = d => Object.keys(d || {}).length;
-  window.G7 = { opts: OPTS, saveOpts, sfx: k => { unlockAudio(); sfx(k); }, get isTouch() { return isTouch; }, world: () => world, w2Open, toggleFS,
+  window.G7 = { opts: OPTS, saveOpts, sfx: k => { unlockAudio(); sfx(k); }, get isTouch() { return isTouch; }, world: () => world, w2Open, toggleFS, canFS,
     isFS: () => !!(document.fullscreenElement || document.webkitFullscreenElement), worldDone: n => ndone(n === 1 ? save.done : (save.w2 || {}).done),
     lastSlot() { let i = 0; try { i = +localStorage.getItem('s7_slot'); } catch (e) { } if (i && readSlot(i)) return i; for (let j = 1; j <= 5; j++) if (readSlot(j)) return j; return 0; },   // CONTINUE: the last file played
     slotInfo(i) { const s = i === slot && readSlot(i) ? save : readSlot(i); if (!s) return null; const w = s.world === 2 && s.w2 ? 2 : 1, wv = w === 1 ? s : s.w2;
@@ -1438,7 +1447,7 @@
     keyNames: act => keyMap[act].filter(c => c !== 'ShiftRight').map(keyName), captureKey(f) { capture = f; } };
 
   // ------------------------------------------------------------------ test hooks (used by the automated checks)
-  window.T = { playStory, toMap, get wait3() { return !!wait3; }, get run3() { return !!run3; }, musicWant, musicStep, get AC() { return AC; }, get bubble() { return bubble; }, get score() { return runScore; }, get pops() { return pops; },
+  window.T = { playStory, toMap, get menuN() { return menu ? menu.items.length : 0; }, get wait3() { return !!wait3; }, get run3() { return !!run3; }, musicWant, musicStep, get AC() { return AC; }, get bubble() { return bubble; }, get score() { return runScore; }, get pops() { return pops; },
     get state() { return state; }, get L() { return L; }, get hero() { return hero; }, get save() { return save; }, get cam() { return cam; }, get camY() { return camY; }, get map() { return map; },
     startLevel, setState, persist, held, hit, get LEVELS() { return LEVELS; }, get world() { return world; }, setWorld,
     run(n, keys) { for (let i = 0; i < n; i++) { if (keys) { const k = typeof keys === 'function' ? keys(i) : keys; for (const q of ['left', 'right', 'jump', 'run', 'down', 'up', 'jup']) { const v = !!(q === 'jup' ? k.up : k[q]); if (v && !held[q]) hit[q] = true; held[q] = v; } } update(); tick++; for (const q in hit) hit[q] = false; } },
