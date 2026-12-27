@@ -23,7 +23,7 @@
   const skeyOf = i => i === 1 ? 's7_world1_v1' : 's7_world1_v1_s' + i;
   let slot = 1; try { slot = Math.min(5, Math.max(1, +localStorage.getItem('s7_slot') || 1)); } catch (e) { }
   const readSlot = i => { try { const s = JSON.parse(localStorage.getItem(skeyOf(i))); if (s && s.v === 1) return s; } catch (e) { } return null; };
-  const OPTS = Object.assign({ music: 7, sfx: 8, mute: 0, padSize: 4, padSee: 4, lefty: 0, swapAB: 0, flash: 0, helpLives: 0, helpTime: 0, helpPit: 0, lang: 0, hamoBlack: 0 }, (() => { try { return JSON.parse(localStorage.getItem('s7_opts')) || {}; } catch (e) { return {}; } })());
+  const OPTS = Object.assign({ music: 7, sfx: 8, mute: 0, padSize: 4, padSee: 4, lefty: 0, swapAB: 0, flash: 0, helpLives: 0, helpTime: 0, helpPit: 0, lang: 0 }, (() => { try { return JSON.parse(localStorage.getItem('s7_opts')) || {}; } catch (e) { return {}; } })());
   const startLives = () => C('lives') + (OPTS.helpLives ? 3 : 0);   // HELP: extra lives at start
   const fresh = () => ({ v: 1, unlocked: 1, done: {}, coins: 0, lives: startLives(), score: 0, node: 1, power: '' });   // power: '' | 'big' | 'gal' | 'pack', carried into the next level
   let save = readSlot(slot) || fresh();
@@ -203,21 +203,46 @@
   let state = 'title', tick = 0, stT = 0, menu = null; // menu = {items, sel} in-game menu over the level or the map           // stT = seconds in the current state
   let L = null, cur = 0, hero = null, camX = 0, cam = 0, camYf = 0, camY = 0, camVy = 0, camTY = 0, OY = 0, worldH = 0, time = 0, runScore = 0, paused = false, banner = '', bannerT = 0;
   let bubble = null, said = new Set(), bumps = [], pops = [], rnd = seeded(C('seed')), debugOn = false, runT = 0, runDeaths = 0, camLA = 0;
-  const setState = s => { if (hero && hero.crouch) stand(hero); state = s; stT = 0; if (s === 'map') prefetch(); };
+  const setState = s => { if (hero && hero.crouch) stand(hero); state = s; stT = 0; if (s !== 'story' && s !== 'title') free3(); if (s === 'map') prefetch(); };
 
   // ------------------------------------------------------------------ level setup
   // the coin is an Egyptian 1-pound coin (silver ring, gold centre, the 1 mark): 4 spin frames of 24x24 art px = 12x12 game px,
   // centred on the old 8x14 coin cell so pickups and layouts are unchanged
   const drawPound = (fr, x, y) => { const p = im['common/pound_spin']; if (!p || !p.width) return; g.imageSmoothingEnabled = 2 > R.S; g.drawImage(p, fr * 24, 0, 24, 24, Math.round(x) - 2, Math.round(y) + 1, 12, 12); g.imageSmoothingEnabled = false; };
   const SPIN = [0, 0, 1, 1, 2, 3, 3];
-  const platImg = (L, k) => { if (L.platMap) { const src = L.platMap.cake, [w] = size(im['common/' + k]), c = document.createElement('canvas'); c.width = src.width; c.height = src.height; c.getContext('2d').drawImage(src, 0, 0); c.den = src.width / w; return c; }
-    return L.platTF ? V('common/' + k, L.platTF) : im['common/' + k]; };
+  // the picture of a platform: castles = cake (left, middles, right); 2 tiles = compressor (0 = still, dripping; then 3 frames of its spinning fan); other widths = scaffold plank.
+  // The cream top keeps its full light under every tint, so the place to stand is always the brightest line
+  const platKeep = {};
+  function platImg(L, k) {
+    const n = ART.platTiles(k), tf = L.cakes ? '' : L.platTF, id = (L.cakes ? 'cake' : 'deck') + n + tf; if (platKeep[id]) return platKeep[id];
+    const build = names => { const h = Math.max(...names.map(q => im[q].height)), c = document.createElement('canvas'), x = c.getContext('2d'); c.width = n * 64; c.height = h; c.den = 4; c.src = id + names[0]; let at = 0; for (const q of names) { x.drawImage(im[q], at, 0); at += im[q].width; }
+      const lit = c, out = tf ? V(lit, tf) : lit; if (tf) out.getContext('2d').drawImage(lit, 0, 0, c.width, 5, 0, 0, c.width, 5); return out; };
+    const mids = Array.from({ length: Math.max(0, n - 1) }, (_, i) => 'common/plank_' + (i % 2 ? 'b' : 'a'));
+    return platKeep[id] = L.cakes ? [build(['bride/cake_l', ...Array(Math.max(0, n - 2)).fill('bride/cake_m'), 'bride/cake_r'])]
+      : n === 2 ? [0, 3, 1, 2].map(i => build(['common/ac_' + i])) : [build(['common/plank_l', ...mids, 'common/plank_r'])]; }
+  const spins = p => !!(p.ax || p.ay);
+  // a small give under his feet when he lands: the platform's picture and his go down together, nothing else moves
+  const platGive = p => p && p.dipT > 0 ? Math.sin(Math.PI * p.dipT / C('platDipTime')) * C('platDip') : 0;
+  function drawPlats() { const f = Math.floor(tick * DT * C('platFanFps')), sw = [0, 1, 2, 1][f % 4];
+    for (const p of L.P) { if (p.x + p.w < cam - 8 || p.x > cam + W + 8) continue; const y = p.y + platGive(p), x = p.x - cam, i = p.img[!spins(p) || p.img.length < 2 ? 0 : 1 + f % 3];
+      if (!L.cakes && spins(p)) { const fi = im['common/fan_' + sw], [w] = size(fi), at = p.w < 40 ? [p.w / 2] : [14, p.w - 14], fy = y + (p.w === 32 ? AC_FLOOR : size(i)[1]) - 0.5; for (const a of at) D(fi, x + a - w / 2, fy); }
+      D(i, x, y); } }
+  const AC_FLOOR = 17.25;   // bottom of the compressor's box in its picture, px
   // which pictures are still missing: World 2 needs all, Cairo's streets and map only the first download
   let pend = null;
   const missing = theme => { const need = world === 2 ? ['cairo', 'alex'] : theme && theme !== 'street' ? ['cairo'] : []; return need.find(n => !ART.ready[n]); };
   const waitFor = () => pend ? missing(LEVELS[pend[0]].theme) : world === 2 && state !== 'title' ? missing() : '';
   // quiet downloads while he plays: the rest of Cairo first, Alexandria once it is near
-  function prefetch() { load('cairo').then(() => { if (w2Open() || save.unlocked >= 6) load('alex'); }); }
+  function prefetch() { if (state === 'title' && !G7.lastSlot()) scene3().catch(() => { }); load('cairo').then(() => { if (w2Open() || save.unlocked >= 6) load('alex'); if (world === 1 && save.unlocked >= 8 && !(save.story || {})[2]) files3(); }); }
+  // ---- the story scenes' 3D pictures (js/story3d.js): a download group of their own, switched on for a scene and off right after it, so levels never share the graphics card with them
+  const F3 = ['js/story3d.js', ...['models.json', 'models.txt', 'Lalezar-Regular.ttf', 'room.webp', 'street.webp', 'phone.webp', 'room2.webp', 'stop.webp', 'bus.webp', 'cl2.webp', 'helwa.png'].map(f => 'assets/story3d/' + f)], got3 = {};
+  const file3 = u => got3[u] = got3[u] || BOOT.get(u, 's3d', b => b), files3 = () => { if (location.protocol !== 'file:') F3.forEach(file3); };
+  let run3 = null, wait3 = null;
+  /** the scene's 3D pictures, ready to draw. Rejects where 3D cannot run; the page then uses the old pixel panels */
+  function scene3() { if (run3) return run3; if (location.protocol === 'file:') return Promise.reject(Error('no downloads from a file')); files3();
+    return run3 = (async () => { const code = await (await file3(F3[0])).text(), s = document.createElement('script'); s.textContent = code; document.body.appendChild(s); s.remove(); const R = window.R3; window.R3 = null;
+      try { await R.init(document.createElement('canvas'), async (u, use) => use(await file3('assets/story3d/' + u.split('/').pop()))); } catch (e) { console.warn('3D scene', e); try { R.free(); } catch (e2) { } throw e; } return R; })(); }
+  function free3() { wait3 = null; window.R3 = null; const p = run3; run3 = null; if (p) p.then(R => R.free(), () => { }); }
   // keep = true when restarting the same attempt (after a death or a retry): the attempt's time and deaths carry on
   function startLevel(i, cpIdx = -1, keep = false) {
     if (missing(LEVELS[i].theme)) { pend = [i, cpIdx, keep]; return; } pend = null;   // its pictures are still coming: the loop waits, then starts it
@@ -225,9 +250,9 @@
     cur = i; const src = LEVELS[i];
     L = Object.assign({}, src, { grid: src.grid.map(r => r.slice()), decor: [] });
     L.pits = []; for (let x = 0; x < L.w; x++) if (!L.vertical && L.grid[L.h - 1][x] === '') { const last = L.pits[L.pits.length - 1]; if (last && last[1] === x - 1) last[1] = x; else L.pits.push([x, x]); }
-    L.platTF = { metro: 'dim', sewer: 'teal' }[L.theme] || (L.look === 'night' ? 'nightPlay' : L.look === 'dusk' || L.look === 'evening' ? 'dusk' : '');
+    L.platTF = L.theme === 'sewer' ? 'platSewer' : L.look === 'night' ? 'platNight' : L.look === 'dusk' ? 'platDusk' : '';
     THEMES[L.theme].prep(L); if (L.arena) { const clr = l => l && l.filter(p => { const x = p[0] * (p.length > 2 && p[0] > L.w ? 1 : B), k = L.img[p[p.length - 1]], w = k ? size(k)[0] : 16; return [0, 1].every(s => x + w < doorX(s) - DOORW / 2 - 3 || x > doorX(s) + DOORW / 2 + 3); }); L.decor = clr(L.decor); L.props = clr(L.props); } bubble = null; said = new Set();
-    L.P = src.plats.map(p => { const [w] = size(im['common/' + p.k]); return Object.assign({}, p, { x0: p.tx * B, y0: p.row * B, x: p.tx * B, y: p.row * B, w, dx: 0, dy: 0, vx: 0, vy: 0, img: platImg(L, p.k) }); });
+    L.P = src.plats.map(p => { const w = ART.platTiles(p.k) * B; return Object.assign({}, p, { x0: p.tx * B, y0: p.row * B, x: p.tx * B, y: p.row * B, w, dx: 0, dy: 0, vx: 0, vy: 0, img: platImg(L, p.k) }); });
     movePlats(true);
     L.pots = src.pots.map(p => ({ x: p.tx * B, y: p.row * B, vx: -C('potSpeed') * (src.potMul || 1), vy: 0, dead: 0, plat: null, fly: p.fly || null, ft: 0, x0: p.tx * B, y0: p.row * B, mul: src.potMul || 1, dome: !!p.dome }));
     L.coins = src.coins.map(c => ({ x: c.tx * B + 4, y: c.row * B + 1, got: false })); L.items = [];
@@ -306,7 +331,7 @@
   }
   function movePlats(init) {
     const t = (L.tk || 0) * DT; // level-local time: platforms start in the same phase on every attempt
-    for (const p of L.P) { const a = 2 * Math.PI * (t + (p.ph || 0)) / (p.per || 1); const nx = p.x0 + (p.ax || 0) * Math.sin(a), ny = p.y0 + (p.circle ? (p.ay || 0) * Math.cos(a) : (p.ay || 0) * Math.sin(a));
+    for (const p of L.P) { if (p.dipT > 0) p.dipT -= DT; const a = 2 * Math.PI * (t + (p.ph || 0)) / (p.per || 1); const nx = p.x0 + (p.ax || 0) * Math.sin(a), ny = p.y0 + (p.circle ? (p.ay || 0) * Math.cos(a) : (p.ay || 0) * Math.sin(a));
       p.dx = init ? 0 : nx - p.x; p.dy = init ? 0 : ny - p.y; p.vx = p.dx / DT; p.vy = p.dy / DT; p.x = nx; p.y = ny; }
   }
   const slickUnder = h => { const r = Math.floor((h.y + h.h) / B); for (let cx = Math.floor(h.x / B); cx <= Math.floor((h.x + h.w - 1) / B); cx++) if (L.slick.has(cx + ',' + r)) return true; return false; };
@@ -389,7 +414,7 @@
     if (L.water) swimStep(h, jHit);
     if (L.water && h.y < L.waterTop * B) { h.y = L.waterTop * B; if (h.vy < 0) h.vy = 0; }   // the water's surface
     h.plat = null;
-    if (h.dropT > 0) h.dropT -= DT; else if (!h.ground && h.vy >= 0) { const p = landPlat(h, prevBottom); if (p) h.plat = p; }
+    if (h.dropT > 0) h.dropT -= DT; else if (!h.ground && h.vy >= 0) { const p = landPlat(h, prevBottom); if (p) { h.plat = p; if (!wasGround && !(p.dipT > 0)) p.dipT = C('platDipTime'); } }
     // springs
     for (const s of L.springs) { const top = s.base - 10; if (h.vy >= 0 && h.x + h.w > s.x + 2 && h.x < s.x + 14 && prevBottom <= top + 3 && h.y + h.h >= top) {
       h.y = top - h.h; h.vy = C('springVel') * (jHeld ? C('springHoldBoost') : 1); h.ground = false; h.plat = null; h.lastGround = NEVER; s.t = 0.25; h.chain = 0; h.springAt = tick; sfx('spring'); } }
@@ -508,7 +533,7 @@
   // where Hamo's lips are in each of the owner's big frames: the ember of his own cigarette, in art px from the frame's
   // anchor (measured from the sheets: idle/run/jump ember at +15, skid at -15 because that sheet faces left), and the
   // stick is 7 art px long. The big cigarette starts at his lips and points out, the same way his own one does.
-  const CIGT = { idle: [-48, -48, -48, -48, -48, -48, -49, -49, -49, -49, -49, -49, -49, -49, -48, -48], run: [-48, -48, -48, -48, -48, -49, -49, -49, -49, -49, -48, -47, -47, -48, -48, -49, -49, -49, -49], skid: [-47], jump: [-50], crouch: Array.from({ length: 16 }, (_, i) => i > 5 && i < 14 ? -19 : -18), swimstart: [-50, -51, -51, -51, -51, -51, -51, -51], swimfloat: [-51, -51, -52, -52, -52, -51, -51, -51], swim: [-51, -51, -51, -51, -50, -50, -50, -50, -50, -49, -49, -49, -49, -49, -49, -48, -48, -48, -48, -48, -48, -48, -48, -48, -48, -49, -49, -49, -49, -49, -49, -50, -50, -50, -50, -50, -51, -51, -51, -51, -51, -51] };
+  const CIGT = { idle: [-48, -48, -48, -48, -48, -48, -49, -49, -49, -49, -49, -49, -49, -49, -48, -48], run: [-48, -48, -47, -47, -48, -49, -49, -50, -50, -49, -48, -48, -47, -47, -48, -49, -49, -50, -50, -49], skid: [-47], jump: [-50], crouch: Array.from({ length: 16 }, (_, i) => i > 5 && i < 14 ? -19 : -18), swimstart: [-50, -51, -51, -51, -51, -51, -51, -51], swimfloat: [-51, -51, -52, -52, -52, -51, -51, -51], swim: [-51, -51, -51, -51, -50, -50, -50, -50, -50, -49, -49, -49, -49, -49, -49, -48, -48, -48, -48, -48, -48, -48, -48, -48, -48, -49, -49, -49, -49, -49, -49, -50, -50, -50, -50, -50, -51, -51, -51, -51, -51, -51] };
   function cigPos(h) { const [an, fi] = heroAnim(h), face = an === 'skid' ? h.face : h.face, tx = an === 'skid' ? -15 : 15, ys = CIGT[an] || CIGT.idle, ty = ys[fi % ys.length];
     const flip = (face < 0 ? -1 : 1) !== (an === 'skid' && HAMO.big.skidFacesLeft ? -1 : 1), sx = flip ? -1 : 1, lip = tx - Math.sign(tx) * 7;
     return { x: h.x + h.w / 2 + sx * lip / 2, y: h.y + h.h + ty / 2, dir: sx * Math.sign(tx) }; }
@@ -541,9 +566,10 @@
     for (const s of L.smoke) { s.t += DT; s.x += s.vx * DT; s.y -= 14 * DT; } L.smoke = L.smoke.filter(s => s.t < s.life);
     for (const d of L.dust) { d.t += DT; d.x += d.vx * DT; d.y -= 10 * DT; } L.dust = L.dust.filter(d => d.t < 0.35); for (const s of L.sparks) s.t += DT; L.sparks = L.sparks.filter(s => s.t < 0.25);
   }
-  function drawFire() {
+  function drawSmoke() {   // behind Hamo, so his own puffs never cover his face
     for (const s of L.smoke) { const k = s.t / s.life, img = im['common/smoke_' + (k < 0.15 ? 's' : k < 0.5 ? 'm' : 'l')]; if (!img || !img.width) continue; const [w, h] = size(img);
-      g.globalAlpha = Math.max(0, C('smokeAlpha') * (1 - k * k));   /* thick: stays dense, fades late */ D(img, s.x - w / 2 - cam, s.y - h / 2); } g.globalAlpha = 1;
+      g.globalAlpha = Math.max(0, C('smokeAlpha') * (1 - k * k));   /* thick: stays dense, fades late */ D(img, s.x - w / 2 - cam, s.y - h / 2); } g.globalAlpha = 1; }
+  function drawFire() {
     for (const f of L.fire) { const img = im['common/fire_' + (Math.floor(f.t * 16) % 4)]; if (!img || !img.width) continue; const [w, h] = size(img); D(img, f.x + 4 - w / 2 - cam, f.y + 4 - h / 2); }
     for (const s of L.sparks) { const img = im['common/spark_' + (s.t < 0.12 ? 0 : 1)]; if (!img || !img.width) continue; const [w, h] = size(img); D(img, s.x - w / 2 - cam, s.y - h / 2); }
   }
@@ -921,7 +947,7 @@
     if (window.FM && FM.open) { fmInput(); return; }   // front menu on top: it takes the keys, the game waits
     stT += DT; if (state === 'map' || state === 'level') save.time = (save.time || 0) + DT;
     if (state === 'title') { if (window.FM) FM.show('title'); }
-    else if (state === 'story') { if (hit.run || hit.back) STORY.skip(); else { if (hit.jump || hit.start) STORY.next(); STORY.step(DT); } if (!STORY.on) { (save.story = save.story || {})[storyN] = 1; persist(); setState('map'); } }
+    else if (state === 'story') { if (hit.run || hit.back) STORY.skip(); else { if (hit.jump || hit.start) STORY.next(); STORY.step(DT); } if (!STORY.on) endStory(); }
     else if (state === 'map') { if (hit.back && !map.path) { openMenu('map'); return; } mapStep(); }
     else if (state === 'shop') shopStep();
     else if (state === 'level') {
@@ -965,11 +991,14 @@
       L.tk++; movePlats();
     }
     else if (state === 'gameover') { if (stT > 3) { save.lives = startLives(); save.power = ''; persist(); setState('map'); } }
-    else if (state === 'won') { if (stT > 2 && (hit.start || hit.jump)) { if (world === 1) setWorld(2); setState('map'); } }   // World 1 cleared: on to Alexandria
+    else if (state === 'won') { if (stT > 2 && (hit.start || hit.jump)) { if (world === 1) { setWorld(2); toMap(); } else setState('map'); } }   // World 1 cleared: the second scene, then on to Alexandria
   }
   // the story scene before a world, once per file. Files that were already played before the story existed go straight to the map
-  let storyN = 1; function playStory(n) { storyN = n; setState('story'); STORY.play(n, { im, sfx, lang: () => OPTS.lang ? 1 : 0, calm: () => !!OPTS.flash, small: () => cv.clientWidth < 560, keys: () => isTouch ? ['A', 'B'] : [G7.keyNames('jump')[0], 'Esc'] }); }
-  const storyDue = () => world === 1 && !(save.story || {})[1] && (save.unlocked || 1) === 1 && !ndone(save.done);
+  let storyN = 1; function playStory(n) { storyN = n; setState('story'); const me = wait3 = {}, go = R => { if (wait3 !== me) return; wait3 = null; window.R3 = R; if (R || n === 1) openStory(n); else endStory(); }; scene3().then(go, () => go(null)); }
+  function endStory() { (save.story = save.story || {})[storyN] = 1; persist(); setState('map'); }
+  function openStory(n) { STORY.play(n, { im, px: () => cv.clientWidth / W * Math.min(3, window.devicePixelRatio || 1), sfx, lang: () => OPTS.lang ? 1 : 0, calm: () => !!OPTS.flash, small: () => cv.clientWidth < 560, keys: () => isTouch ? ['A', 'B'] : [G7.keyNames('jump')[0], 'Esc'] }); }
+  const storyDue = () => (save.story || {})[world] || (ws().unlocked || 1) > 1 || ndone(ws().done) ? 0 : world;   // 1 before Cairo, 2 before Alexandria
+  const toMap = () => { const n = storyDue(); if (n) playStory(n); else setState('map'); };
   // front menu keys: d-pad moves, A (jump / start) picks, B (run / select) goes back
   function fmInput() { for (const k of ['up', 'down', 'left', 'right']) if (hit[k]) FM.key(k); if (hit.jump || hit.start) FM.key('a'); else if (hit.run || hit.back) FM.key('b'); }
   // in-game menu (START or SELECT in a level, SELECT on the map)
@@ -1046,29 +1075,32 @@
     D(cart, cx, ground - h); ART.shadow(cart, cx, ground); }
   function drawFlag(x, ground, on) { g.fillStyle = '#5b4636'; g.fillRect(x + 7, ground - 28, 2, 28); g.fillStyle = on ? '#3fbf5a' : '#d0402e'; g.fillRect(x + 9, ground - 27, 9, 6); g.fillStyle = '#fff'; g.fillRect(x + 11, ground - 25, 2, 2); }
   // owner's Hamo animations (prototypes/hamo_anim_test): idle, run, skid, jump for big and small, 2 art px per game px,
-  // with the in-game outline (2 art px, a darker shade of the colour it touches; common/o2, made by the outline script).
+  // with a black outline, 2 art px (common/bk2); the big run is 20 frames from the owner's video of 2026-12-27.
   // f = [x in sheet, anchor x, feet y] per frame; the big skid frame is drawn facing left.
-  const HAMO = {"big":{"idle":{"w":36,"h":68,"f":[[0,18,68],[36,18,68],[72,18,68],[108,18,68],[144,18,68],[180,18,68],[216,18,68],[252,18,68],[288,18,68],[324,18,68],[360,18,68],[396,18,68],[432,18,68],[468,18,68],[504,18,68],[540,18,68]]},"run":{"w":62,"h":70,"f":[[0,34,70],[62,34,70],[124,34,70],[186,34,70],[248,34,70],[310,34,70],[372,34,70],[434,34,70],[496,34,70],[558,34,70],[620,34,70],[682,34,70],[744,34,70],[806,34,70],[868,34,70],[930,34,70],[992,34,70],[1054,34,70],[1116,34,70]]},"skid":{"w":74,"h":70,"f":[[0,24,70]]},"jump":{"w":47,"h":75,"f":[[0,24,75]]},"skidFacesLeft":true},"small":{"idle":{"w":32,"h":38,"f":[[0,16,38],[32,16,38],[64,16,38],[96,16,38],[128,16,38],[160,16,38],[192,16,38],[224,16,38]]},"run":{"w":48,"h":42,"f":[[0,28,42],[48,28,42],[96,28,42],[144,28,42],[192,28,42],[240,28,42],[288,28,42],[336,28,42],[384,28,42],[432,28,42],[480,28,42],[528,28,42],[576,28,42],[624,28,42],[672,28,42],[720,28,42],[768,28,42],[816,28,42]]},"skid":{"w":52,"h":44,"f":[[0,28,44]]},"jump":{"w":32,"h":41,"f":[[0,16,41]]},"skidFacesLeft":false}};
+  const HAMO = {"big":{"idle":{"w":36,"h":68,"f":[[0,18,68],[36,18,68],[72,18,68],[108,18,68],[144,18,68],[180,18,68],[216,18,68],[252,18,68],[288,18,68],[324,18,68],[360,18,68],[396,18,68],[432,18,68],[468,18,68],[504,18,68],[540,18,68]]},"run":{"w":46,"h":70,"f":[[0,23,70],[46,23,70],[92,23,70],[138,23,70],[184,23,70],[230,23,70],[276,23,70],[322,23,70],[368,23,70],[414,23,70],[460,23,70],[506,23,70],[552,23,70],[598,23,70],[644,23,70],[690,23,70],[736,23,70],[782,23,70],[828,23,70],[874,23,70]]},"skid":{"w":74,"h":70,"f":[[0,24,70]]},"jump":{"w":47,"h":75,"f":[[0,24,75]]},"skidFacesLeft":true},"small":{"idle":{"w":32,"h":38,"f":[[0,16,38],[32,16,38],[64,16,38],[96,16,38],[128,16,38],[160,16,38],[192,16,38],[224,16,38]]},"run":{"w":48,"h":42,"f":[[0,28,42],[48,28,42],[96,28,42],[144,28,42],[192,28,42],[240,28,42],[288,28,42],[336,28,42],[384,28,42],[432,28,42],[480,28,42],[528,28,42],[576,28,42],[624,28,42],[672,28,42],[720,28,42],[768,28,42],[816,28,42]]},"skid":{"w":52,"h":44,"f":[[0,28,44]]},"jump":{"w":32,"h":41,"f":[[0,16,41]]},"skidFacesLeft":false}};
   // swimming (owner's 2 videos, 2026-12-23): swimstart = standing to swimming, swimfloat = treading water, swim = one stroke
   const SWIMF = {"small":{"swimstart":{"w":51,"h":40,"f":[[0,30,38],[51,30,38],[102,30,38],[153,30,38],[204,30,38],[255,30,38],[306,30,37],[357,30,37],[408,30,36],[459,30,36]]},"swimfloat":{"w":51,"h":38,"f":[[0,30,36],[51,30,36],[102,30,36],[153,30,36],[204,30,36],[255,30,36]]},"swim":{"w":52,"h":41,"f":[[0,31,36],[52,31,37],[104,31,37],[156,31,37],[208,31,37],[260,31,38],[312,31,38],[364,31,38],[416,31,38],[468,31,38],[520,31,38],[572,31,39],[624,31,39],[676,31,39],[728,31,38],[780,31,38],[832,31,38],[884,31,38],[936,31,38],[988,31,37],[1040,31,37],[1092,31,37],[1144,31,37],[1196,31,36],[1248,31,36],[1300,31,36],[1352,31,36],[1404,31,36],[1456,31,36],[1508,31,36],[1560,31,36]]}},"big":{"swimstart":{"w":39,"h":69,"f":[[0,20,68],[39,20,69],[78,20,69],[117,20,69],[156,20,69],[195,20,69],[234,20,69],[273,20,69]]},"swimfloat":{"w":36,"h":68,"f":[[0,18,69],[36,18,69],[72,18,70],[108,18,70],[144,18,70],[180,18,69],[216,18,69],[252,18,69]]},"swim":{"w":58,"h":68,"f":[[0,27,69],[58,27,69],[116,27,69],[174,27,69],[232,27,68],[290,27,68],[348,27,68],[406,27,68],[464,27,68],[522,27,67],[580,27,67],[638,27,67],[696,27,67],[754,27,67],[812,27,67],[870,27,66],[928,27,66],[986,27,66],[1044,27,66],[1102,27,66],[1160,27,66],[1218,27,66],[1276,27,66],[1334,27,66],[1392,27,66],[1450,27,67],[1508,27,67],[1566,27,67],[1624,27,67],[1682,27,67],[1740,27,67],[1798,27,68],[1856,27,68],[1914,27,68],[1972,27,68],[2030,27,68],[2088,27,69],[2146,27,69],[2204,27,69],[2262,27,69],[2320,27,69],[2378,27,69]]}}}, SWIM_PULL = { small: 14, big: 21 };   // SWIM_PULL: how many stroke frames are the fast half
   HAMO.big.crouch = { w: 40, h: 38, f: Array.from({ length: 16 }, (_, i) => [i * 40, 20, 38]) };   // from his own idle frames (art/raw/hamo_crouch_v1)
   Object.assign(HAMO.small, SWIMF.small); Object.assign(HAMO.big, SWIMF.big);
   let tintK = '';   // 'hamoSea' while drawing Hamo under water (2-3, owner accepted 2026-12-18)
-  const HI = k => { if (OPTS.hamoBlack && im[k + '_bk'] && im[k + '_bk'].width) k += '_bk'; return tintK ? V(k, tintK) : im[k]; };   // Hamo: 42%-darker outline (common/o2, default, owner 2026-12-21) or black outline (option)
+  const HI = k => tintK ? V(k, tintK) : im[k];   // Hamo has black outlines everywhere (owner 2026-12-27; the coloured outline and its menu switch are gone)
   function drawHamo(size, anim, i, cx, feet, face, dead) { const set = HAMO[size][anim], img = HI('common/hamo_' + size + '_' + anim); if (!img || !img.width) return; const [sx, ax, by] = set.f[i % set.f.length], flip = (face < 0 ? -1 : 1) !== (anim === 'skid' && HAMO[size].skidFacesLeft ? -1 : 1);
     g.save(); g.imageSmoothingEnabled = 2 > R.S; g.translate(sp(cx), sp(dead ? feet - by / 2 : feet)); g.scale(flip ? -0.5 : 0.5, dead ? -0.5 : 0.5); const fw = set.f.length === 1 ? img.width : set.w; g.drawImage(img, sx, 0, fw, set.h, -ax, dead ? -set.h : -by, fw, set.h); g.imageSmoothingEnabled = false; g.restore(); }
   function drawPose(size, pose, cx, feet) { const i = HI('common/hamo_' + size + '_' + pose); if (!i || !i.width) return; g.save(); g.imageSmoothingEnabled = 2 > R.S; g.translate(sp(cx), sp(feet)); g.drawImage(i, -i.width / 4, -i.height / 2, i.width / 2, i.height / 2); g.imageSmoothingEnabled = false; g.restore(); }
   // galabeya cape on big Hamo (art from _qa/cape_test, 2 art px per game px like Hamo): a cape layer behind the idle and
   // run frames, hung from each frame's back-of-neck anchor, a collar knot over him, a jump frame with the cape, and the
   // gliding pose while he glides
-  const CAPE = {"run":[[23,26],[23,26],[23,26],[23,26],[22,26],[22,25],[22,25],[22,25],[22,25],[23,25],[23,26],[22,27],[22,27],[22,26],[22,26],[22,25],[23,25],[23,25],[23,25]],"idle":[[7,25],[7,25],[7,25],[7,25],[7,25],[7,25],[7,24],[7,24],[7,24],[7,24],[7,24],[7,24],[7,24],[7,24],[7,25],[7,25]],
+  const CAPE = {"run":[[12,27],[12,27],[12,28],[12,28],[12,27],[12,26],[12,26],[12,25],[12,25],[12,26],[12,27],[12,27],[12,28],[12,28],[12,27],[12,26],[12,26],[12,25],[12,25],[12,26]],"idle":[[7,25],[7,25],[7,25],[7,25],[7,25],[7,25],[7,24],[7,24],[7,24],[7,24],[7,24],[7,24],[7,24],[7,24],[7,25],[7,25]],
     off: { run: [9 - 40 - 23, 4 - 26], idle: [0 - 24 - 7, 2 - 25] }, knot: [1, -1], jumpKnot: [12, 29] };
   const SWIM_NECK = {"swimstart":[9,23],"swimfloat":[7,23],"swim":[16,23]};   // back of the neck in each swim sheet, where the cape hangs
   function drawCapeHamo(anim, i, cx, feet, face) {
     const t = tick / 60, c4 = Math.floor(t * (hero.glide ? 12 : anim === 'run' ? 12 : anim === 'idle' ? 5 : 10)) % 4, cimg = n => HI('common/' + n);
     g.save(); g.imageSmoothingEnabled = 2 > R.S; g.translate(sp(cx), sp(feet)); g.scale(face < 0 ? -0.5 : 0.5, 0.5);
-    if (hero.glide) { const gi = cimg('glide_' + c4); if (gi.width) g.drawImage(gi, -Math.round(gi.width / 2) - 4, -gi.height - 2 + Math.round(Math.sin(t * 6))); }
+    if (hero.glide) { const gi = cimg('glide_' + c4); if (gi.width) g.drawImage(gi, -Math.round(gi.width / 2) - 4, -gi.height - 1 + Math.round(Math.sin(t * 6))); }
     else if (anim === 'jump') { const ji = cimg('jumpcape_' + c4); if (ji.width) g.drawImage(ji, -24 - 40, -75); g.drawImage(cimg('knot'), -24 + CAPE.jumpKnot[0] + CAPE.knot[0], -75 + CAPE.jumpKnot[1] + CAPE.knot[1]); }
+    else if (anim === 'skid') { const sk = HAMO.big.skid.f[0], im2 = HI('common/hamo_big_skid'), cp = cimg('runcape_' + c4), nx = 38, ny = 26;   // the skid picture faces left, so everything is mirrored with it
+      g.scale(-1, 1); if (cp.width) { g.save(); g.translate(-sk[1] + nx, -sk[2] + ny); g.scale(-1, 1); g.drawImage(cp, CAPE.off.run[0], CAPE.off.run[1]); g.restore(); }
+      g.drawImage(im2, -sk[1], -sk[2]); g.save(); g.translate(-sk[1] + nx, -sk[2] + ny); g.scale(-1, 1); g.drawImage(cimg('knot'), CAPE.knot[0], CAPE.knot[1]); g.restore(); }
     else { const sw = anim.startsWith('swim'), k = anim === 'run' || sw ? 'run' : 'idle', cr = anim === 'crouch', set = HAMO.big[sw || cr ? anim : k], f = i % set.f.length, [sx, ax, by] = set.f[f], a = sw ? SWIM_NECK[anim] : cr ? [CAPE.idle[f][0] + 2, CAPE.idle[f][1] - 2] : CAPE[k][f], ci = cimg(k + 'cape_' + c4);
       if (cr) { g.save(); g.beginPath(); g.rect(-80, -90, 160, 90); g.clip(); }   // crouched: the cape lies down to the floor and no further
       if (ci.width) g.drawImage(ci, -ax + a[0] + CAPE.off[k][0], -by + a[1] + CAPE.off[k][1]);
@@ -1104,6 +1136,25 @@
     g.imageSmoothingEnabled = false;
     g.drawImage(fr, x + bx1 - 2.5 - WR[0] * q, ry - WR[1] * q, 13, 14);
     g.save(); g.translate(x + bx0 + 2.5 + WR[0] * q, 0); g.scale(-1, 1); g.drawImage(fr, 0, ry - WR[1] * q, 13, 14); g.restore(); }
+  // the walking enemies (Playtest 4). The pictures look left, so one that goes right is mirrored
+  const WALK = { pot: [4, 7], dome: [2, 8], tea: [2, 9] };   // frames, ticks each
+  function drawWalker(p) { if ((p.dead > 0.6 && !p.ko) || p.y > worldH) return; const x = sp(p.x - cam), py = sp(p.y); if (x < -24 || x > W + 8) return;
+    const kind = p.dome || (L.theme === 'bride' && L.id !== 9) ? 'dome' : L.theme === 'bride' ? 'tea' : 'pot', dir = kind === 'tea' ? 'bride/' : 'common/';
+    if (L.potSuf === undefined) { const s = (L.theme === 'metro' || L.theme === 'sewer' || L.look === 'night' ? '' : 'b') + (L.world === 2 ? 'a' : ''); L.potSuf = s && '_' + s; }   // burnt clay where the level is bright: the light clay has the sunset's own brightness
+    const I = n => im[dir + kind + '_' + n + (kind === 'pot' ? L.potSuf : '')], face = (p.fly ? (p.fly.kind === 'h' ? p.vx : hero.x - p.x) : p.vx) > 0 ? -1 : 1;
+    const put = (i, up) => { const [w, h] = size(i); g.save(); g.translate(x + 8, up ? py + 8 : py + 16.25); g.scale(p.tray ? 1 : face, up ? -1 : 1); D(i, -w / 2, up ? -h / 2 : -h); g.restore(); };
+    if (p.tray) { if (p.vx) { const s = Math.sign(p.vx); g.fillStyle = 'rgba(255,250,235,0.75)'; for (const [d, y, l] of [[11, 5, 7], [13, 9, 10], [11, 13, 6]]) { const k = (tick >> 2) % 2 * 2; g.fillRect(s > 0 ? x + 8 - d - l + k : x + 8 + d - k, py + y, l, 0.75); } }   // speed lines: a sliding dome hurts
+      put(im[p.vx ? 'common/shell_' + (Math.floor((p.spin || 0) * 14) % 3) : 'common/dome_lid'], !!p.ko); return; }
+    if (p.ko) { put(kind === 'dome' ? im['common/dome_lid'] : I('ko'), true); return; }
+    if (p.dead) { put(kind === 'dome' ? im['common/dome_lid'] : I('flat')); return; }
+    const [n, every] = WALK[kind], i = I(p.fly ? 0 : Math.floor(tick / every) % n); if (p.fly) { const [w, h] = size(i); drawWings(x + 8 - w / 2, py + 16.25 - h, w, h, i); }
+    put(i); }
+  // the 1-9 boss: a real big tea glass (Playtest 4), body middle per pose so he never jumps sideways
+  const TEA_MID = { 0: 18.1, 1: 14.8, hurt: 15.7, down: 16.2 };
+  function drawTeaBoss(b) { const pose = b.deadT ? 'down' : b.inv > 0.5 ? 'hurt' : (tick / 10 | 0) % 2, i = im['bride/boss_' + pose], [, h] = size(i); g.save(); g.translate(sp(b.x + b.w / 2 - cam), sp(b.y + b.h) + 0.25); g.scale(b.face > 0 ? -1 : 1, 1); D(i, -TEA_MID[pose], -h); g.restore(); }
+  // the jellyfish stings from every side: a small spark every second or so says so
+  function drawSting(x, y, t) { const k = Math.floor(t * 60) % 70; if (k > 11) return; const s = k > 5 ? 1 : -1; g.fillStyle = k % 6 < 3 ? '#fff27a' : '#ffffff';
+    for (const d of [-1, 1]) for (const [a, b] of [[0, 0], [1, 1], [0, 2], [1, 3], [2, 4]]) g.fillRect(x + 8 + d * (11 + a * 0.75) - 0.5, y + 8 + s * (b - 2) * 1.25, 1, 1.25); }
   // which swim frame: h.swM = start / float / stroke / land, h.swT = seconds in it. A press always strokes; from the seabed he first
   // lifts off into the swimming pose; when he lands he stands up again (or runs on at once)
   function swimStep(h, press) { const onG = tick - h.lastGround <= 3, sz = h.big ? 'big' : 'small', S = SWIMF[sz], t1 = S.swimstart.f.length / C('swimStartFps'), pull = C('swimPullTime'), back = C('swimReturnTime'); h.swT = (h.swT || 0) + DT;
@@ -1117,7 +1168,7 @@
     if (h.swM === 'stroke') { const N = S.swim.f.length, a = SWIM_PULL[sz], pull = C('swimPullTime'); return ['swim', Math.min(N - 1, Math.floor(h.swT < pull ? h.swT / pull * a : a + (h.swT - pull) / C('swimReturnTime') * (N - a)))]; }
     const m = S.swimfloat.f.length, i = Math.floor(h.swT * C('swimFloatFps')) % (2 * m - 2); return ['swimfloat', i < m ? i : 2 * m - 2 - i]; }
   function heroAnim(h, sz) { if (L.water && h.swM && !h.dead) return swimAnim(h, sz || (h.big ? 'big' : 'small')); const onG = tick - h.lastGround <= 3; if (h.crouch && !h.dead && (sz || 'big') === 'big') return ['crouch', Math.floor(tick / 10)]; if (h.dead || !onG) return ['jump', 0]; if (h.skid || (h.skidT > 0 && dirHeld())) return ['skid', 0]; if (Math.abs(h.vx) > 4) return ['run', Math.floor(h.ph || 0)]; return ['idle', Math.floor(tick / 10)]; }
-  function drawHero(x, y, face, flip, small) { const s = im[small ? 'common/hamo_small' : 'common/hamo_run_outlined']; g.save(); g.translate(Math.round(x) + (face < 0 ? s.width : 0), Math.round(y) + (flip ? s.height : 0)); g.scale(face < 0 ? -1 : 1, flip ? -1 : 1); g.drawImage(s, 0, 0); g.restore(); }
+  function drawHero(x, y, face, flip, small) { const s = im[small ? 'common/hamo_small' : 'common/hamo_run_black']; g.save(); g.translate(Math.round(x) + (face < 0 ? s.width : 0), Math.round(y) + (flip ? s.height : 0)); g.scale(face < 0 ? -1 : 1, flip ? -1 : 1); g.drawImage(s, 0, 0); g.restore(); }
   function drawLevel() {
     const th = THEMES[L.theme]; Object.assign(R, { S, cam, camY, OY, tick, L, hero });
     g.setTransform(S, 0, 0, S, 0, 0); g.imageSmoothingEnabled = false;
@@ -1141,7 +1192,7 @@
     if (th.edges) th.edges(L); if (th.flows) th.flows(L);
     ART.puddles(L);   // slippery ground = dirty water spilled on it (owner 2026-12-23)
     ART.propShadows(L); drawBossDoors();
-    for (const p of L.P) { if (p.x + p.w < cam || p.x > cam + W) continue; D(p.img, p.x - cam, p.y - (p.k === 'plat_carpet' ? 1 : 0)); }
+    drawPlats();
     for (const s of L.springs) drawSpring(s.x - cam, s.base, s.t > 0);
     const fl = L.GY * B;
     for (const c of L.chand) { const ci = im['bride/chandelier'], [cw, chh] = size(ci); if (c.x - cam < -cw || c.x - cam > W || (c.st === 3 && c.t > 0.5)) continue;
@@ -1154,15 +1205,11 @@
     const fr = (tick >> 3) % 4, spin = c => SPIN[((tick >> 2) + Math.round(c.x / B)) % SPIN.length];   // each column of coins turns a step later, and the thin edge shows half as long
     for (const c of L.coins) if (!c.got && c.x - cam > -8 && c.x - cam < W) drawPound(spin(c), c.x - cam, c.y);
     if (L.bigc && !L.bigc.got) { const b = L.bigc, i = im['common/big_' + [0, 1, 2, 3][(tick >> 3) % 4]], [w, h2] = size(i); if (b.had) g.globalAlpha = 0.35; D(i, b.x - w / 2 - cam, b.y - h2 / 2 + Math.sin(tick / 22) * 1.5); g.globalAlpha = 1; }
-    for (const p of L.pots) { if ((p.dead > 0.6 && !p.ko) || p.y > worldH) continue; const x = sp(p.x - cam), py = sp(p.y); if (x < -20 || x > W) continue; const en = p.dome ? im['bride/dome'] : L.enemy;
-      if (p.tray || p.ko) { const pic = p.tray ? im[p.vx ? 'bride/shell_' + (Math.floor((p.spin || 0) * 14) % 3) : 'bride/dome_lid'] : en || im['common/pot_a'], [pw, ph] = size(pic); if (p.ko) { g.save(); g.translate(x + 8, py + 8); g.scale(1, -1); D(pic, -pw / 2, -ph / 2); g.restore(); } else D(pic, x + 8 - pw / 2, py + 16 - ph); continue; }
-      if (en) { const [ew, eh] = size(en); if (p.fly && !p.dead) drawWings(x, py + 16 - eh - ((tick >> 4) % 2), ew, eh, en); if (p.dead) g.drawImage(en, x, py + 16 - eh / 2, ew, eh / 2); else D(en, x, py + 16 - eh - ((tick >> 4) % 2)); }
-      else if (p.dead) D(im['common/pot_squash'], x, py + 6); else { const pi = im[(tick / 12 | 0) % 2 ? 'common/pot_a' : 'common/pot_b']; if (p.fly) { const [pw, ph] = size(im['common/pot_a']); drawWings(x, py, pw, ph, im['common/pot_a']); } D(pi, x, py); } }
-    for (const j of L.jel) { if (j.dead > 2) continue; const x = sp(j.x - cam); if (x < -20 || x > W) continue; const pic = im['alex/j4/jelly_' + jellyFrame(j)], [jw] = size(pic); D(pic, x + 8 - jw / 2, sp(j.y) - 2); }   // jellyfish
+    for (const p of L.pots) drawWalker(p);
+    for (const j of L.jel) { if (j.dead > 2) continue; const x = sp(j.x - cam); if (x < -20 || x > W) continue; const pic = im['alex/j4/jelly_' + jellyFrame(j)], [jw] = size(pic); D(pic, x + 8 - jw / 2, sp(j.y) - 2); if (!j.dead) drawSting(x, sp(j.y), j.t); }   // jellyfish
     for (const f of L.fish) { if (f.dead > 2) continue; const x = sp(f.x + 8 - cam), y = sp(f.y + 10); if (x < -20 || x > W + 20) continue; const pic = im['alex/r4/fish_' + (f.dead ? 2 : Math.floor(tick / 9) % 2)], [w, h2] = size(pic); g.save(); g.translate(x, y); g.scale(f.face, f.dead ? -1 : 1); D(pic, -w / 2, -h2 / 2); g.restore(); }
     if (L.bossO && L.bossO.amm) drawAmm(L.bossO);
-    const b = L.bossO; if (b && !b.amm && !(b.deadT > 1.2)) { const x = b.x - cam - 2; if (!(b.inv > 0 && (tick >> 2) % 2)) { const en = L.enemy; if (en) { const [ew, eh] = size(en), sq = b.deadT ? 0.5 : 1; g.drawImage(en, x, b.y + 30 - eh * 2 * sq, ew * 2, eh * 2 * sq); }
-        else if (b.deadT) D(im['common/pot_squash'], x, b.y + 12, 2); else D(im[(tick / 10 | 0) % 2 ? 'common/pot_a' : 'common/pot_b'], x, b.y - 2, 2); }
+    const b = L.bossO; if (b && !b.amm && !(b.deadT > 1.2)) { const x = b.x - cam - 2; if (!(b.inv > 0 && (tick >> 2) % 2)) drawTeaBoss(b);
       if (b.active && !b.deadT) for (let i = 0; i < C('bossHp'); i++) { g.fillStyle = i < (L.intro ? L.intro.hp : b.hp) ? '#e83a2a' : '#40303a'; g.fillRect(b.x - cam + 2 + i * 9, b.y - 10, 7, 4); } }
     for (const s of L.slip) { const p = im['bride/amm_shebsheb'], [w, h2] = size(p); g.save(); g.translate(sp(s.x - cam), sp(s.y)); g.rotate(Math.floor(s.t * 12) % 4 * Math.PI / 2); g.scale(s.vx > 0 ? -1 : 1, 1); D(p, -w / 2, -h2 / 2); g.restore(); }
     if (L.brideX) { const bi = im['gags/bride_npc'], [bw, bh] = size(bi); if (L.bossO) g.globalAlpha = Math.min(1, Math.max(0, (L.bossO.deadT - 0.6) * 2)); D(bi, Math.round(L.brideX - cam), L.GY * B - bh); g.globalAlpha = 1; }
@@ -1172,14 +1219,14 @@
       for (let y = top + ch; y < foot - bh; y += shh) D(sh, x, Math.min(y, foot - bh - shh)); D(cap, x, top); D(bs, x, foot - bh);
       if (sg && sg.width) D(sg, Math.round(gl.px + 2 - cam), Math.round(gl.signY)); }   // the sign hangs on the right of the pole like a flag
     tintK = L.water ? 'hamoSea' : '';
-    drawRide();
+    drawRide(); drawSmoke();
     const h = hero; if (L.intro) g.globalAlpha = L.intro.fade; if (!(L.ride && L.ride.inside) && !(L.intro && !L.intro.fade) && !(h.inv > 0 && !(h.hurtT > 0) && (tick >> 2) % 2 && !OPTS.flash)) { const small = h.flashT > 0 && !OPTS.flash ? (tick >> 2) % 2 === (h.big ? 1 : 0) : !h.big;
       const size = small ? 'small' : 'big', [an, fi] = heroAnim(h, size), into = L.ride && L.ride.kind === 'bus' && L.ride.hop > 0.12;
       const down = L.ride && L.ride.kind === 'suck' && L.ride.st !== 'pull'; if (down) { g.save(); g.beginPath(); g.rect(0, camY - 40, W, L.goal.y * B + 3 - camY + 40); g.clip(); }   // the part of him inside the pipe is hidden
       if (into) { g.save(); g.beginPath(); g.rect(L.ride.x + 53.5 - cam, L.goal.base * B - BUS.h + 9, 14.5, 36); g.clip(); }   // half-way through the hop only the part in the doorway shows
       const pose = h.dead ? (h.dirty ? 'dirtydead' : (h.pit ? h.vy < 0 || h.hang > 0 : h.deadT < C('deathHold')) ? 'hurt' : 'dead') : h.hurtT > 0 ? 'hurt' : h.pose;   // the owner's front and back views (2026-12-24)
-      const body = () => { if (pose) drawPose(h.hurtT > 0 ? 'big' : size, pose, h.x + h.w / 2 - cam, h.y + h.h); else if (size === 'big' && h.cape && !h.dead && (an !== 'skid' || h.glide)) drawCapeHamo(an, fi, h.x + h.w / 2 - cam, h.y + h.h, h.face); else drawHamo(size, an, fi, h.x + h.w / 2 - cam, h.y + h.h, an === 'skid' ? (size === 'big' ? h.face : -h.face) : h.face, h.dead);
-      if (size === 'big' && h.fire && !pose) drawBigCig(h); }; drawSmell(false); if (h.fes > 0 && !h.dead) drawGlowing(h, body); else body(); drawSmell(true); if (into || down) g.restore(); } tintK = ''; g.globalAlpha = 1;
+      const body = () => { g.save(); g.translate(0, platGive(h.plat)); if (pose) drawPose(h.hurtT > 0 ? 'big' : size, pose, h.x + h.w / 2 - cam, h.y + h.h); else if (size === 'big' && h.cape && !h.dead) drawCapeHamo(an, fi, h.x + h.w / 2 - cam, h.y + h.h, h.face); else drawHamo(size, an, fi, h.x + h.w / 2 - cam, h.y + h.h, an === 'skid' ? (size === 'big' ? h.face : -h.face) : h.face, h.dead);
+      if (size === 'big' && h.fire && !pose) drawBigCig(h); g.restore(); }; drawSmell(false); if (h.fes > 0 && !h.dead) drawGlowing(h, body); else body(); drawSmell(true); if (into || down) g.restore(); } tintK = ''; g.globalAlpha = 1;
     drawDust(); drawFire(); if (L.intro) drawBossDark();
     if (debugOn) drawDebug();
     if (th.post) th.post(L);
@@ -1221,7 +1268,7 @@
     const [cw, chh] = size(im['bride/chain']), top = (L.ceil || 2) * B;
     for (const s of L.slam) { if (!on(s.x)) continue; const i = I(s.st === 1 || s.st === 2 || s.st === 3 ? 'halla_angry' : 'halla_calm'), [w, h] = size(i), x = sp(s.x - cam) + (s.st === 1 ? ((tick >> 1) % 2 ? 1 : -1) : 0), y = sp(s.y);
       g.save(); g.beginPath(); g.rect(x - 20, top - 1, 40, Math.max(0, y + 4 - top)); g.clip(); for (let q = y + 3 - chh; q > top - chh; q -= chh) D(im['bride/chain'], x - cw / 2, q); g.restore();
-      if (s.st === 1 || s.st === 2) { g.fillStyle = 'rgba(0,0,0,0.35)'; g.beginPath(); g.ellipse(x, s.floor + 1, w * 0.42, 2.5, 0, 0, 7); g.fill(); }   // its shadow shows where it lands
+      if (s.st < 3) { g.fillStyle = s.st ? 'rgba(94,21,34,0.6)' : 'rgba(0,0,0,0.18)'; g.beginPath(); g.ellipse(x, s.floor + 1, w * 0.42, 2.5, 0, 0, 7); g.fill(); }   // its shadow shows where it lands: faint while it hangs, dark red once it shakes
       D(i, x - w / 2, y); } }
   // score numbers and block coins: drawn over Hamo, the enemies and the bubbles, with a dark edge so they read on anything
   function drawPops(fr) { for (const p of pops) { const x = Math.round(p.x - cam), y = Math.round(p.y - (30 - p.t) / 2);
@@ -1344,7 +1391,7 @@
   cv.addEventListener('pointerdown', () => { unlockAudio(); if (state === 'story') STORY.next(); if (state === 'won') press('start', true), setTimeout(() => press('start', false), 60); });
   addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 200)); document.addEventListener('fullscreenchange', fit); if (window.ResizeObserver) new ResizeObserver(fit).observe(stage);
   let last = 0, acc = 0;
-  function loop(t) { requestAnimationFrame(loop); try { const wf = waitFor(); if (wf) { load(wf); BOOT.show(wf); last = t; acc = 0; for (const k in hit) hit[k] = false; return; } if (BOOT.shown) BOOT.hide(); if (pend) startLevel(...pend);
+  function loop(t) { requestAnimationFrame(loop); try { if (wait3) { BOOT.show('s3d'); last = t; acc = 0; const skip = hit.run || hit.back; for (const k in hit) hit[k] = false; if (skip) endStory(); return; } const wf = waitFor(); if (wf) { load(wf); BOOT.show(wf); last = t; acc = 0; for (const k in hit) hit[k] = false; return; } if (BOOT.shown) BOOT.hide(); if (pend) startLevel(...pend);
     pollPad(); let dt = Math.min(100, t - last); last = t; if (Math.abs(dt - 1000 / 60) < 1.5) dt = 1000 / 60; acc += dt; if (window.T_HOLD) acc = 0; /* playtest harness drives the frames itself */ if (Math.abs(acc - 1000 / 60) < 1.5) acc = 1000 / 60; while (acc >= 1000 / 60) { update(); tick++; acc -= 1000 / 60; for (const k in hit) hit[k] = false; } musicStep(); render(); } catch (e) { console.error(e); acc = 0; } }
 
   // ------------------------------------------------------------------ dev panel: level select, tuning sliders, reset
@@ -1354,6 +1401,7 @@
     sel.onchange = e => { if (e.target.value === '') return; document.getElementById('dev').classList.remove('open'); const [wn, li] = e.target.value.split(':').map(Number); if (wn !== world) setWorld(wn); ws().unlocked = Math.max(ws().unlocked, li + 1); startLevel(li); e.target.value = ''; e.target.blur(); };
     document.getElementById('unlock').onclick = () => { save.unlocked = 9; (save.w2 = save.w2 || { unlocked: 1, done: {}, node: 1 }).unlocked = 9; persist(); };
     document.getElementById('story1').onclick = e => { document.getElementById('dev').classList.remove('open'); e.target.blur(); menu = null; L = null; playStory(1); };
+    document.getElementById('story2').onclick = e => { document.getElementById('dev').classList.remove('open'); e.target.blur(); menu = null; L = null; playStory(2); };
     document.getElementById('wipe').onclick = () => { save = fresh(); setWorld(1); setState('title'); };
     const vs = document.getElementById('view'); vs.innerHTML = VIEW.list.map(([w, h], i) => `<option value="${i}" ${i === VIEW.i ? 'selected' : ''}>Screen ${w} x ${h}${i === 1 ? ' (guide default)' : ''}</option>`).join('');
     vs.onchange = e => { try { localStorage.setItem('s7_view', e.target.value); } catch (er) { } location.reload(); };
@@ -1383,14 +1431,14 @@
     loadSlot(i) { slot = i; save = readSlot(i) || fresh(); setWorld(save.world === 2 && w2Open() ? 2 : 1, true); },
     copySlot(a, b) { try { localStorage.setItem(skeyOf(b), JSON.stringify(a === slot ? save : readSlot(a))); } catch (e) { } },
     eraseSlot(i) { try { localStorage.removeItem(skeyOf(i)); } catch (e) { } if (i === slot) { save = fresh(); setWorld(1, true); } },
-    setHero(id) { save.hero = id; persist(); }, setWorld: n => setWorld(n), toMap: () => storyDue() ? playStory(1) : setState('map'), closed() { },
+    setHero(id) { save.hero = id; persist(); }, setWorld: n => setWorld(n), toMap, closed() { },
     styleNew: () => window.FEEL === 'mario',
     setStyleNew(on) { const f = on ? 'mario' : 'old'; try { localStorage.setItem('s7_feel', f); } catch (e) { } window.FEEL = f; for (const k in FEEL_PRESETS[f]) CONFIG[k].value = FEEL_PRESETS[f][k]; const fe = document.getElementById('feel'); if (fe) fe.value = f; },
     padEdit(f) { fmFrom = f; window.padEditOpen(); }, padSetup(f) { fmFrom = f; padSetupStart(); }, resetKeys, setKey,
     keyNames: act => keyMap[act].filter(c => c !== 'ShiftRight').map(keyName), captureKey(f) { capture = f; } };
 
   // ------------------------------------------------------------------ test hooks (used by the automated checks)
-  window.T = { playStory, musicWant, musicStep, get AC() { return AC; }, get bubble() { return bubble; }, get score() { return runScore; }, get pops() { return pops; },
+  window.T = { playStory, toMap, get wait3() { return !!wait3; }, get run3() { return !!run3; }, musicWant, musicStep, get AC() { return AC; }, get bubble() { return bubble; }, get score() { return runScore; }, get pops() { return pops; },
     get state() { return state; }, get L() { return L; }, get hero() { return hero; }, get save() { return save; }, get cam() { return cam; }, get camY() { return camY; }, get map() { return map; },
     startLevel, setState, persist, held, hit, get LEVELS() { return LEVELS; }, get world() { return world; }, setWorld,
     run(n, keys) { for (let i = 0; i < n; i++) { if (keys) { const k = typeof keys === 'function' ? keys(i) : keys; for (const q of ['left', 'right', 'jump', 'run', 'down', 'up', 'jup']) { const v = !!(q === 'jup' ? k.up : k[q]); if (v && !held[q]) hit[q] = true; held[q] = v; } } update(); tick++; for (const q in hit) hit[q] = false; } },

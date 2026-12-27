@@ -19,7 +19,7 @@
     keysT: ['CHANGE KEYS', 'غيّر الأزرار'], k_left: ['Left', 'شمال'], k_right: ['Right', 'يمين'], k_up: ['Up', 'فوق'], k_down: ['Down / crouch', 'تحت / يوطي'], k_jump: ['Jump', 'نط'], k_run: ['Run / fire', 'جري / نار'],
     pressKey: ['PRESS A KEY', 'دوس على زرار'], padset: ['Controller setup', 'ظبط الدراع'], keysReset: ['Default keys', 'رجّع زي الأول'], badKey: ['This key can\'t be used, pick another', 'الزرار ده مينفعش، اختار غيره'], keysNote: ['Pick a line, then press the new key. Esc = cancel.', 'اختار سطر ودوس الزرار الجديد. Esc = إلغاء.'],
     lefty: ['Left-handed (swap sides)', 'أعسر (بدّل الجهات)'], remap: ['Change keys', 'غيّر الأزرار'], fullscreen: ['Full screen', 'ملء الشاشة'],
-    flash: ['Fewer flashes', 'تقليل الوميض'], hamoBlack: ['Hamo black outline', 'حدود حمو سودا'], on: ['ON', 'شغال'], off: ['OFF', 'مقفول'],
+    flash: ['Fewer flashes', 'تقليل الوميض'], on: ['ON', 'شغال'], off: ['OFF', 'مقفول'],
     helpLives: ['Extra lives at start', 'أرواح زيادة في البداية'], helpTime: ['Slower timer', 'وقت أبطأ'], helpPit: ['Pit rescue bubble', 'فقاعة إنقاذ من الحفر'],
     helpNote: ['Optional helpers for kids or new players. Off by default.', 'مساعدات اختيارية للأطفال أو اللي بيلعب لأول مرة. مقفولة من الأول.'],
     langNote: ['Menus, hints and the score card change. Hamo and the street always speak Egyptian.', 'القوائم والنصايح بتتغير. حمو والشارع بيتكلموا مصري على طول.'],
@@ -27,10 +27,10 @@
     select: ['SELECT', 'اختيار'],
   };
   const LOGO = 'assets/common/logo/logo.png';   // the owner's logo, cut from the testers poster (owner 2026-12-23)
-  const HAMO = 'assets/common/a1/hamo_run_outlined.png';
+  const HAMO = 'assets/common/a1/hamo_run_black.png';
   const HEROES = [{ id: 'hamo', name: ['HAMO', 'حمو'], img: HAMO, st: [70, 65, 60] }, { lock: 1 }, { lock: 1 }, { lock: 1 }];
   const WORLDS = [{ n: 1, k: 'w1', img: 'assets/map/world1_map.jpg' }, { n: 2, k: 'w2', img: 'assets/map/world2_map.jpg' }, { n: 3, k: 'w3', lock: 1 }];
-  const TOGGLES = ['mute', 'lefty', 'swapAB', 'fullscreen', 'flash', 'hamoBlack', 'helpLives', 'helpTime', 'helpPit'], SLIDERS = ['music', 'sfx', 'padSize', 'padSee'];
+  const TOGGLES = ['mute', 'lefty', 'swapAB', 'fullscreen', 'flash', 'helpLives', 'helpTime', 'helpPit'], SLIDERS = ['music', 'sfx', 'padSize', 'padSee'];
 
   let open = false, from = 'title', scr = 'title', stack = [], focus = 0, modal = null;
   const cur = { world: 0, tab: 'sound', mode: '', src: 0 };
@@ -69,14 +69,14 @@
 #fm .cont{font-size:9px;color:#c9b79f;display:block;font-weight:400;margin-top:1px}
 #fm .slots{display:flex;flex-direction:column;gap:4px;margin-top:4px}
 #fm .slot{display:flex;align-items:center;gap:8px;height:33px;padding:0 8px;font-size:10px}
-#fm .slot .n{font-size:16px;font-weight:900;color:#ffd36a;width:14px;text-align:center}#fm .slot img{width:12px;height:22px}
+#fm .slot .n{font-size:16px;font-weight:900;color:#ffd36a;width:14px;text-align:center}#fm .slot img{width:12px;height:22.67px}
 #fm .slot .w{font-weight:700;width:86px}#fm .slot .s{color:#9f8f7a;flex:1}#fm .slot .pc{width:40px;text-align:right;color:#7be38a;font-weight:700}
 #fm .slot.new .w{color:#9f8f7a;font-style:italic}
 #fm .bar{position:absolute;bottom:20px;left:14px;right:14px;display:flex;gap:6px;justify-content:center}
 #fm .chars{display:flex;gap:8px;justify-content:center;margin-top:10px}
 #fm .ch{width:100px;height:150px;display:flex;flex-direction:column;align-items:center;padding-top:8px;font-size:10px}
 #fm .ch .stage{width:80px;height:78px;background:linear-gradient(#4a7fb0,#8fc3e0 70%,#d77a35 70%);border-radius:3px;position:relative;overflow:hidden}
-#fm .ch .stage img{position:absolute;left:50%;bottom:23px;transform:translateX(-50%);width:27px;height:48px;animation:fmbob 1.2s steps(2) infinite}
+#fm .ch .stage img{position:absolute;left:50%;bottom:23px;transform:translateX(-50%);width:27px;height:51px;animation:fmbob 1.2s steps(2) infinite}
 @keyframes fmbob{50%{transform:translate(-50%,-1px)}}
 #fm .ch .nm{font-weight:900;font-size:12px;margin-top:5px}
 #fm .stat{display:flex;align-items:center;gap:4px;font-size:8px;color:#9f8f7a;margin-top:2px;width:84px}
@@ -136,7 +136,7 @@
         tg = k => `<div class="v"><span class="tg ${o[k] ? 'on' : 'off'}">${t(o[k] ? 'on' : 'off')}</span></div>`;
       const R = { sound: [['music', sl], ['sfx', sl], ['mute', tg]],
         controls: [['style', () => `<div class="v"><span class="tg on">${t(G().styleNew() ? 'new_' : 'old_')}</span></div>`]].concat(G().isTouch ? [['padSize', sl], ['padSee', sl], ['lefty', tg], ['swapAB', tg], ['padedit', () => '<div class="v">›</div>']] : [['remap', () => '<div class="v">›</div>'], ['padset', () => '<div class="v">›</div>']]),
-        display: [['fullscreen', () => tg('fullscreen').replace(o.fullscreen ? 'on' : 'off', G().isFS() ? 'on' : 'off').replace(t(o.fullscreen ? 'on' : 'off'), t(G().isFS() ? 'on' : 'off'))], ['flash', tg], ['hamoBlack', tg]],
+        display: [['fullscreen', () => tg('fullscreen').replace(o.fullscreen ? 'on' : 'off', G().isFS() ? 'on' : 'off').replace(t(o.fullscreen ? 'on' : 'off'), t(G().isFS() ? 'on' : 'off'))], ['flash', tg]],
         help: [['helpLives', tg], ['helpTime', tg], ['helpPit', tg]], lang: [['lang', () => `<div class="v"><span class="tg ${lang() ? 'off' : 'on'}">English</span><span class="tg ${lang() ? 'on' : 'off'}">العربية</span></div>`]] };
       const note = { sound: 'musicNote', help: 'helpNote', lang: 'langNote' }[cur.tab];
       return `<div class="shade"></div><div class="scr"><h1>${t('opts')}</h1><div class="tabs">${tabs.map(k => `<div class="btn it ${cur.tab === k ? 'on' : ''}" data-a="tab" data-k="${k}">${t(k)}</div>`).join('')}</div>

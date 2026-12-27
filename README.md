@@ -1,4 +1,4 @@
-# Super 7amo · Playtest 3 (Cairo and Alexandria)
+# Super 7amo · Playtest 4 (Cairo and Alexandria)
 
 A browser platformer prototype. Play it here: the GitHub Pages link for this repository.
 
@@ -8,3 +8,5 @@ Works on desktop (keyboard) and phone (on-screen buttons). Please send the devel
 - any bug (what you did, what happened, phone or PC).
 
 This is a test version: art, levels and controls will change.
+
+Third-party parts: three.js (MIT License, https://github.com/mrdoob/three.js) in js/story3d.js, and the Lalezar font (SIL Open Font License 1.1, https://github.com/BornaIz/Lalezar) in assets/story3d.

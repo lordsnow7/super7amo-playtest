@@ -45,6 +45,9 @@ window.CONFIG = {
   platInheritUp:   { value: 0.5,   min: 0,    max: 1,    step: 0.05 },
   crumbleShake:    { value: 0.45,  min: 0.1,  max: 1.5,  step: 0.05 },
   crumbleGone:     { value: 1.2,   min: 0.3,  max: 4,    step: 0.05 },
+  platDip:         { value: 1.5,   min: 0,    max: 4,    step: 0.25 }, // how far a platform gives when Hamo lands on it, px (picture only)
+  platDipTime:     { value: 0.16,  min: 0.05, max: 0.5,  step: 0.01 },
+  platFanFps:      { value: 20,    min: 4,    max: 40,   step: 1 },    // the fans that carry moving platforms
   // ---- camera (tiles)
   camLookAhead:    { value: 4,     min: 0,    max: 8,    step: 0.5 },   // guide: 3-5 tiles of forward view
   camDeadZone:     { value: 1.5,   min: 0,    max: 5,    step: 0.25 },  // half-width of the horizontal dead zone
