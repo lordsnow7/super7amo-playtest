@@ -949,7 +949,7 @@
     if (window.FM && FM.open) { fmInput(); return; }   // front menu on top: it takes the keys, the game waits
     stT += DT; if (state === 'map' || state === 'level') save.time = (save.time || 0) + DT;
     if (state === 'title') { if (window.FM) FM.show('title'); }
-    else if (state === 'story') { if (hit.run || hit.back) STORY.skip(); else { if (hit.jump || hit.start) STORY.next(); STORY.step(DT); } if (!STORY.on) endStory(); }
+    else if (state === 'story') { if (wait3) return; /* still loading: a slow frame runs several ticks, and the next one used to end the scene before it began */ if (hit.run || hit.back) STORY.skip(); else { if (hit.jump || hit.start) STORY.next(); STORY.step(DT); } if (!STORY.on) endStory(); }
     else if (state === 'map') { if (hit.back) map.bk = true; if (map.bk && !map.path) { map.bk = map.go = false; openMenu('map'); return; } mapStep(); }
     else if (state === 'shop') shopStep();
     else if (state === 'level') {
