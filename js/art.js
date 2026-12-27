@@ -10,14 +10,14 @@
   const MAN = {
     'common/p2': ['pound_spin'],
     'common/bc4': ['big_0', 'big_1', 'big_2', 'big_3', 'big_map'],   // the secret big coin and its small sign on the map (owner 2026-12-23)
-    'common/o2': ['hamo_small_climb1', 'hamo_small_climb2', 'hamo_small_hurt', 'hamo_small_dead', 'hamo_small_dirtydead', 'hamo_big_climb1', 'hamo_big_climb2', 'hamo_big_hurt', 'hamo_big_dead', 'hamo_big_dirtydead', 'hamo_small_swimstart', 'hamo_small_swimfloat', 'hamo_small_swim', 'hamo_big_swimstart', 'hamo_big_swimfloat', 'hamo_big_swim', 'hamo_big_idle', 'hamo_big_run', 'hamo_big_skid', 'hamo_big_jump', 'hamo_small_idle', 'hamo_small_run', 'hamo_small_skid', 'hamo_small_jump'],
+    'common/o2': ['hamo_small_climb1', 'hamo_small_climb2', 'hamo_small_hurt', 'hamo_small_dead', 'hamo_small_dirtydead', 'hamo_big_climb1', 'hamo_big_climb2', 'hamo_big_hurt', 'hamo_big_dead', 'hamo_big_dirtydead', 'hamo_small_swimstart', 'hamo_small_swimfloat', 'hamo_small_swim', 'hamo_big_swimstart', 'hamo_big_swimfloat', 'hamo_big_swim', 'hamo_big_idle', 'hamo_big_run', 'hamo_big_skid', 'hamo_big_jump', 'hamo_small_idle', 'hamo_small_run', 'hamo_small_skid', 'hamo_small_jump', 'hamo_big_crouch'],
     'common/a1': ['coin_spin', 'hamo_run_outlined', 'hamo_small', 'koshary'],
     'common/c2': ['runcape_0', 'runcape_1', 'runcape_2', 'runcape_3', 'idlecape_0', 'idlecape_1', 'idlecape_2', 'idlecape_3', 'jumpcape_0', 'jumpcape_1', 'jumpcape_2', 'jumpcape_3', 'glide_0', 'glide_1', 'glide_2', 'glide_3', 'knot'],   // galabeya cape (2026-12-16)
-    'common/b2': ['hamo_small_climb1', 'hamo_small_climb2', 'hamo_small_hurt', 'hamo_small_dead', 'hamo_small_dirtydead', 'hamo_big_climb1', 'hamo_big_climb2', 'hamo_big_hurt', 'hamo_big_dead', 'hamo_big_dirtydead', 'hamo_small_swimstart', 'hamo_small_swimfloat', 'hamo_small_swim', 'hamo_big_swimstart', 'hamo_big_swimfloat', 'hamo_big_swim', 'hamo_big_idle', 'hamo_big_run', 'hamo_big_skid', 'hamo_big_jump', 'hamo_small_idle', 'hamo_small_run', 'hamo_small_skid', 'hamo_small_jump', 'runcape_0', 'runcape_1', 'runcape_2', 'runcape_3', 'idlecape_0', 'idlecape_1', 'idlecape_2', 'idlecape_3', 'jumpcape_0', 'jumpcape_1', 'jumpcape_2', 'jumpcape_3', 'glide_0', 'glide_1', 'glide_2', 'glide_3', 'knot'],   // Hamo with BLACK outlines, jumps rebuilt so the raised fist no longer fuses with the face (owner 2026-12-21), loaded as 'common/<name>_bk'
-    'common/h2': ['hamo_big_idle', 'hamo_big_run', 'hamo_big_skid', 'hamo_big_jump', 'hamo_small_idle', 'hamo_small_run', 'hamo_small_skid', 'hamo_small_jump', 'runcape_0', 'runcape_1', 'runcape_2', 'runcape_3', 'idlecape_0', 'idlecape_1', 'idlecape_2', 'idlecape_3', 'jumpcape_0', 'jumpcape_1', 'jumpcape_2', 'jumpcape_3', 'glide_0', 'glide_1', 'glide_2', 'glide_3', 'knot'],   // Hamo with NO outline (owner 2026-12-21, after trying black): the owner's accepted frames as they were before the outline, loaded as 'common/<name>_no'
+    'common/b2': ['hamo_big_crouch', 'hamo_small_climb1', 'hamo_small_climb2', 'hamo_small_hurt', 'hamo_small_dead', 'hamo_small_dirtydead', 'hamo_big_climb1', 'hamo_big_climb2', 'hamo_big_hurt', 'hamo_big_dead', 'hamo_big_dirtydead', 'hamo_small_swimstart', 'hamo_small_swimfloat', 'hamo_small_swim', 'hamo_big_swimstart', 'hamo_big_swimfloat', 'hamo_big_swim', 'hamo_big_idle', 'hamo_big_run', 'hamo_big_skid', 'hamo_big_jump', 'hamo_small_idle', 'hamo_small_run', 'hamo_small_skid', 'hamo_small_jump', 'runcape_0', 'runcape_1', 'runcape_2', 'runcape_3', 'idlecape_0', 'idlecape_1', 'idlecape_2', 'idlecape_3', 'jumpcape_0', 'jumpcape_1', 'jumpcape_2', 'jumpcape_3', 'glide_0', 'glide_1', 'glide_2', 'glide_3', 'knot'],   // Hamo with BLACK outlines, jumps rebuilt so the raised fist no longer fuses with the face (owner 2026-12-21), loaded as 'common/<name>_bk'
+    'common/h2': ['hamo_big_crouch', 'hamo_big_idle', 'hamo_big_run', 'hamo_big_skid', 'hamo_big_jump', 'hamo_small_idle', 'hamo_small_run', 'hamo_small_skid', 'hamo_small_jump', 'runcape_0', 'runcape_1', 'runcape_2', 'runcape_3', 'idlecape_0', 'idlecape_1', 'idlecape_2', 'idlecape_3', 'jumpcape_0', 'jumpcape_1', 'jumpcape_2', 'jumpcape_3', 'glide_0', 'glide_1', 'glide_2', 'glide_3', 'knot'],   // Hamo with NO outline (owner 2026-12-21, after trying black): the owner's accepted frames as they were before the outline, loaded as 'common/<name>_no'
     'common/k4': ['pack_item', 'cig_big', 'fire_0', 'fire_1', 'fire_2', 'fire_3', 'smoke_s', 'smoke_m', 'smoke_l', 'spark_0', 'spark_1'],
     'common/s4': ['pole_cap', 'pole_shaft', 'pole_base', 'sign_1', 'sign_2', 'sign_3', 'sign_4', 'sign_5', 'sign_6', 'sign_7', 'sign_8', 'sign_9'],   // level-end street-sign pole, one sign per level (2026-12-16)
-    'common/i4': ['koshary_box', 'galabeya_item'],   // power-up items, crisp 4 art px per game px (owner: only Hamo is chunky)
+    'common/i4': ['koshary_box', 'galabeya_item', 'feseekh'],   // power-up items, crisp 4 art px per game px (owner: only Hamo is chunky)
     'common/w4': ['qblock', 'qblock_used', 'pot_a', 'pot_b', 'pot_squash', 'pipe_top', 'pipe_body', 'spring_0', 'spring_1', 'cloud_s', 'cloud_s2', 'cloud_m', 'cloud_m2', 'cloud_l', 'cloud_l2',
       'block_cracked', 'block_sand', 'block_brick', 'block_granite', 'block_lime'],   // modern fine pixels (owner 2026-12-22: only Hamo is retro)
     'street/w4': ['brick_terra', 'far_270', 'mid_270', 'shrub_s', 'shrub_m', 'shrub_l', 'ful_cart', 'news_1', 'news_2', 'news_3', 'news_4'],   // backgrounds recut from the large originals at 4 px (2026-12-23)
@@ -45,13 +45,14 @@
       'firebar_pivot', 'fireball_0', 'fireball_1', 'fireball_2', 'cake_plat', 'chain', 'tea'],
     'bride/a4': ['amm_walk_0', 'amm_walk_1', 'amm_aim', 'amm_throw', 'amm_hurt', 'amm_down', 'amm_shebsheb'],   // the 2-9 boss, same drawing style as the bride (owner 2026-12-23); he faces left
     'bride/t4': ['dome', 'dome_lid', 'shell_0', 'shell_1', 'shell_2'],   // the dome enemy; stomped = the plain dome with no eyes or legs (dome_lid), spinning while it slides (shell) (owner 2026-12-23)
-    'bride/x4': ['stove', 'flame_s', 'flame_0', 'flame_1', 'flame_2', 'falafel_0', 'falafel_1', 'splash_0', 'splash_1', 'halla_calm', 'halla_angry'],   // the traps of World 2's castles (owner 2026-12-23)
+    'bride/x4': ['stove', 'flame_s', 'flame_0', 'flame_1', 'flame_2', 'falafel_0', 'falafel_1', 'splash_0', 'splash_1', 'halla_calm', 'halla_angry', 'door_0', 'door_1', 'door_2'],   // the traps of World 2's castles (owner 2026-12-23)
     'bride/p4': ['cake', 'utensils'],   // both now stand on tables (2026-12-23)
     // World 2 Alexandria (2026-12-18). Keys keep the sub-folder ('alex/p1/far_270'); name@d = that file's own den
     'alex/m4': ['corniche_mid', 'tram_mid', 'sea_far', 'promenade'],   // Alexandria redrawn in fine pixels (2026-12-23): corniche 2-1, 2-5, 2-7, tram 2-2, shared sea, promenade floor
     'alex/u4': ['far_270', 'mid_270'],   // 2-3 backgrounds, fine pixels (2026-12-23)
     'alex/p3': ['floor@4'],   // 2-3 underwater
     'alex/j4': ['jelly_0', 'jelly_1', 'jelly_2', 'jelly_3', 'jelly_4', 'jelly_5', 'jelly_dead'],   // 2-3 jellyfish, redrawn upright: 6 swim frames and the burnt one (owner 2026-12-23)
+    'story/c1': ['p1', 'p2', 'p3', 'street', 'hamo', 'slipper', 'cig'],   // the first story scene, 320x180 art px a panel (2026-12-25)
     'alex/r4': ['reef', 'reef_top', 'reef_under', 'reef_side', 'fish_0', 'fish_1', 'fish_2', 'bub_s', 'bub_m', 'bub_l', 'vent'],   // 2-3 reef rock, fish and bubbles (2026-12-23)
     'alex/p4': ['umbrella', 'gelato_cart', 'kiosk', 'tram_booth'],     // Alexandria's own street props (2026-12-23)
     'alex/h4': ['pit_wall', 'pit_water'],   // Alexandria's pits: a gap in the sea wall with water below (2026-12-23)
@@ -91,7 +92,7 @@
     metroBack: (r, g, b) => mix([r, g, b], [30, 40, 92], 0.45).map(v => v * 0.48),
     nightWet: (r, g, b) => [r * 0.74 + 6, g * 0.76 + 8, b * 0.78 + 12],   // the puddles keep more light at night: they must be seen in time
     teal: (r, g, b) => mix([r, g, b], [40, 120, 128], 0.35).map(v => v * 0.85),
-    far: (r, g, b) => mix([r, g, b], [205, 196, 178], 0.16).map(v => v * 0.9),   // street gags set back from the road
+    far: (r, g, b) => mix([r, g, b], [205, 196, 178], CONFIG.propHaze.value).map(v => v * 0.9),   // street gags set back from the road
     dim: (r, g, b) => [r * 0.78, g * 0.78, b * 0.82],
     // 2-3 underwater (owner accepted 2026-12-18): sea = stones and pipes under water, hamoSea = Hamo the same but lighter blue
     sea: (r, g, b) => { const c = mix([r, g, b], [34, 126, 146], 0.30); return [c[0] * 0.86, c[1] * 0.98, c[2] * 1.06]; },
@@ -99,14 +100,25 @@
     seaQ: (r, g, b) => { let [h, s, l] = rgb2hsl(r, g, b); if (h < 75 || h > 260) { h = 208 + ((h > 260 ? h - 360 : h) - 40) * 0.3; s *= 0.72; l *= 0.86; } return hsl2rgb(h, s, l); },
     hamoSea: (r, g, b) => { const c = mix([r, g, b], [120, 182, 228], 0.28); return [c[0] * 0.97, c[1], c[2] * 1.04]; },
   };
+  // feseekh palettes (NES colours): Hamo's flat colours, and their 42% dark outlines, each swapped for another. [skin, trousers, vest, shoes]
+  const HB = [[252, 160, 68], [0, 0, 188], [248, 248, 248], [80, 48, 0]], hex = h => [h >> 16, h >> 8 & 255, h & 255];
+  [[0xfca894, 0xf83800, 0xf8d8b0, 0x881400], [0xfce0a8, 0xe45c10, 0xf8b800, 0x7c3c00], [0xfcf0a0, 0xac7c00, 0xfcfcfc, 0x503000], [0xd8f878, 0x00a800, 0xfcfcfc, 0x005800], [0xa4e4fc, 0x0058f8, 0xfcfcfc, 0x0000bc], [0xf8b8f8, 0x9440d8, 0xfcfcfc, 0x44189c]].forEach((P, i) => { const to = P.map(hex);
+    const seen = new Map();   // he has only a few colours, so each is worked out once
+    TF['fes' + i] = (r, g, b) => { const key = r << 16 | g << 8 | b, was = seen.get(key); if (was) return was; let best = 900, o = [r, g, b]; HB.forEach((c, k) => { for (const m of [1, 0.42]) { const d = (r - c[0] * m) ** 2 + (g - c[1] * m) ** 2 + (b - c[2] * m) ** 2; if (d < best) { best = d; o = to[k].map(v => v * m); } } }); seen.set(key, o); return o; }; });
+  TF.stink = (r, g, b) => { const l = r * 0.3 + g * 0.6 + b * 0.1; return [l * 0.62 + 20, l * 0.82 + 24, l * 0.28]; };   // cigarette smoke turned into feseekh smell
+  TF.dust = (r, g, b) => { const l = r * 0.3 + g * 0.6 + b * 0.1; return [l * 0.3 + 178, l * 0.3 + 158, l * 0.3 + 126]; };   // smoke turned into street dust
   TF.unfound = (r, g, b) => { const l = (r * 0.3 + g * 0.6 + b * 0.1) * 0.55; return [l + 26, l + 28, l + 42]; };   // the map's sign of a big coin not found yet: a grey empty coin
+  // the halls and tunnels get a wall colour each (critique 2026-12-27): only the blue-green of the wall turns, its lamps stay warm
+  const wallTo = (hue, sat, lit, warm = 1) => (r, g, b) => { const [h, s, l] = rgb2hsl(r, g, b); const to = hsl2rgb(hue, s * sat, l * lit); if (h >= 150 && h < 260) return to;
+    return h > 50 && h < 150 ? mix(hsl2rgb(38, s * 0.7, l), to, (h - 50) / 100) : [r * warm, g * warm, b]; };   // the rim of the lamplight passes from warm to the new colour, never through green
+  Object.assign(TF, { wBurg: wallTo(348, 0.75, 1.05), wNavy: wallTo(224, 0.8, 1.15), wPlum: wallTo(292, 0.6, 0.9, 1.12), wOlive: wallTo(62, 0.55, 0.95), wInk: wallTo(226, 0.55, 0.85) });
   const vcache = {};
   // V(key, 'B+night'): the image with the transforms applied in order, cached
   const CLOUDS = ['cloud_s', 'cloud_s2', 'cloud_m', 'cloud_m2', 'cloud_l', 'cloud_l2'];
   function V(key, tfs) {
     const src = typeof key === 'string' ? im[key] : key; if (!tfs || !src || !src.width) return src;
     const ck = (typeof key === 'string' ? key : key.src) + '|' + tfs; if (vcache[ck]) return vcache[ck];
-    const c = document.createElement('canvas'); c.width = src.width; c.height = src.height; c.den = src.den;
+    const c = document.createElement('canvas'); c.width = src.width; c.height = src.height; c.den = src.den; c.src = ck;
     const x = c.getContext('2d'); x.drawImage(src, 0, 0); let d; try { d = x.getImageData(0, 0, c.width, c.height); } catch (e) { return vcache[ck] = src; } const p = d.data, fs = tfs.split('+').map(n => TF[n]);
     for (let i = 0; i < p.length; i += 4) { if (!p[i + 3]) continue; let o = [p[i], p[i + 1], p[i + 2]]; for (const f of fs) o = f(o[0], o[1], o[2]); for (let j = 0; j < 3; j++) p[i + j] = Math.max(0, Math.min(255, Math.round(o[j]))); }
     x.putImageData(d, 0, 0); return vcache[ck] = c;
@@ -241,6 +253,7 @@
       // gags: a kiosk with its "ممنوع الشكك" cardboard and a garage door "جراج خاص ممنوع الوقوف", taking turns along the street
       // Alexandria beach (2-1, 2-5, 2-7): the umbrella spot with its price, Azza's gelato cart and the blue kiosk; tram street (2-2): the ticket booth and the kiosk
       const beach = AL === 'p1'; if (AL) for (const k of ['umbrella', 'gelato_cart', 'tram_booth']) L.img[k] = V('alex/p4/' + k, gT);
+      for (const k of ['kiosk', 'garage', 'moto_sign', 'umbrella', 'gelato_cart', 'tram_booth']) if (L.img[k]) L.img[k] = V(L.img[k], 'far');   // set back from the road: Hamo can't touch them (critique 2026-12-27)
       const gags = gagDecor(L, beach ? ['umbrella', 'gelato_cart', 'kiosk'] : AL ? ['tram_booth', 'kiosk'] : L.id % 2 ? ['kiosk', 'garage'] : ['garage', 'kiosk'], beach ? 12 : 14, AL ? 26 : 34, !!AL); tkW = k => size(L.img[k])[0];
       // next to each garage, the real metal plate "ممنوع مرور الموتوسيكلات" on its pole
       for (const want of AL ? [] : ['garage', 'kiosk']) { if (gags.some(([, k]) => k === 'moto_sign')) break; // beside a garage, else (no room there) beside a kiosk
@@ -256,7 +269,7 @@
     },
     bg(L) {
       const lk = L.look, g = R.g, { gs0, dy } = groundLine(L);
-      if (lk === 'night') { sky([[0, '#060a1f'], [0.55, '#14204a'], [1, '#2b3566']]); g.fillStyle = '#cfd8ff'; for (const [x, y, big] of L.stars) if ((R.tick >> 4) % 7 || !big) g.fillRect(Math.round(x), Math.round(y + dy * 0.05), big ? 2 : 1, 1); }
+      if (lk === 'night') { sky([[0, '#060a1f'], [0.55, '#14204a'], [1, '#2b3566']]); g.fillStyle = '#cfd8ff'; for (const [x, y, big] of L.stars) if (y > 28 && ((R.tick >> 4) % 7 || !big)) g.fillRect(Math.round(x), Math.round(y + dy * 0.05), big ? 2 : 1, 1); }
       else if (lk === 'dusk') sky([[0, '#2c4f8f'], [0.45, '#d9826b'], [0.75, '#f4b46c'], [1, '#f7c98d']]);
       else sky([[0, 'rgb(30,132,214)'], [0.34, 'rgb(92,182,226)'], [0.68, 'rgb(176,226,232)'], [1, 'rgb(228,238,226)']]);
       const top = gs0 - (TALL ? 190 : 150);                    // clouds band sits above the skyline
@@ -265,6 +278,8 @@
       strip(L.img.far, 0.15, fb - size(L.img.far)[1]);
       strip(L.img.mid, 0.4, mb - size(L.img.mid)[1]);
       g.fillStyle = L.midBase; g.fillRect(0, Math.round(mb) - 1, W, VH);
+      // haze over the backdrop only, so Hamo, the blocks and the enemies stand out from the houses (critique 2026-12-27)
+      if (lk !== 'night') { const [c, a] = lk === 'dusk' ? ['110,84,140', CONFIG.hazeDusk.value] : ['190,224,238', CONFIG.hazeDay.value], q = g.createLinearGradient(0, 70, 0, 130); q.addColorStop(0, `rgba(${c},0)`); q.addColorStop(1, `rgba(${c},${a})`); g.fillStyle = q; g.fillRect(0, 70, W, VH - 70); }
     },
     // every prop stands on the ground line at its real size; propShadows (called by the game after the tiles) grounds it
     decor(L) { toWorld(); for (const [x, k] of L.decor) { const i = L.img[k], [w, h] = size(i); if (vis(x * B, w)) D(i, x * B - R.cam, L.GY * B - h); } },
@@ -378,7 +393,7 @@
       // the gags and the wall outlet are baked INTO the arched wall picture (two repeats, 736 px), so they never slide
       // against it: the blue "الصرف الصحي" plaque above the first arches, then "مياه غير صالحة للشرب" hanging from its pipe
       // and the "صرف صحي" manhole cover leaning on the wall
-      { const wl = im['sewer/wall_tall'], d = wl.den || 1, c = document.createElement('canvas'); c.width = wl.width * 2; c.height = wl.height; const x = c.getContext('2d');
+      { const wl = w2 ? V('sewer/wall_tall', L.id === 8 ? 'wInk' : 'wOlive') : im['sewer/wall_tall'], d = wl.den || 1, c = document.createElement('canvas'); c.width = wl.width * 2; c.height = wl.height; const x = c.getContext('2d');
         x.drawImage(wl, 0, 0); x.drawImage(wl, wl.width, 0); const put = (k, cx, cy, bottom) => { const i = L.img[k], [w, h] = size(i); x.drawImage(i, Math.round((cx - w / 2) * d), Math.round((bottom ? cy - h : cy - h / 2) * d), Math.round(w * d), Math.round(h * d)); };
         put('outlet', 132, 122); put('outlet', 368 + 132, 122); put('sewer_plaque', 132, 82); put('water_sign', 368 + 250, 84); put('manhole', 368 + 132, 207, true);
         c.den = d; L.img.wall_tall = c; }
@@ -437,7 +452,7 @@
     pipeDeco,
     prep(L) { L.stTint = L.look === 'night' ? 'dim' : '';
       const n = L.look === 'night', bt = n ? 'dim' : '', b = k => bt ? V('bride/' + k, bt) : im['bride/' + k];
-      L.img = { wall: b('wall'), G: b('floor_top'), F: b('floor_fill'), T: V('common/block_brick', n ? 'nightPlay' : 'dusk'), X: b('block'), C: b('block_crack'), O: im['bride/firebar_pivot'],
+      L.img = { wall: V('bride/wall', (n ? 'dim+' : '') + (L.world === 2 ? (n ? 'wPlum' : 'wNavy') : n ? 'wBurg' : '') || ''), G: b('floor_top'), F: b('floor_fill'), T: V('common/block_brick', n ? 'nightPlay' : 'dusk'), X: b('block'), C: b('block_crack'), O: im['bride/firebar_pivot'],
         Q: im['common/qblock'], U: im['common/qblock_used'], pipe_top: im['pipe/top'], pipe_body: im['pipe/body'], chain: b('chain'),
         cr: [b('ceil'), b('ceil_drape'), b('ceil'), b('ceil_beads')], fill: b('floor_fill'), honey: [0, 1, 2].map(i => im['bride/honey_' + i]), honeyFill: im['bride/honey_fill'] };
       // background props are a step darker than the play layer and stand 3 px behind the floor edge (the floor tile covers
@@ -465,6 +480,7 @@
         let ok = propFits(L, x * B + 8 - cw / 2, top, cw, L.GY * B - top - 6, false); for (let i = -6; i <= 6 && ok; i++) if (L.grid[L.GY][x + i] !== 'G') ok = false;   // 6 tiles of solid floor each side: room to stop or run
         if (ok && [...(L.slams || []), ...(L.jets || []).map(j => j[0])].some(q => Math.abs(q - x) < 7)) ok = false;   // clear of the other traps
         if (ok && !(L.arena && x >= L.arena.gateX - 2)) L.chandeliers.push(x); }
+      if (L.chandAt) L.chandeliers = L.chandAt.slice();   // hung by hand (levels3.js)
       L.chandeliers = L.chandeliers.map(x => x * B + 8 - cw / 2);
     },
     bg(L) { const g = R.g; g.fillStyle = '#0e1a20'; g.fillRect(0, 0, W, VH); toWorld(); strip(L.img.wall, 0.5, L.GY * B - 208); },
@@ -556,5 +572,9 @@
     for (const [d, c] of (o.shadow === false ? [[0, o.col || '#fff']] : [[sc * 0.75, o.sh || '#281e3c'], [0, o.col || '#fff']])) { let cx = x + d; for (const ch of s) { const i = glyph(ch, c); if (i) g.drawImage(i, cx, y + d, 5 * sc, 7 * sc); cx += 6 * sc; } }
     g.imageSmoothingEnabled = sm; }
 
-  window.ART = { im, load, ready, V, R, D, size, strip, THEMES, txt, seeded, propFits, shadow, propShadows, puddles };
+  /** A word in the game's own letters as a canvas (4 dots per game px), or null when a letter is missing. For the HTML menu. */
+  function label(s, col = '#fff', sh = '#281e3c') { s = s.toUpperCase(); for (const ch of s) if (ch !== ' ' && !F[ch]) return null; const c = document.createElement('canvas'); c.width = (s.length * 6 + 1) * 4; c.height = 32; c.den = 4; const q = c.getContext('2d');
+    for (const [d, k] of [[3, sh], [0, col]]) { let x = d; for (const ch of s) { const i = ch === ' ' ? null : glyph(ch, k); if (i) q.drawImage(i, x, d); x += 24; } } return c; }
+
+  window.ART = { label, im, load, ready, V, R, D, size, strip, THEMES, txt, seeded, propFits, shadow, propShadows, puddles };
 })();

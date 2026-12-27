@@ -283,6 +283,7 @@
     9: [87, 32, (L, s) => { firebar(L, s + 5, 6); pot(L, s + 8); gap(L, s + 12, s + 18); plat(L, s + 13, 2, 'wood_bridge', { ax: 24, per: 2.4 }); cp(L, s + 21); brazier(L, s + 26); }],
   };
   for (const L of LEVELS) extend(L, ...LONG[L.id]);
+  LEVELS[0].fes = 31;   // feseekh in the ? block nearest to this column (levels.js)
   for (const L of LEVELS) { if (SIGN[L.id]) L.sign = SIGN[L.id]; L.cps.sort((a, b) => a - b); midPower(L); pickPower(L); domes(L); busRoom(L); }
   LEVELS[2].tips = [{ x: 4, key: 'دوس نط عشان تعوم لفوق', touch: 'دوس A عشان تعوم لفوق' }];
   // castle traps (owner 2026-12-23: World 2's castles 10 percent harder, inspired by the castles of other platformers). jets = primus stoves sunk
@@ -307,5 +308,7 @@
     8: [[237, 11.1], { ledges: [[236, 10]] }],                                                          // from the top bricks into the dark
     9: [[125, 8.9]] };                                                                                  // on the fire wheel (big Hamo)
   for (const L of LEVELS) LV.bigCoin(L, ...BIG[L.id]);
+  // the boss room (owner 2026-12-25: "an entrance animation"): 6 clear tiles before the wall for its great door, and the wall is closed from the start
+  for (const L of LEVELS) if (L.arena) { LV.widen(L, L.arena.gateX, 6); for (let y = L.ceil || 0; y < L.GY; y++) L.grid[y][L.arena.gateX] = 'X'; }
   window.WORLD2 = { LEVELS };
 })();

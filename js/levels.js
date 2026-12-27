@@ -418,6 +418,8 @@
   function domes(L) { const walk = L.pots.filter(p => !p.fly).sort((a, b) => a.tx - b.tx); if (L.pots.some(p => p.dome)) return;
     if (L.theme === 'bride' && L.id !== 9) L.pots.forEach(p => { p.dome = true; }); else walk.forEach((p, i) => { p.dome = i % 3 === 1; }); }
   for (const L of LEVELS) { midPower(L); pickPower(L); domes(L); busRoom(L); }   // 1-2, 1-6, 1-7, 1-9 -> pack; 1-1, 1-3, 1-4, 1-5, 1-8 -> galabeya (since the longer levels, 2026-12-23)
+  // feseekh (owner 2026-12-24): the ? block nearest to this column hides it instead of a coin, before a crowded stretch
+  LEVELS[0].fes = 75; LEVELS[5].fes = 216;
   // the big coin (owner 2026-12-23): one secret coin per level, worth bigCoinValue coins once per save file. The spots were accepted from diagrams and
   // each one was reached by a test bot. c = [x, height of its centre above the ground]; ledges, springs = new pieces that lead to it; cave = rock cleared away
   function bigCoin(L, c, { ledges = [], springs = [], cave = [] } = {}) { L.big = { tx: c[0], up: c[1] };
@@ -440,6 +442,8 @@
     8: [[248, 8.1], { ledges: [[247, 7]] }],                                                            // glide through the dark
     9: [[108, 11.1], { ledges: [[107, 10]] }] };                                                        // trampoline, back left over the fire wheel
   for (const L of LEVELS) bigCoin(L, ...BIG[L.id]);
+  // the boss room (owner 2026-12-25: "an entrance animation"): 6 clear tiles before the wall for its great door, and the wall is closed from the start
+  for (const L of LEVELS) if (L.arena) { widen(L, L.arena.gateX, 6); for (let y = L.ceil || 0; y < L.GY; y++) L.grid[y][L.arena.gateX] = 'X'; }
   window.WORLD1 = { LEVELS };
   // the same helpers and placement rules for World 2 (js/levels2.js)
   window.LV = { mk, row, ground, gap, put, stack, stairs, pipe, plat, spring, pot, flyPot, coins, cp, slick, ceiling, kosh, brazier, widen, firebar, midPower, pickPower, seam, extend, domes, busRoom, bigCoin };

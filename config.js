@@ -53,6 +53,29 @@ window.CONFIG = {
   skidHold:        { value: 0.22,  min: 0,    max: 0.6,  step: 0.02 },  // the skid pose stays at least this long (s)
   skidMinSpeed:    { value: 60,    min: 10,   max: 200,  step: 5 },     // turning around faster than this shows the skid frame
   camSmoothY:      { value: 0.18,  min: 0.05, max: 0.6,  step: 0.01 },  // seconds the camera takes to glide to a new floor height
+  // ---- crouch, big Hamo only (owner 2026-12-24)
+  crouchH:         { value: 15,    min: 12,   max: 24,   step: 1 },     // his height while crouched: 15 fits through a one-block gap
+  crouchSpeed:     { value: 65,    min: 0,    max: 90,   step: 5 },     // shuffling along while crouched
+  crouchSlide:     { value: 320,   min: 40,   max: 900,  step: 10 },    // how fast a running crouch loses speed: smaller = a longer slide
+  // ---- feseekh: a star, on top of any other power (owner 2026-12-24)
+  fesTime:         { value: 10,    min: 3,    max: 25,   step: 0.5 },   // seconds nothing can hurt him (pits still do)
+  fesScore:        { value: 200,   min: 0,    max: 2000, step: 50 },    // points for each enemy he knocks out with it: flat, so it can't flood the score
+  fesWarn:         { value: 2,     min: 0.5,  max: 5,    step: 0.1 },   // his own colours flash in between this long before it ends
+  fesSpeed:        { value: 62,    min: 20,   max: 140,  step: 2 },     // the fish hops along at this speed ...
+  fesBounce:       { value: 250,   min: 100,  max: 420,  step: 10 },    // ... this strongly
+  fesCycle:        { value: 5,     min: 2,    max: 30,   step: 1 },     // his colours change every so many frames (60 a second), like an old star
+  fesSmell:        { value: 0.42,  min: 0,    max: 1,    step: 0.02 },  // how strong the smell cloud looks
+  // ---- Playtest 3 (critique 2026-12-27)
+  cpSafe:          { value: 2,     min: 0,    max: 5,    step: 0.1 },   // seconds nothing hurts Hamo after he comes back at a checkpoint
+  cpBanner:        { value: 0.8,   min: 0.2,  max: 3,    step: 0.1 },   // seconds the word CHECKPOINT stays
+  hitStop:         { value: 3,     min: 0,    max: 10,   step: 1 },     // frames the picture holds still on a stomp ...
+  hitStopBoss:     { value: 5,     min: 0,    max: 15,   step: 1 },     // ... and on a boss hit
+  dustFall:        { value: 250,   min: 50,   max: 300,  step: 10 },    // landing faster than this (px/s) kicks up dust
+  shakeTime:       { value: 0.12,  min: 0,    max: 0.6,  step: 0.02 },  // seconds the picture shakes when something heavy lands (off with Fewer flashes)
+  lowTime:         { value: 60,    min: 0,    max: 200,  step: 5 },     // seconds left when Hamo complains about the time
+  hazeDay:         { value: 0.38,  min: 0,    max: 0.8,  step: 0.02 },  // haze over the street backdrop by day ...
+  hazeDusk:        { value: 0.28,  min: 0,    max: 0.8,  step: 0.02 },  // ... and at sunset
+  propHaze:        { value: 0.28,  min: 0,    max: 0.6,  step: 0.02 },  // kiosks, garages and carts: how far they fade back (reload to see)
   // ---- power (koshary)
   glideFall:       { value: 45,    min: 10,   max: 200,  step: 5 },     // galabeya cape: fall speed while gliding (hold jump)
   glideBumpWait:   { value: 0.45,  min: 0,    max: 1,    step: 0.05 },  // after his head hits a box, holding jump glides only after this long (s); a new press glides at once
@@ -82,15 +105,29 @@ window.CONFIG = {
   waterTipDist:    { value: 8,     min: 2,    max: 15,   step: 1 },     // tiles before the first puddle where it appears
   smokePuffs:      { value: 2,     min: 1,    max: 4,    step: 1 },    // puffs per release (thick smoke, owner 2026-12-17)
   smokeAlpha:      { value: 1,     min: 0.3,  max: 1,    step: 0.05 }, // smoke opacity when fresh
-  brideTalk:       { value: 3.2,   min: 1,    max: 8,    step: 0.2 },  // s the bride talks to Hamo before the stage is clear (jump skips it)
+  brideTalk:       { value: 2.2,   min: 1,    max: 8,    step: 0.2 },  // s the bride talks to Hamo before the stage is clear (jump skips it)
   brideScore:      { value: 2000,  min: 0,    max: 9000, step: 100 },  // points for reaching the bride (wedding levels have no sign pole)
-  busIn:           { value: 1.1,   min: 0.4,  max: 3,    step: 0.1 },  // street ending: s the microbus takes to reverse in
-  trainIn:         { value: 1.5,   min: 0.5,  max: 4,    step: 0.1 },  // metro ending: s the train takes to roll in and stop
+  busIn:           { value: 0.8,   min: 0.4,  max: 3,    step: 0.1 },  // street ending: s the microbus takes to reverse in
+  trainIn:         { value: 1.1,   min: 0.5,  max: 4,    step: 0.1 },  // metro ending: s the train takes to roll in and stop
   trainAccel:      { value: 330,   min: 80,   max: 1200, step: 10 },   // metro ending: how fast it leaves, px/s²
   busWalk:         { value: 115,   min: 50,   max: 220,  step: 5 },    // street ending: Hamo's walk to the door, px/s
   busAccel:        { value: 430,   min: 100,  max: 1200, step: 10 },   // street ending: how fast it drives off, px/s²
-  ladderClimb:     { value: 90,   min: 40,   max: 300,  step: 5 },    // sewer ending: how fast Hamo climbs the ladder, px/s
+  ladderClimb:     { value: 120,   min: 40,   max: 300,  step: 5 },    // sewer ending: how fast Hamo climbs the ladder, px/s
   climbStep:       { value: 11,    min: 4,    max: 30,   step: 1 },     // sewer ending: px climbed per hand
+  bossDoorTime:    { value: 0.7,   min: 0.2,  max: 2,    step: 0.05 },  // boss room: seconds the great door takes to open
+  bossDarkTime:    { value: 0.5,   min: 0.1,  max: 2,    step: 0.05 },  // seconds until the picture is black after he went in
+  bossDark:        { value: 0.86,  min: 0,    max: 1,    step: 0.02 },  // how dark the hall is before the lamps come on
+  bossCardTime:    { value: 2,     min: 0.5,  max: 5,    step: 0.1 },   // seconds the boss's name stays
+  musicVol:        { value: 0.3,   min: 0,    max: 1,    step: 0.02 },  // music loudness when the player's Music slider is at 7
+  musicMenu:       { value: 0.8,   min: 0,    max: 1.5,  step: 0.05 },  // start menu, next to a level's music (1)
+  musicMap:        { value: 0.7,   min: 0,    max: 1.5,  step: 0.05 },  // map and shop
+  musicStory:      { value: 0.35,  min: 0,    max: 1.5,  step: 0.05 },  // under the voices of a story page
+  musicTune:       { value: 1,     min: 0,    max: 2,    step: 0.05 },  // start, death, clear and game over tunes
+  musicDuck:       { value: 0.45,  min: 0,    max: 1,    step: 0.05 },  // how far the music dips under a big sound
+  musicDuckTime:   { value: 0.45,  min: 0,    max: 2,    step: 0.05 },  // seconds it stays down
+  musicFade:       { value: 0.5,   min: 0.05, max: 3,    step: 0.05 },  // seconds from one piece to the next
+  musicBossRate:   { value: 1.12,  min: 1,    max: 1.5,  step: 0.01 },  // the groom's theme while a boss fights
+  musicFesRate:    { value: 1.2,   min: 1,    max: 1.6,  step: 0.01 },  // the main theme's phrase while the feseekh works
   deathHold:       { value: 0.7,   min: 0,    max: 1,    step: 0.05 },  // seconds Hamo stands hurt before he falls off the screen
   deathPop:        { value: 400,   min: 200,  max: 800,  step: 10 },    // how high he hops when an enemy gets him (px/s)
   pitHang:         { value: 0.35,  min: 0,    max: 1,    step: 0.05 },  // seconds he hangs at the top of the hop out of a pit
@@ -103,9 +140,10 @@ window.CONFIG = {
   zipScore:        { value: 2000,  min: 0,    max: 9000, step: 100 },  // rooftop ending: points for grabbing the clothesline
   zipAccel:        { value: 320,   min: 80,   max: 1200, step: 10 },   // rooftop ending: how fast Hamo picks up speed on the line, px/s²
   zipSpeed:        { value: 290,   min: 80,   max: 600,  step: 10 },   // rooftop ending: his top speed on the line, px/s
-  irisTime:        { value: 0.6,   min: 0.2,  max: 2,    step: 0.05 }, // every ending: s the circle takes to close
+  clearTime:       { value: 1.7,   min: 0.5,  max: 6,    step: 0.1 },  // every ending: s the score card stays before the map
+  irisTime:        { value: 0.45,  min: 0.2,  max: 2,    step: 0.05 }, // every ending: s the circle takes to close
   poleSlide:       { value: 130,   min: 40,   max: 300,  step: 10 },   // px/s Hamo and the sign slide down the goal pole
-  chandelierTrigger: { value: 56,  min: 16,   max: 120,  step: 4 },    // px before a chandelier's centre where Hamo makes it shake
+  chandelierTrigger: { value: 112, min: 16,   max: 120,  step: 4 },    // px before a chandelier's centre where Hamo makes it shake
   chandelierDelay: { value: 0.4,   min: 0.1,  max: 1.5,  step: 0.05 }, // seconds a chandelier shakes before it drops
   chandelierGravity: { value: 900, min: 300,  max: 2000, step: 50 },   // px/s^2 a falling chandelier accelerates
   // ---- castle traps of World 2 (2-4 and 2-9, owner 2026-12-23)
