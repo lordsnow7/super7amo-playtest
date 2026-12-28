@@ -48,6 +48,13 @@ window.CONFIG = {
   platDip:         { value: 1.5,   min: 0,    max: 4,    step: 0.25 }, // how far a platform gives when Hamo lands on it, px (picture only)
   platDipTime:     { value: 0.16,  min: 0.05, max: 0.5,  step: 0.01 },
   platFanFps:      { value: 20,    min: 4,    max: 40,   step: 1 },    // the fans that carry moving platforms
+  // the broken wooden platform with red caution tape (owner 2026-12-28): shakes, drops, comes back
+  fallShake:       { value: 0.5,   min: 0.2,  max: 1.5,  step: 0.05 }, // seconds from his landing to the drop
+  fallGravity:     { value: 420,   min: 100,  max: 1200, step: 20 },   // slow start, so he can still jump off
+  fallMax:         { value: 230,   min: 80,   max: 290,  step: 10 },   // never faster than Hamo falls
+  fallFar:         { value: 16,    min: 8,    max: 40,   step: 1 },    // tiles it falls before it is gone (about a screen)
+  fallBack:        { value: 2.5,   min: 0.5,  max: 8,    step: 0.25 }, // seconds until it is back
+  fallBlink:       { value: 0.45,  min: 0,    max: 1.5,  step: 0.05 }, // it blinks this long before it is solid again
   // ---- camera (tiles)
   camLookAhead:    { value: 4,     min: 0,    max: 8,    step: 0.5 },   // guide: 3-5 tiles of forward view
   camDeadZone:     { value: 1.5,   min: 0,    max: 5,    step: 0.25 },  // half-width of the horizontal dead zone
@@ -69,6 +76,21 @@ window.CONFIG = {
   fesCycle:        { value: 5,     min: 2,    max: 30,   step: 1 },     // his colours change every so many frames (60 a second), like an old star
   fesSmell:        { value: 0.42,  min: 0,    max: 1,    step: 0.02 },  // how strong the smell cloud looks
   // ---- Playtest 3 (critique 2026-12-27)
+  // ---- the soda can: one life (owner 2026-12-28)
+  canWait:         { value: 0.3,   min: 0,    max: 1.5,  step: 0.05 },  // seconds it stands on its box before it slides off
+  canSpeed:        { value: 65,    min: 0,    max: 120,  step: 5 },     // px/s it slides, a little faster than the koshary
+  musicLowRate:    { value: 1.12,  min: 1,    max: 1.5,  step: 0.01 },  // the level's music when the time runs low (lowTime)
+  shopHintAt:      { value: 80,    min: 0,    max: 500,  step: 10 },    // the first time he has this many coins on the map, the shop tag jumps
+  phoneText:       { value: 1.5,   min: 1,    max: 2,    step: 0.1 },   // hints and map words on an upright phone, times their normal size
+  lifeJump:        { value: 0.6,   min: 0,    max: 2,    step: 0.1 },   // seconds the lives counter jumps after a can
+  // ---- Playtest 5 (critique 2026-12-28)
+  stompWide:       { value: 3,     min: 0,    max: 6,    step: 0.5 },   // px a stomp reaches past the hurt area on each side and at the top
+  wingWait:        { value: 0.35,  min: 0,    max: 1,    step: 0.05 },  // seconds a pot that just lost its wings touches nothing
+  platLip:         { value: 0.5,   min: 0,    max: 4,    step: 0.5 },   // px of him that must be over a platform to stand on it (blocks: 0.5 to 1)
+  springFree:      { value: 0.75,  min: 0,    max: 1.5,  step: 0.05 },  // seconds after a spring in which letting go of jump does not cut the flight
+  bossCrouch:      { value: 0.35,  min: 0,    max: 1,    step: 0.05 },  // seconds the 1-9 boss stands still before each jump (the warning)
+  deathSkip:       { value: 0.8,   min: 0.3,  max: 2,    step: 0.1 },   // seconds after a death from which a press starts the next try
+  chainLife:       { value: 6,     min: 3,    max: 12,   step: 1 },     // enemies stomped without landing that give a life (once per level try)
   cpSafe:          { value: 2,     min: 0,    max: 5,    step: 0.1 },   // seconds nothing hurts Hamo after he comes back at a checkpoint
   cpBanner:        { value: 0.8,   min: 0.2,  max: 3,    step: 0.1 },   // seconds the word CHECKPOINT stays
   hitStop:         { value: 3,     min: 0,    max: 10,   step: 1 },     // frames the picture holds still on a stomp ...
@@ -100,7 +122,7 @@ window.CONFIG = {
   fireSpeed:       { value: 200,   min: 80,   max: 400,  step: 10 },   // px/s a cigarette fireball flies sideways
   fireBounce:      { value: 180,   min: 80,   max: 400,  step: 10 },   // px/s upward kick each time a fireball hits the floor
   fireMax:         { value: 2,     min: 1,    max: 4,    step: 1 },    // fireballs on screen at once (Mario-like: 2)
-  fireBossHits:    { value: 3,     min: 1,    max: 8,    step: 1 },    // fireballs per 1 boss damage
+  fireBossHits:    { value: 5,     min: 1,    max: 8,    step: 1 },    // fireballs per 1 boss damage
   firePotScore:    { value: 200,   min: 0,    max: 1000, step: 50 },   // points for a pot burnt by a fireball
   smokeEvery:      { value: 0.2,   min: 0.05, max: 1.5,  step: 0.01 }, // s between smoke puffs from the big cigarette
   tipTime:         { value: 3.5,   min: 1,    max: 8,    step: 0.5 },  // s an on-screen level tip stays up
@@ -163,6 +185,20 @@ window.CONFIG = {
   slamRest:        { value: 0.55,  min: 0.1,  max: 3,    step: 0.05 },   // seconds it stays on the floor
   slamRise:        { value: 62,    min: 10,   max: 300,  step: 2 },   // how fast the chain pulls it back up, px/s
   fireBarSpeed:    { value: 2,     min: 0.5,  max: 5,    step: 0.1 },   // radians per second a fire bar turns (bride's house)
+  // the gas cylinder that throws spanners (owner 2026-12-28)
+  gasSpeed:        { value: 20,    min: 0,    max: 80,   step: 2 },     // px/s while it paces
+  gasRoam:         { value: 24,    min: 0,    max: 96,   step: 4 },     // it paces this far to each side of its place, px
+  gasEvery:        { value: 1.5,   min: 0.3,  max: 6,    step: 0.1 },   // s of pacing between two throws
+  gasAfterCp:      { value: 1.5,   min: 0,    max: 6,    step: 0.1 },   // extra wait before its first throw when a try starts at a checkpoint
+  cpClear:         { value: 8,     min: 0,    max: 20,   step: 1 },     // when a try starts at a checkpoint, walkers this many tiles behind it are left out
+  gasFirst:        { value: 0.5,   min: 0,    max: 6,    step: 0.1 },   // ... but only this long before its first throw
+  gasAim:          { value: 0.6,   min: 0.2,  max: 2,    step: 0.05 },  // s the arm goes up first (the warning)
+  gasAfter:        { value: 0.35,  min: 0.1,  max: 2,    step: 0.05 },  // s it stands after the throw
+  gasLob:          { value: 1.0,   min: 0.5,  max: 2,    step: 0.05 },  // s the spanner is in the air
+  gasNear:         { value: 56,    min: 0,    max: 120,  step: 4 },     // closer than this it cannot throw, px
+  gasFar:          { value: 200,   min: 60,   max: 400,  step: 10 },    // farther than this it does not throw, px
+  wakeMargin:      { value: 16,    min: 0,    max: 400,  step: 8 },     // a walking enemy starts moving this many px outside the picture (critique 2026-12-28)
+  pitTurn:         { value: 40,    min: 0,    max: 96,   step: 4 },     // ... and turns round this many px before a pit, so the landing place stays free
   potSpeed:        { value: 24,    min: 0,    max: 80,   step: 2 },
   traySpeed:       { value: 230,   min: 120,  max: 320,  step: 10 },   // px/s of the empty tray after Hamo kicks it (faster than his sprint)
   stompBounce:     { value: -195,  min: -400, max: -100, step: 5 },
@@ -173,7 +209,7 @@ window.CONFIG = {
   bossHp:          { value: 3,     min: 1,    max: 8,    step: 1 },
   ammSpeed:        { value: 32,    min: 0,    max: 120,  step: 2 },     // 2-9 boss (the uncle): walking speed
   ammSafe:         { value: 1.7,   min: 0.6,  max: 4,    step: 0.1 },   // s after a hit when he cannot be hit again (he throws in that time)
-  shebshebEvery:   { value: 1.9,   min: 0.5,  max: 6,    step: 0.1 },   // s of walking between two throws (shorter after each hit)
+  shebshebEvery:   { value: 1.4,   min: 0.5,  max: 6,    step: 0.1 },   // s of walking between two throws (shorter after each hit)
   shebshebAim:     { value: 0.6,   min: 0.2,  max: 2,    step: 0.05 },  // s he holds the slipper up before throwing (the warning)
   shebshebSpeed:   { value: 140,   min: 60,   max: 300,  step: 5 },     // the straight throw, px/s
   shebshebLob:     { value: 1.0,   min: 0.5,  max: 2,    step: 0.05 },  // s the high throw is in the air
@@ -196,10 +232,14 @@ window.CONFIG = {
   // ---- run rules
   lives:           { value: 3,     min: 1,    max: 9,    step: 1 },
   levelTime:       { value: 400,   min: 60,   max: 999,  step: 10 },
-  oneUpPrice:      { value: 100,   min: 5,    max: 200,  step: 5 },     // البقال shop
-  koshPrice:       { value: 50,    min: 5,    max: 500,  step: 5 },     // koshary in the shop: makes Hamo big
-  galPrice:        { value: 120,   min: 10,   max: 500,  step: 10 },    // galabeya in the shop (owner 2026-12-17)
-  packPrice:       { value: 120,   min: 10,   max: 500,  step: 10 },    // cigarette pack in the shop
+  oneUpPrice:      { value: 200,   min: 5,    max: 500,  step: 5 },     // البقال shop
+  koshPrice:       { value: 80,    min: 5,    max: 500,  step: 5 },     // koshary in the shop: makes Hamo big
+  galPrice:        { value: 150,   min: 10,   max: 500,  step: 10 },    // galabeya in the shop (owner 2026-12-17)
+  packPrice:       { value: 150,   min: 10,   max: 500,  step: 10 },    // cigarette pack in the shop
+  shopMaxLives:    { value: 9,     min: 3,    max: 99,   step: 1 },     // the shop sells no more lives from here on (critique 2026-12-28)
+  mapGuard:        { value: 0.4,   min: 0,    max: 2,    step: 0.1 },   // seconds B and START do nothing after the map opens (people still mash them)
+  buyGuard:        { value: 0.35,  min: 0,    max: 1,    step: 0.05 },  // seconds between two presses that count in the shop
+  autoWalkWait:    { value: 0.6,   min: 0,    max: 3,    step: 0.1 },   // after a first clear Hamo waits this long, then walks to the next level
 };
 window.C = k => window.CONFIG[k].value;
 

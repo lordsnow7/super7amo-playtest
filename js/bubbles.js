@@ -5,8 +5,8 @@
   const STYLE = { font: 'Tahoma, "Segoe UI", Arial', weight: 'bold', size: 10, line: 13, padX: 8, padY: 5, radius: 6, border: 0.75, tailW: 7, tailH: 6,
     fill: '#ffffff', edge: '#1a1a1a', text: '#111111', baseTime: 1.2, timePerLetter: 0.06 };   // sizes in game px, times in s
   const TEXT = {
-    shokok: ['مفيش شكك يا أستاذ!'], ana: ['مش أنا!'], hamd: ['الحمد لله'], satr: ['يا ساتر!'],
-    aqbalek: ['عقبالك يا حمو!'], emta: ['إمتى نفرح بيك؟'], groom: ['العريس وصل!'], lolo: ['لولولولي!'], shebsheb: ['خد الشبشب ده!'], taala: ['تعالى هنا يا واد!'], qesma: ['شكرًا يا حمو', 'بس كل حاجة قسمة ونصيب'],
+    shokok: ['مفيش شكك يا أستاذ!'], sh_in: ['نورت المحل يا حمو!'], sh_ask: ['متأكد؟ مفيش ترجيع!'], sh_gal: ['هتسيب الجلابية؟'], sh_pack: ['هتسيب السجاير؟'], sh_yum: ['بالهنا والشفا!'], sh_ok: ['تسلم إيدك!'], sh_have: ['ما هي معاك!'], sh_big: ['ما إنت كبير أصلاً!'], sh_full: ['سيب حاجة للزباين!'], ana: ['مش أنا!'], hamd: ['الحمد لله'], satr: ['يا ساتر!'],
+    aqbalek: ['عقبالك يا حمو!'], emta: ['إمتى نفرح بيك؟'], groom: ['العريس وصل!'], lolo: ['لولولولي!'], dahr: ['آه يا ضهري!'], shebsheb: ['خد الشبشب ده!'], taala: ['تعالى هنا يا واد!'], qesma: ['شكرًا يا حمو', 'بس كل حاجة قسمة ونصيب'],
     umbrella: ['الشمسية بـ ٢٠٠ جنيه يا باشا', 'والكرسي لوحده!'], gelato: ['جيلاتي يا باشا؟', 'مانجا ولا فراولة؟'],
     abyad: ['يا نهار أبيض!'], allah: ['الله عليك يا حمو!'], halawa: ['يا حلاوة!'], goal: ['جوووون!'], waqt: ['الوقت يا جدعان!'] };   // Hamo, each once per level (critique 2026-12-27)
   const K = 4, sizes = {}, pics = new Map(), canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };

@@ -15,17 +15,18 @@
     'common/a1': ['coin_spin', 'hamo_small', 'koshary'],
     'common/k4': ['pack_item', 'fire_0', 'fire_1', 'fire_2', 'fire_3', 'smoke_s', 'smoke_m', 'smoke_l', 'spark_0', 'spark_1'],
     'common/s4': ['pole_cap', 'pole_shaft', 'pole_base', 'sign_1', 'sign_2', 'sign_3', 'sign_4', 'sign_5', 'sign_6', 'sign_7', 'sign_8', 'sign_9'],   // level-end street-sign pole, one sign per level (2026-12-16)
-    'common/i4': ['koshary_box', 'galabeya_item', 'feseekh'],   // power-up items, crisp 4 art px per game px (owner: only Hamo is chunky)
+    'common/i4': ['koshary_tub', 'galabeya_item', 'feseekh', 'soda_can'],   // power-up items, crisp 4 art px per game px (owner: only Hamo is chunky)
     'common/w4': ['qblock', 'qblock_used', 'pipe_top', 'pipe_body', 'spring_0', 'spring_1', 'cloud_s', 'cloud_s2', 'cloud_m', 'cloud_m2', 'cloud_l', 'cloud_l2',
       'block_cracked', 'block_sand', 'block_brick', 'block_granite', 'block_lime'],   // modern fine pixels (owner 2026-12-22: only Hamo is retro)
     // the walking enemies, redrawn as one set (critic's pass, Playtest 4): one dark outline, big eyes that look left, 4-step pot walk.
     // pot: plain = light clay, _b = burnt clay for bright levels, _a = Alexandria's blue and white band; dome = on its crimson trolley, dome_lid = stomped, shell = sliding
-    'common/e4': ['pot_0', 'pot_0_b', 'pot_0_a', 'pot_0_ba', 'pot_1', 'pot_1_b', 'pot_1_a', 'pot_1_ba', 'pot_2', 'pot_2_b', 'pot_2_a', 'pot_2_ba', 'pot_3', 'pot_3_b', 'pot_3_a', 'pot_3_ba', 'pot_flat', 'pot_flat_b', 'pot_flat_a', 'pot_flat_ba', 'pot_ko', 'pot_ko_b', 'pot_ko_a', 'pot_ko_ba',
+    'common/e4': ['gas_0', 'gas_1', 'gas_2', 'gas_3', 'gas_ready', 'gas_aim', 'gas_throw', 'gas_flat', 'gas_ko', 'spanner', 'pot_0', 'pot_0_b', 'pot_0_a', 'pot_0_ba', 'pot_1', 'pot_1_b', 'pot_1_a', 'pot_1_ba', 'pot_2', 'pot_2_b', 'pot_2_a', 'pot_2_ba', 'pot_3', 'pot_3_b', 'pot_3_a', 'pot_3_ba', 'pot_flat', 'pot_flat_b', 'pot_flat_a', 'pot_flat_ba', 'pot_ko', 'pot_ko_b', 'pot_ko_a', 'pot_ko_ba',
       'dome_0', 'dome_1', 'dome_lid', 'shell_0', 'shell_1', 'shell_2'],
     'street/w4': ['brick_terra', 'far_270', 'mid_270', 'shrub_s', 'shrub_m', 'shrub_l', 'ful_cart', 'news_1', 'news_2', 'news_3', 'news_4'],   // backgrounds recut from the large originals at 4 px (2026-12-23)
     // the only platforms of the normal levels (owner 2026-12-27: fewer kinds, reused everywhere): 2 tiles = air-conditioner compressor,
     // 1, 3 and 4 tiles = scaffold plank (ends + middles). They float freely (owner 2026-12-27: no reason needed); fan = under the moving ones
-    'common/pk4': ['plank_l', 'plank_r', 'plank_a', 'plank_b', 'fan_0', 'fan_1', 'fan_2', 'ac_0', 'ac_1', 'ac_2', 'ac_3'],
+    'common/pk4': ['plank_l', 'plank_r', 'plank_a', 'plank_b', 'fan_0', 'fan_1', 'fan_2', 'ac_0', 'ac_1', 'ac_2', 'ac_3',
+      'brk_1_0', 'brk_1_1', 'brk_2_0', 'brk_2_1', 'brk_3_0', 'brk_3_1', 'brk_4_0', 'brk_4_1', 'brk_chips'],   // the falling platform: the same plank broken, with red caution tape (tiles_state), and its loose chips
     'bride/c4': ['cake_l', 'cake_m', 'cake_r'],   // the castle's cake platform in pieces: every width keeps the same pixel size
     'common/n2': ['crate_x', 'crate_fruit', 'boxes'],
     'common/h4': ['wet_l', 'wet_m', 'wet_r', 'bucket'],   // dirty water on every slippery stretch, and the bucket it came from (2026-12-23)
@@ -48,7 +49,7 @@
     'bride/b4': ['wall', 'floor_top', 'floor_fill', 'block', 'block_crack', 'ceil', 'ceil_drape', 'ceil_beads', 'honey_0', 'honey_1', 'honey_2', 'honey_fill',
       'arch', 'banner', 'urn', 'lantern_hang', 'cabinet', 'sweets', 'gift_small', 'gift_big', 'chair', 'chandelier',
       'firebar_pivot', 'fireball_0', 'fireball_1', 'fireball_2', 'chain'],
-    'bride/e4': ['tea_0', 'tea_1', 'tea_flat', 'tea_ko', 'boss_0', 'boss_1', 'boss_hurt', 'boss_down', 'falafel_0', 'falafel_1'],   // tea glasses, their boss and the darker falafel (Playtest 4)
+    'bride/e4': ['boss_0', 'boss_1', 'boss_hurt', 'boss_down', 'falafel_0', 'falafel_1'],   // the tea glass boss (his small tea glasses went, owner 2026-12-28) and the darker falafel (Playtest 4)
     'bride/a4': ['amm_walk_0', 'amm_walk_1', 'amm_aim', 'amm_throw', 'amm_hurt', 'amm_down', 'amm_shebsheb'],   // the 2-9 boss, same drawing style as the bride (owner 2026-12-23); he faces left
     'bride/x4': ['stove', 'flame_s', 'flame_0', 'flame_1', 'flame_2', 'splash_0', 'splash_1', 'halla_calm', 'halla_angry', 'door_0', 'door_1', 'door_2'],   // the traps of World 2's castles (owner 2026-12-23)
     'bride/p4': ['cake', 'utensils'],   // both now stand on tables (2026-12-23)
@@ -78,7 +79,7 @@
         const at = PK && PK.at[dir + '/' + n]; if (at) { (inSheet[at[0]] = inSheet[at[0]] || []).push([key, d, dir + '/' + n, at]); continue; }
         jobs.push(BOOT.pic('assets/' + dir + '/' + n + (PK ? '.webp' : '.png'), name).then(i => { i.den = d; im[key] = i; })); } }
     for (const k in inSheet) jobs.push(BOOT.pic(PK.sheets[k], name).then(sh => { for (const [key, d, id, a] of inSheet[k]) { const c = document.createElement('canvas'); c.width = a[3]; c.height = a[4]; c.den = d; c.src = id; c.getContext('2d').drawImage(sh, a[1], a[2], a[3], a[4], 0, 0, a[3], a[4]); im[key] = c; } }));
-    if (name === 'core') { jobs.push(BOOT.pic('assets/map/world1_map.jpg', name).then(i => { im.map = i; })); for (const f of ['logo/logo', 'a1/hamo_run_black']) jobs.push(BOOT.pic('assets/common/' + f + '.png', name)); }
+    if (name === 'core') { jobs.push(BOOT.pic('assets/map/world1_map.jpg', name).then(i => { im.map = i; }), BOOT.pic('assets/map/shop.jpg', name).then(i => { im.shop = i; })); for (const f of ['logo/logo', 'a1/hamo_run_black']) jobs.push(BOOT.pic('assets/common/' + f + '.png', name)); }
     if (name === 'alex') jobs.push(BOOT.pic('assets/map/world2_map.jpg', name).then(i => { im.map2 = i; }));
     await Promise.all(jobs); ready[name] = true; })(); }
 
@@ -87,6 +88,7 @@
   function hsl2rgb(h, s, l) { h = ((h % 360) + 360) % 360 / 360; if (!s) return [l * 255, l * 255, l * 255]; const q = l < 0.5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q; const f = t => { t = (t + 1) % 1; return t < 1 / 6 ? p + (q - p) * 6 * t : t < 1 / 2 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p; }; return [f(h + 1 / 3) * 255, f(h) * 255, f(h - 1 / 3) * 255]; }
   const mix = (c, t, k) => c.map((v, i) => v + (t[i] - v) * k);
   const TF = {
+    rust: (r, g, b) => { const l = r * 0.3 + g * 0.6 + b * 0.1; return [l * 0.85 + 40, l * 0.6 + 22, l * 0.4 + 12]; },   // the water bucket: blue looked like the gas cylinder
     B: (r, g, b) => { let [h, s, l] = rgb2hsl(r, g, b); if (h >= 255 || (h < 12 && s < 0.45)) { h = 188; s *= 0.7; } else if (h < 35) { h += 8; s *= 0.88; } else if (h < 70) { h += 3; s *= 0.96; }
       let c = hsl2rgb(h, s, l); c = mix(c, [36, 104, 128], Math.max(0, 0.5 - l) * 0.6); return [c[0] - 1.2, c[1] + 0.8, c[2] + 4]; },
     dusk: (r, g, b) => { const c = mix([r, g, b], [r * 1.1, g * 0.82, b * 0.7], 0.7); return c.map(v => v * 0.92); },
@@ -193,7 +195,7 @@
     for (const r of runs) if (r.y === L.GY) for (const x of [r.a * B - bw * 0.6, r.a * B - bw * 0.3, r.a * B + 4, r.a * B + 24, r.a * B + 44]) if (propFits(L, x, L.GY * B - bh, bw, bh, true) && !taken.some(([tx, tw]) => tx < x + bw + 4 && tx + tw > x - 4)) { r.bucket = x; break; }
     return runs; }
   function puddles(L) { if (!L.slick || !L.slick.size) return; const runs = L.wet || (L.wet = wetRuns(L)), g = R.g, tf = L.theme === 'sewer' ? 'teal' : L.look === 'night' ? 'nightWet' : '';
-    const [l, m, r, bk] = ['wet_l', 'wet_m', 'wet_r', 'bucket'].map(k => V('common/' + k, k === 'bucket' && tf === 'nightWet' ? 'nightPlay' : tf)), [cw, ph] = size(l), [mw] = size(m);
+    const [l, m, r, bk] = ['wet_l', 'wet_m', 'wet_r', 'bucket'].map(k => V('common/' + k, k === 'bucket' ? (L.look === 'night' ? 'rust+nightPlay' : 'rust') : tf)), [cw, ph] = size(l), [mw] = size(m);
     for (const q of runs) { const x0 = q.a * B - R.cam, x1 = (q.b + 1) * B - R.cam, y = q.y * B - 1; if (x1 < -40 || x0 > W + 40) continue;
       if (q.bucket !== undefined) { D(bk, q.bucket - R.cam, q.y * B - size(bk)[1]); }
       g.save(); g.beginPath(); g.rect(x0 + cw, y, Math.max(0, x1 - x0 - 2 * cw), ph); g.clip(); for (let x = x0 + cw; x < x1 - cw; x += mw) D(m, x, y); g.restore(); D(l, x0, y); D(r, x1 - cw, y);
@@ -468,7 +470,7 @@
         cr: [b('ceil'), b('ceil_drape'), b('ceil'), b('ceil_beads')], fill: b('floor_fill'), honey: [0, 1, 2].map(i => im['bride/honey_' + i]), honeyFill: im['bride/honey_fill'] };
       // background props are a step darker than the play layer and stand 3 px behind the floor edge (the floor tile covers
       // their feet), so they read as furniture against the wall, not as things Hamo can touch
-      for (const k of ['arch', 'urn', 'lantern_hang', 'cabinet', 'sweets', 'cake', 'chair', 'utensils']) L.img[k] = V('bride/' + k, n ? 'dim+dim' : 'dim');
+      for (const k of ['arch', 'urn', 'lantern_hang', 'cabinet', 'sweets', 'cake', 'chair', 'utensils']) L.img[k] = V('bride/' + k, n || !['arch', 'urn', 'lantern_hang'].includes(k) ? 'dim+dim' : 'dim');   // furniture stays behind the play: bright red chairs read as enemies
       L.img.banner = V(L.world === 2 ? 'alex/s4/banner_alex' : 'bride/banner', n ? 'dim+dim' : 'dim');   // World 2: 'الحج سحبله واحدة اسكندراني'
       L.img.chandelier = b('chandelier'); L.img.aunt1 = n ? V('gags/aunt1', 'dim') : im['gags/aunt1']; L.img.aunt2 = n ? V('gags/aunt2', 'dim') : im['gags/aunt2'];
       L.cakes = true;   // every platform is a cake on chains
