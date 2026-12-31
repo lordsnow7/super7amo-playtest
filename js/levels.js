@@ -21,7 +21,7 @@
 (function () {
   function mk(o) {
     const L = Object.assign({ h: 20, plats: [], springs: [], pots: [], coins: [], cps: [], decor: [], slick: new Set(), goal: null, boss: null }, o);
-    L.GY = L.h - 2; if (!L.start) L.start = [3, L.GY];
+    L.GY = L.street || L.h - 2;   /* street = the ground row when there is room below it (3-3: the lagoons) */ if (!L.start) L.start = [3, L.GY];
     L.grid = [...Array(L.h)].map(() => Array(L.w).fill(''));
     return L;
   }

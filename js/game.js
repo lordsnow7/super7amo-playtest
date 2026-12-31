@@ -11,7 +11,7 @@
 // moves to the platform Hamo lands on and otherwise only when he nears the top or bottom of the screen.
 (function () {
   const { im, load, V, R, D, size, THEMES, txt, seeded } = ART;
-  const WORLDS = [null, WORLD1.LEVELS, WORLD2.LEVELS];   // World 2 Alexandria (2026-12-18)
+  const WORLDS = [null, WORLD1.LEVELS, WORLD2.LEVELS, WORLD3.LEVELS];   // World 2 Alexandria (2026-12-18)
   let world = 1, LEVELS = WORLDS[1];
   const B = 16, W = VIEW.W, VH = VIEW.VH, DT = 1 / 60, NEVER = -1e9;
   const SMALL = { w: 10, h: 15 }, BIG = { w: 12, h: 30 };
@@ -32,10 +32,12 @@
   function persist() { try { localStorage.setItem(skeyOf(slot), JSON.stringify(save)); localStorage.setItem('s7_slot', slot); } catch (e) { } }
   // each world keeps its own progress: ws() = the current world's { unlocked, done, node } (World 1's live on save itself,
   // as before, so old saves keep working). World 2 opens once World 1 is cleared (or a test tool opens it)
-  const ws = () => world === 1 ? save : (save.w2 = save.w2 || { unlocked: 1, done: {}, node: 1 });
+  const wsOf = n => n === 1 ? save : (save['w' + n] = save['w' + n] || { unlocked: 1, done: {}, node: 1 }), ws = () => wsOf(world);
   const w2Open = () => !!((save.done && save.done[9]) || save.w2);
+  const w3Open = () => !!((save.w2 && save.w2.done && save.w2.done[9]) || save.w3);   // World 3 (being built): opens after World 2, or from the test tools
+  const lastWorld = () => save.world === 3 && w3Open() ? 3 : save.world === 2 && w2Open() ? 2 : 1;
   const skey = id => world === 1 ? id : world + '-' + id;   // per-level stats key
-  if (save.world === 2 && w2Open()) { world = 2; LEVELS = WORLDS[2]; }
+  world = lastWorld(); LEVELS = WORLDS[world];
 
   // ------------------------------------------------------------------ input (keyboard, touch pad, gamepad)
   const held = {}, hit = {};
@@ -60,19 +62,21 @@
     t_run: ['HOLD {R} TO RUN, THEN JUMP THE PIT!', 'اجري (خليك دايس {R}) ونط فوق الحفرة!'], t_runT: ['HOLD {R}, SLIDE YOUR THUMB TO {J}: JUMP!', 'خليك دايس {R} وزحلق صباعك على {J} عشان تنط بعيد!'], t_chand: ['WATCH THE CHANDELIERS!', 'خلي بالك من النجف!'], skip: ['{J}: SKIP', '{J}: عدّي'], turn: ['TURN YOUR PHONE: BIGGER PICTURE', 'اقلب الموبايل بالعرض، الصورة هتكبر'],
     ps_t: ['CONTROLLER SETUP', 'ظبط الدراع'], ps_no: ['NO CONTROLLER YET - PRESS ANY BUTTON ON IT', 'مفيش دراع لسه: دوس أي زرار عليه'], ps_p: ['> PRESS {v}', 'دوس: {v}'], ps_ok: ['SAVED ON THIS DEVICE', 'اتحفظ على الجهاز ده'], ps_h: ['ENTER OR TAP: SKIP, KEEP DEFAULT    ESC: CANCEL', 'Enter أو لمسة: سيبه زي ما هو · Esc: إلغاء'],
     pk_up: ['UP', 'فوق'], pk_down: ['DOWN', 'تحت'], pk_left: ['LEFT', 'شمال'], pk_right: ['RIGHT', 'يمين'], pk_jump: ['JUMP - A', 'نط - A'], pk_run: ['RUN / FIRE - B', 'جري / نار - B'], pk_start: ['START / PAUSE', 'ابدأ / وقفة'], pk_back: ['SELECT / MENU', 'القائمة'],
-    t_swim: ['PRESS {J} TO SWIM UP', 'دوس {J} عشان تعوم لفوق'], glide: ['HOLD {J} IN THE AIR TO GLIDE', 'خليك دايس على {J} عشان تطير'], fire: ['PRESS {R} TO THROW FIRE', 'دوس {R} عشان ترمي نار'],
+    t_ride: ['STAY ON THE ROOF: THERE IS NO GROUND BELOW', 'خليك على سطح القطر: مفيش أرض تحت!'], t_low: ['LOW BARRIER: PRESS DOWN TO DUCK', 'وطّي راسك: دوس لتحت!'], t_lowS: ['LOW BARRIER: DO NOT JUMP UNDER IT', 'ماتنطش تحت اليافطة!'], t_loose: ['RED LIGHT: THE CARRIAGE IS COMING LOOSE, MOVE FORWARD!', 'النور الأحمر يعني العربية هتفك: اجري لقدام!'],
+    t_lag: ['THE WATER IS SAFE: {J} TO SWIM UP', 'المية أمان: دوس {J} عشان تعوم لفوق'], t_swim: ['PRESS {J} TO SWIM UP', 'دوس {J} عشان تعوم لفوق'], glide: ['HOLD {J} IN THE AIR TO GLIDE', 'خليك دايس على {J} عشان تطير'], fire: ['PRESS {R} TO THROW FIRE', 'دوس {R} عشان ترمي نار'],
     water: ['DIRTY WATER ON THE STREET: HAMO WILL SLIP!', 'خلي بالك مية وسخة واقعة في الشارع هتزحلق حمو'], cp: ['CHECKPOINT', 'نقطة حفظ'], level: ['WORLD {v}', 'العالم {v}'], up1: ['1UP', 'روح زيادة!'], rescued: ['RESCUED!', 'لحقناك!'], padReset: ['CONTROLLER RESET', 'الدراع رجع زي الأول'], setupOff: ['SETUP CANCELLED', 'الظبط اتلغى'],
     hamo: ['HAMO', 'حمو'], world: ['WORLD', 'العالم'], time: ['TIME', 'الوقت'], clear: ['STAGE CLEAR!', 'خلصت المرحلة!'], bonus: ['TIME BONUS {v}', 'نقط الوقت {v}'], done: ['TIME {v}', 'الوقت {v}'], deaths: ['DEATHS {v}', 'وقعت {v}'], score: ['SCORE {v}', 'النقط {v}'], newBest: ['NEW BEST!', 'رقم جديد!'], best: ['BEST {v}', 'أحسن رقم {v}'],
     paused: ['PAUSED', 'وقفة'], menu: ['MENU', 'القائمة'], back: ['BACK', 'رجوع'], resume: ['RESUME', 'كمل'], retry: ['RETRY FROM CHECKPOINT', 'عيد من نقطة الحفظ'], toMap: ['WORLD MAP', 'الخريطة'], title: ['TITLE SCREEN', 'الشاشة الأولى'], chWorld: ['CHANGE WORLD', 'غيّر العالم'], chHero: ['CHANGE HERO', 'غيّر البطل'], opts: ['OPTIONS', 'الإعدادات'],
     sndOn: ['SOUND: ON', 'الصوت: شغال'], sndOff: ['SOUND: OFF', 'الصوت: مقفول'], full: ['FULL SCREEN', 'ملء الشاشة'], padset: ['CONTROLLER SETUP', 'ظبط الدراع'], touch: ['TOUCH BUTTONS: SIZE + PLACE', 'أزرار اللمس: الحجم والمكان'], padDef: ['CONTROLLER: USE DEFAULT', 'الدراع: زي الأول'], tools: ['TEST TOOLS', 'أدوات التجربة'],
-    locked: ['LOCKED: CLEAR {v} FIRST', 'مقفولة: خلص {v} الأول'], play: ['{J}: PLAY', '{J}: العب'], shopTag: ['{R}: SHOP', '{R} : البقال'], worldBtn: ['{S}: CHANGE WORLD', '{S} : غيّر العالم'], shop: ['GROCER', ''], cleared: ['CLEAR', 'خلصت'], stat: ['BEST {a}  TIME {b}  DEATHS {c}', 'أحسن {a} · وقت {b} · وقعت {c}'], w1: ['CAIRO', 'القاهرة'], w2: ['ALEXANDRIA', 'الإسكندرية'],
+    soonLv: ['COMING SOON', 'قريباً'], locked: ['LOCKED: CLEAR {v} FIRST', 'مقفولة: خلص {v} الأول'], play: ['{J}: PLAY', '{J}: العب'], shopTag: ['{R}: SHOP', '{R} : البقال'], worldBtn: ['{S}: CHANGE WORLD', '{S} : غيّر العالم'], shop: ['GROCER', ''], cleared: ['CLEAR', 'خلصت'], stat: ['BEST {a}  TIME {b}  DEATHS {c}', 'أحسن {a} · وقت {b} · وقعت {c}'], w1: ['CAIRO', 'القاهرة'], w2: ['ALEXANDRIA', 'الإسكندرية'], w3: ['EGYPT', 'إيجيبت'],
     s_up: ['1UP', 'روح زيادة'], s_big: ['KOSHARY', 'كشري'], s_gal: ['GALABEYA', 'جلابية'], s_pack: ['SMOKES', 'سجاير'], d_up: ['ONE MORE LIFE', 'روح زيادة تنفعك'], d_big: ['BIG: TAKES ONE MORE HIT', 'تكبر وتستحمل خبطة زيادة'], d_gal: ['BIG, AND HOLD {J} TO GLIDE', 'تكبر، وخليك دايس {J} تطير'], d_pack: ['BIG, AND {R} THROWS FIRE', 'تكبر، و{R} ترمي نار'], d_next: ['STARTS WITH YOU IN THE NEXT LEVEL', 'هتبدأ بيها المرحلة الجاية'],
     b_buy: ['{J}: BUY {v}', '{J}: اشتري {v}'], b_yes: ['{J}: YES, BUY {v}', '{J}: أيوه، هات {v}'], b_swap: ['{J}: SWAP FOR {v}?', '{J}: أبدّل بـ {v}؟'], b_poor: ['{v} MORE COINS', 'ناقصك {v}'], b_have: ['YOU HAVE IT', 'معاك منها'], b_bigNow: ['BIG ALREADY', 'كبير أصلاً'], b_full: ['ENOUGH LIVES', 'كفاية أرواح'], b_leave: ['{R}: LEAVE', '{R}: اخرج'], b_no: ['{R}: NO', '{R}: لأ'], has_big: ['BIG', 'كبير'], has_gal: ['HAS GALABEYA', 'معاه جلابية'], has_pack: ['HAS PACK', 'معاه علبة سجاير'],
-    over: ['GAME OVER', 'خسرت يا حمو!'], overBack: ['BACK TO THE MAP WITH {v} LIVES', 'رجوع للخريطة بـ {v} أرواح'], wclear: ['WORLD {v} CLEAR!', 'خلصت العالم {v}!'], next: ['NEXT STOP: ALEXANDRIA!', 'المحطة الجاية: إسكندرية!'], safe: ['THE BRIDE IS SAFE... FOR NOW', 'العروسة في أمان... لحد دلوقتي'], go: ['PRESS {J}', 'دوس {J}'] };
+    over: ['GAME OVER', 'خسرت يا حمو!'], overBack: ['BACK TO THE MAP WITH {v} LIVES', 'رجوع للخريطة بـ {v} أرواح'], wclear: ['WORLD {v} CLEAR!', 'خلصت العالم {v}!'], next: ['NEXT STOP: ALEXANDRIA!', 'المحطة الجاية: إسكندرية!'], next3: ['NEXT STOP: EGYPT!', 'المحطة الجاية: إيجيبت!'], fin: ['YOU FINISHED THE GAME, HAMO!', 'خلصت اللعبة يا حمو!'], finBig: ['BIG COINS {a} OF {b}', 'العملات الكبيرة {a} من {b}'], finDeaths: ['DEATHS {v}', 'وقعت {v} مرة'], finThx: ['THANKS FOR PLAYTESTING', 'شكراً إنك جربت اللعبة'], safe: ['THE BRIDE IS SAFE... FOR NOW', 'العروسة في أمان... لحد دلوقتي'], go: ['PRESS {J}', 'دوس {J}'] };
   const dg = s => OPTS.lang ? String(s).replace(/^0+(?=\d)/, '').replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]) : String(s);
   const btn = act => act === 'start' ? (isTouch ? 'START' : keysOwn ? keyName(keyMap.start[0]) : 'ENTER') : isTouch ? (act === 'jump' ? 'A' : 'B') : keysOwn ? keyName(keyMap[act][0]) : act === 'jump' ? 'Space' : 'Shift';
-  const LATIN = new Set(['score', 'best', 'stat', 'bonus', 'done', 'deaths']);   // small numbers keep 0-9 in Arabic too, like the score line: the Arabic zero is only a dot
-  function tx(k, v, lang = OPTS.lang ? 1 : 0) { const dg1 = LATIN.has(k) ? s => String(s) : dg; let s = WORDS[k][lang]; if (v && typeof v === 'object') for (const q in v) s = s.replace('{' + q + '}', dg1(v[q])); else s = s.replace('{v}', dg1(v)); s = s.replace('{S}', btn('start')).replace('{J}', btn('jump')).replace('{R}', btn('run')); return lang ? s : s.toUpperCase(); }
+  const LATIN = new Set(['stat']);   // Arabic screens use Arabic numbers; 0-9 stay only in the pixel letters of the top bar and the map bars (critic, P7.1)
+  const zr = v => OPTS.lang && !+v ? 'صفر' : v;   // a lone Arabic zero reads as a bullet, so the word stands in for it
+  function tx(k, v, lang = OPTS.lang ? 1 : 0, latin) { if (lang && (k === 'deaths' || k === 'finDeaths') && !+v) return 'ما وقعتش ولا مرة'; const dg1 = latin || LATIN.has(k) ? s => String(s) : dg; let s = WORDS[k][lang]; if (v && typeof v === 'object') for (const q in v) s = s.replace('{' + q + '}', dg1(v[q])); else s = s.replace('{v}', dg1(v)); s = s.replace('{S}', btn('start')).replace('{J}', btn('jump')).replace('{R}', btn('run')); return lang ? s : s.toUpperCase(); }
   const press = (k, on) => { if (on && !held[k]) hit[k] = true; held[k] = on; };
   addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return; const code = codeOf(e);
     if (capture) { e.preventDefault(); if (!e.repeat) { const f = capture; if (/^(Enter|NumpadEnter|Tab|Control|Alt|Meta|OS|ContextMenu|F\d)/.test(code) || (code === 'Backspace')) { f('bad'); return; } capture = null; f(code === 'Escape' ? '' : code); } return; }
@@ -177,6 +181,7 @@
     bump: () => tone(130, 90, 0.07), kick: () => { tone(1250, 900, 0.1, 'triangle', 0.09); tone(1880, 1500, 0.16, 'sine', 0.05, 0.02); }, spring: () => tone(200, 900, 0.18, 'triangle', 0.1), die: () => { tone(500, 120, 0.5, 'square', 0.07); }, crumble: () => tone(120, 60, 0.15, 'sawtooth', 0.04),
     clear: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, f, 0.14, 'square', 0.06, i * 0.12)), cp: () => tone(660, 990, 0.15, 'triangle', 0.08), oneup: () => [660, 880, 1320].forEach((f, i) => tone(f, f, 0.1, 'square', 0.06, i * 0.08)),
     select: () => tone(700, 700, 0.05), brk: () => { tone(180, 60, 0.12, 'sawtooth', 0.07); tone(90, 40, 0.18, 'square', 0.05, 0.03); },
+    laser: () => { tone(1500, 260, 0.16, 'square', 0.05); tone(2100, 500, 0.1, 'sawtooth', 0.03); }, ping: () => tone(1200, 1900, 0.05, 'square', 0.025),
     crash: () => { tone(900, 200, 0.25, 'square', 0.06); tone(140, 50, 0.3, 'sawtooth', 0.07, 0.05); }, suck: () => { tone(240, 760, 0.75, 'sine', 0.06); tone(120, 300, 0.75, 'triangle', 0.05); }, gulp: () => { tone(300, 80, 0.16, 'sine', 0.12); tone(160, 420, 0.12, 'sine', 0.08, 0.17); }, lid: () => { tone(95, 70, 0.55, 'sawtooth', 0.07); tone(620, 480, 0.5, 'triangle', 0.03, 0.04); tone(180, 90, 0.12, 'square', 0.06, 0.55); }, rung: () => tone(520, 430, 0.05, 'triangle', 0.05), zip: () => tone(420, 1500, 1.3, 'sawtooth', 0.025), swish: () => tone(1300, 500, 0.09, 'triangle', 0.05), shake: () => tone(500, 520, 0.08, 'triangle', 0.04), sprout: () => tone(300, 700, 0.3, 'triangle', 0.08),
     fes: () => [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone(f, f, 0.09, 'square', 0.05, i * 0.07)), grow: () => [392, 523, 659, 784, 1047].forEach((f, i) => tone(f, f, 0.07, 'square', 0.05, i * 0.06)), shrink: () => [784, 523, 392, 262].forEach((f, i) => tone(f, f, 0.08, 'square', 0.05, i * 0.07)), buzz: () => tone(110, 100, 0.18, 'sawtooth', 0.05), boss: () => tone(90, 60, 0.4, 'sawtooth', 0.08), fire: () => tone(900, 300, 0.09, 'square', 0.05), swim: () => tone(420, 640, 0.08, 'sine', 0.05), beep: () => tone(1050, 1050, 0.13, 'square', 0.035), door: () => { tone(260, 150, 0.12, 'sawtooth', 0.05); tone(110, 70, 0.08, 'square', 0.06, 0.11); }, engine: () => { tone(60, 170, 0.9, 'sawtooth', 0.07); tone(90, 240, 0.9, 'square', 0.025, 0.05); }, chime: () => { tone(784, 784, 0.16, 'sine', 0.07); tone(622, 622, 0.24, 'sine', 0.07, 0.16); }, rumble: () => { tone(48, 62, 0.5, 'sawtooth', 0.045); tone(95, 80, 0.12, 'square', 0.03, 0.1); tone(95, 80, 0.12, 'square', 0.03, 0.24); }, brake: () => tone(1500, 700, 0.5, 'sine', 0.03), count: () => tone(1400, 1400, 0.03, 'square', 0.03) };
   // story scenes: voices without words, high and sharp for Mama, low and slow for Hamo
@@ -190,7 +195,7 @@
   const sfx = (k, v) => { MUSIC.duck(k); if (TUNE[k] && MUSIC.once(TUNE[k])) return; if (SFX[k]) SFX[k](v); };
   // short wordless voices under the bubbles: Hamo low, the sellers in the middle, the uncle and the groom rough, the bride high (critique 2026-12-27)
   Object.assign(SFX, { vHamo: () => talk([196, 165, 185], 'triangle', 0.1, 0.07), vShop: () => talk([330, 392, 294, 349], 'square', 0.03, 0.07), vUncle: () => talk([120, 104, 132], 'sawtooth', 0.05, 0.09), vBride: () => talk([660, 740, 620, 700], 'square', 0.028, 0.07) });
-  const VOICE = { ana: 'vHamo', hamd: 'vHamo', satr: 'vHamo', abyad: 'vHamo', allah: 'vHamo', halawa: 'vHamo', goal: 'vHamo', waqt: 'vHamo', shokok: 'vShop', umbrella: 'vShop', gelato: 'vShop', aqbalek: 'vShop', emta: 'vShop', shebsheb: 'vUncle', taala: 'vUncle', groom: 'vUncle', lolo: 'vBride', dahr: 'vUncle', qesma: 'vBride' };
+  const VOICE = { ana: 'vHamo', hamd: 'vHamo', satr: 'vHamo', abyad: 'vHamo', allah: 'vHamo', halawa: 'vHamo', goal: 'vHamo', waqt: 'vHamo', shokok: 'vShop', umbrella: 'vShop', gelato: 'vShop', aqbalek: 'vShop', emta: 'vShop', shebsheb: 'vUncle', qrcode: 'vUncle', qr_min: 'vUncle', qr_amn1: 'vUncle', qr_amn2: 'vUncle', qr_amn3: 'vUncle', qr_amn4: 'vUncle', qr_amn5: 'vUncle', qr_amn6: 'vUncle', qr_amn7: 'vUncle', qr_amn8: 'vUncle', qr_amn9: 'vUncle', taala: 'vUncle', groom: 'vUncle', lolo: 'vBride', dahr: 'vUncle', qesma: 'vBride' };
   // what should be heard right now (owner 2026-12-25): the main theme on the streets and roofs, slowed down at sunset and night; the sewer
   // track in the sewers (the full part after a checkpoint), the metro, the sea and the castles; the groom's theme only in the boss rooms.
   // From the moment he touches what ends the level until the map: the victory chiptune
@@ -204,7 +209,7 @@
     if (state === 'bossin') return L.intro.music ? { k: 'castle', vol: 1, rate: C('musicBossRate'), now: true } : null;
     if (!L || !hero || hero.dead || state !== 'level') return null;
     if (hero.fes > 0) return { k: 'fes', vol: 1, rate: C('musicFesRate') };
-    const b = L.bossO; return { k: b && b.active ? 'castle' : songOf(L), vol: 1, rate: b && b.active && !b.deadT ? C('musicBossRate') : time <= C('lowTime') && !(b && b.deadT) ? C('musicLowRate') : 1 }; }
+    const b = L.bossO; return { k: b && b.active ? 'castle' : songOf(L), vol: 1, rate: b && b.active && !b.deadT ? C('musicBossRate') : time <= C('lowTime') && !(b && b.deadT) ? C('musicLowRate') : 1 + C('musicTrain') * Math.max(0, (L.mono || []).filter(r => r.st > 0).length - 1) }; }
   const musicStep = () => MUSIC.step(AC, musicWant(), muted ? 0 : C('musicVol') * OPTS.music / 7);
   document.addEventListener('visibilitychange', () => { if (AC) document.hidden ? AC.suspend() : AC.resume(); if (!document.hidden) return;   /* a call, the lock button, another app: the game waits, and what he has is saved */ letGo(); if (state === 'level' && !hero.dead && !menu && !padSetup && !(window.FM && FM.open)) openMenu('level'); if (state !== 'title' && state !== 'story') persist(); });
   addEventListener('pagehide', () => { if (state !== 'title' && state !== 'story') persist(); });
@@ -236,18 +241,24 @@
       : n === 2 ? [0, 3, 1, 2].map(i => build(['common/ac_' + i])) : [build(['common/plank_l', ...mids, 'common/plank_r'])]; }
   const spins = p => !!(p.ax || p.ay);
   // a small give under his feet when he lands: the platform's picture and his go down together, nothing else moves
-  const platGive = p => p && p.dipT > 0 ? Math.sin(Math.PI * p.dipT / C('platDipTime')) * C('platDip') : 0;
+  const platGive = p => p && !p.train && p.dipT > 0 ? Math.sin(Math.PI * p.dipT / C('platDipTime')) * C('platDip') : 0;
   function drawPlats() { const f = Math.floor(tick * DT * C('platFanFps')), sw = [0, 1, 2, 1][f % 4];
-    for (const p of L.P) { if (p.x + p.w < cam - 8 || p.x > cam + W + 8) continue; if (p.fs === 3 || p.fs === 4 && (tick >> 2) % 2) continue; const y = p.y + platGive(p), x = p.x - cam + (p.fs === 1 ? ((tick >> 1) % 2 ? 1 : -1) * (p.ft > C('fallShake') - 0.15 ? 1.5 : 0.75) : 0), i = p.fall ? p.img[p.fs === 2 || p.fs === 1 && p.ft > C('fallShake') / 2 ? 1 : 0] : p.img[!spins(p) || p.img.length < 2 ? 0 : 1 + f % 3];
+    for (const p of L.P) { if (p.train) continue; if (p.x + p.w < cam - 8 || p.x > cam + W + 8) continue; if (p.fs === 3 || p.fs === 4 && (tick >> 2) % 2) continue; const y = p.y + platGive(p), x = p.x - cam + (p.fs === 1 ? ((tick >> 1) % 2 ? 1 : -1) * (p.ft > C('fallShake') - 0.15 ? 1.5 : 0.75) : 0), i = p.fall ? p.img[p.fs === 2 || p.fs === 1 && p.ft > C('fallShake') / 2 ? 1 : 0] : p.img[!spins(p) || p.img.length < 2 ? 0 : 1 + f % 3];
       if (!L.cakes && spins(p)) { const fi = im['common/fan_' + sw], [w] = size(fi), at = p.w < 40 ? [p.w / 2] : [14, p.w - 14], fy = y + (p.w === 32 ? AC_FLOOR : size(i)[1]) - 0.5; for (const a of at) D(fi, x + a - w / 2, fy); }
       D(i, x, y); } }
+  // the monorail train stands on the beam behind Hamo: a front car, and the same car turned round as its tail
+  function drawMono() { for (const R of L.mono) { R.cars.forEach((c, i) => { if (c.ls > 4) return; const x = sp(c.x - c.slope - cam + (c.ls === 3 ? ((tick >> 1) % 2 ? 1 : -1) * 0.75 : 0)), y = c.y + (R.v > 8 && c.ls < 2 ? ((tick >> 3) + i) % 2 * 0.25 : 0), n = R.cars[i + 1];
+      if (n && c.ls < 2 && n.ls < 2) { const cx = x + c.pw - 1; g.fillStyle = '#1c1620'; g.fillRect(cx, y + 29, CAR_GAP + 2, 5); const hot = c.ls === 1 && (tick >> 2) % 2; g.fillStyle = hot ? '#ff3a26' : '#5b5560'; g.fillRect(cx + 2, y + 30, CAR_GAP - 2, 1.5); if (c.ls === 1) { g.fillStyle = hot ? '#ff3a26' : '#7a1a16'; for (const q of [-7, CAR_GAP + 4]) g.fillRect(cx + q, y + 3, 4, 4); } }   // the coupling, and its red warning
+      if (x > W || x + c.pw < 0) return; const pic = im['w3/mono_' + (c.kind === 'mid' ? 'mid' : 'front')] , I = c.kind === 'mid' ? L.img.mono_mid || pic : L.img.mono_front || pic; if (c.kind === 'back') { g.save(); g.translate(x + c.pw, y); g.scale(-1, 1); D(I, 0, 0); g.restore(); } else D(I, x, y); });
+      if (R.v > 40 && !OPTS.flash) { g.fillStyle = 'rgba(255,255,255,0.28)'; for (let i = 0; i < 7; i++) { const w = 26 + i * 7 % 30, x = W - ((tick * (4 + i % 3) + i * 131) % (W + 80)); g.fillRect(x, R.cars[0].y0 - 26 - (i * 37) % 88, w, 0.75); } } }   // wind
+    for (const p of L.P) { if (!p.train || p.ride) continue; const i = L.img.mono_front, [w] = size(i), x = sp(p.x - p.slope - cam), y = p.y + (p.v > 8 ? ((tick >> 3) % 2) * 0.25 : 0); if (x > W || x + 2 * w < 0) continue; g.save(); g.translate(x + w, y); g.scale(-1, 1); D(i, 0, 0); g.restore(); D(i, x + w - 2, y); } }
   const AC_FLOOR = 17.25;   // bottom of the compressor's box in its picture, px
   // which pictures are still missing: World 2 needs all, Cairo's streets and map only the first download
   let pend = null;
-  const missing = theme => { const need = world === 2 ? ['cairo', 'alex'] : theme && theme !== 'street' ? ['cairo'] : []; return need.find(n => !ART.ready[n]); };
-  const waitFor = () => pend ? missing(LEVELS[pend[0]].theme) : world === 2 && state !== 'title' ? missing() : '';
+  const missing = theme => { const need = world === 3 ? ['cairo', 'w3'] : world === 2 ? ['cairo', 'alex'] : theme && theme !== 'street' ? ['cairo'] : []; return need.find(n => !ART.ready[n]); };
+  const waitFor = () => pend ? missing(LEVELS[pend[0]].theme) : world > 1 && state !== 'title' ? missing() : '';
   // quiet downloads while he plays: the rest of Cairo first, Alexandria once it is near
-  function prefetch() { if (state === 'title' && !G7.lastSlot()) scene3().catch(() => { }); load('cairo').then(() => { if (w2Open() || save.unlocked >= 6) load('alex'); if (world === 1 && save.unlocked >= 8 && !(save.story || {})[2]) files3(); }); }
+  function prefetch() { if (state === 'title' && !G7.lastSlot()) scene3().catch(() => { }); load('cairo').then(() => { if (w2Open() || save.unlocked >= 6) load('alex'); if (w3Open()) load('w3'); if (world === 1 && save.unlocked >= 8 && !(save.story || {})[2]) files3(); }); }
   // ---- the story scenes' 3D pictures (js/story3d.js): a download group of their own, switched on for a scene and off right after it, so levels never share the graphics card with them
   const F3 = ['js/story3d.js', ...['models.json', 'models.txt', 'Lalezar-Regular.ttf', 'room.webp', 'street.webp', 'phone.webp', 'room2.webp', 'stop.webp', 'bus.webp', 'cl2.webp', 'helwa.png'].map(f => 'assets/story3d/' + f)], got3 = {};
   const file3 = u => got3[u] = got3[u] || BOOT.get(u, 's3d', b => b), files3 = () => { if (location.protocol !== 'file:') F3.forEach(file3); };
@@ -270,15 +281,18 @@
     L.platTF = L.theme === 'sewer' ? 'platSewer' : L.look === 'night' ? 'platNight' : L.look === 'dusk' ? 'platDusk' : '';
     THEMES[L.theme].prep(L); if (L.arena) { const clr = l => l && l.filter(p => { const x = p[0] * (p.length > 2 && p[0] > L.w ? 1 : B), k = L.img[p[p.length - 1]], w = k ? size(k)[0] : 16; return [0, 1].every(s => x + w < doorX(s) - DOORW / 2 - 3 || x > doorX(s) + DOORW / 2 + 3); }); L.decor = clr(L.decor); L.props = clr(L.props); } bubble = null; said = new Set();
     L.P = src.plats.map(p => { const w = (p.tiles || ART.platTiles(p.k)) * B; return Object.assign({}, p, { x0: p.tx * B, y0: p.row * B, x: p.tx * B, y: p.row * B, w, dx: 0, dy: 0, vx: 0, vy: 0, img: platImg(L, p.k, p.fall, p.tiles), fs: 0, ft: 0, fv: 0 }); });
-    movePlats(true);
+    // the monorail: its flat roof is a platform. x = left end in tiles; to = where it drives once somebody stands on it (none = parked)
+    for (const t of src.trains || []) { const [fw] = size(im['w3/mono_front']), slope = 40, y = (L.GY - 7) * B - 40; L.P.push({ train: true, k: 'train', x0: t.x * B + slope, y0: y, x: t.x * B + slope, y, w: 2 * fw - 2 - 2 * slope, slope, to: t.to ? t.to * B + slope : 0, st: 0, v: 0, wait: 0, dx: 0, dy: 0, vx: 0, vy: 0, fs: 0, ft: 0, fv: 0, img: [] }); }
+    monoStart(src); movePlats(true);
     L.pots = src.pots.filter(p => !(cpIdx >= 0 && !src.cpK && !p.fly && p.tx < src.cps[cpIdx] && (p.gas || p.tx >= src.cps[cpIdx] - C('cpClear')))).map(p => ({ x: p.tx * B, y: p.row * B, vx: -C('potSpeed') * (src.potMul || 1), vy: 0, dead: 0, plat: null, fly: p.fly || null, ft: 0, x0: p.tx * B, y0: p.row * B, mul: src.potMul || 1, dome: !!p.dome, gas: !!p.gas, st: 'walk', gt: cpIdx >= 0 ? -C('gasAfterCp') : 0, dir: -1, look: -1 }));
+    monoRiders();
     L.coins = src.coins.map(c => ({ x: c.tx * B + 4, y: c.row * B + 1, got: false })); for (const n in visit.c) if (L.coins[n]) L.coins[n].got = true; L.items = [];
     // the block that hides a feseekh: the ? block nearest to the level's fes column (levels.js)
     L.fesAt = ''; if (src.fes) { let best = 1e9; L.grid.forEach((row, y) => row.forEach((t, x) => { const d = Math.abs(x - src.fes); if (t === 'Q' && d < best) { best = d; L.fesAt = x + ',' + y; } })); }
     L.sodaAt = ''; if (src.soda) { const q = src.soda, r = L.GY - q.k; if (L.grid[r][q.x] !== 'Q' || L.fesAt === q.x + ',' + r) throw Error('soda box ' + L.id); if (!(save.cans && save.cans[skey(L.id)])) L.sodaAt = q.x + ',' + r; } lifeT = 0; for (const k in visit.q) { const [x, y] = k.split(',').map(Number); if (L.grid[y][x] === 'Q') L.grid[y][x] = 'U'; }
     L.bigc = src.big ? { x: (src.big.tx + 0.5) * B, y: (L.GY - src.big.up) * B, got: false, had: !!(save.big && save.big[skey(L.id)]) } : null;   // the secret big coin; had = already paid in this save file
     L.springs = src.springs.map(s => ({ x: s.tx * B, base: s.row * B, t: 0 }));
-    L.debris = []; L.dust = []; quakeT = 0;
+    L.debris = []; L.dust = []; L.drops = []; quakeT = 0;
     L.chand = (L.chandeliers || []).map(x => ({ x, y: (L.ceil || 2) * B, st: 0, t: 0, vy: 0 }));
     // World 2's castle traps: stoves (jets) and leaping falafel (hops) run on the level clock, the same on every try; copper pots (slams) wait for Hamo
     L.jet = (src.jets || []).map(([x, ph]) => ({ x: x * B + 8, ph })); L.hop = (src.hops || []).map(([x, ph]) => ({ x: x * B + 8, ph }));
@@ -287,8 +301,9 @@
     L.jel = (src.jellies || []).map(j => ({ x0: j.tx * B, y0: j.row * B, x: j.tx * B, y: j.row * B, vx: j.dx ? 14 : 0, vy: 0, dx: j.dx * B, t: (j.ph || 0) * 1.8, dead: 0 }));   // 2-3 jellyfish
     L.fish = (src.fishes || []).map(f => Object.assign({}, f, { x: 0, y: 0, face: 1, dead: 0, vy: 0 })); L.flow = src.flows || [];   // 2-3 fish and currents
     L.tk = 0; L.crumb = {}; L.fire = []; L.smoke = []; L.sparks = []; L.smokeT = 0; L.cps = src.cps.slice(); L.cpReached = cpIdx; L.goal = src.goal ? Object.assign({}, src.goal) : null;
-    L.bossO = src.boss ? { x: src.boss.tx * B, y: src.boss.row * B, w: 28, h: 30, vx: 0, vy: 0, hp: C('bossHp'), inv: 0, active: false, deadT: 0, jumpT: 1.5, ground: false, face: -1 } : null;
-    if (L.bossO && src.boss.kind === 'amm') Object.assign(L.bossO, { amm: true, w: 28, h: 42, x: src.boss.tx * B, y: L.GY * B - 42, st: 'walk', t: C('shebshebEvery') * 0.6, n: 0, two: false }); L.slip = [];
+    L.bossO = src.boss ? { x: src.boss.tx * B, y: src.boss.row * B - 8, w: 32, h: 38, vx: 0, vy: 0, hp: C('bossHp'), inv: 0, active: false, deadT: 0, jumpT: 1.5, ground: false, face: -1 } : null;
+    if (L.bossO && src.boss.kind === 'amm') Object.assign(L.bossO, { amm: true, w: 28, h: 42, x: src.boss.tx * B, y: L.GY * B - 42, st: 'walk', t: C('shebshebEvery') * 0.6, n: 0, two: false }); L.slip = []; L.rays = []; L.qwave = [];
+    if (L.bossO && src.boss.kind === 'qr') Object.assign(L.bossO, { amm: true, qr: true, w: 28, h: 42, y: L.GY * B - 42, st: 'walk', t: 0, n: 0, two: false });   // the QR code (owner 2026-12-28) shares the uncle's entrance and hit rules
     // wedding levels have no sign pole: reaching the bride ends them (owner 2026-12-23). In 1-9 and 2-9 she comes after the boss
     if (L.theme === 'bride' && L.goal) { L.brideX = L.goal.x * B; L.goal = null; }
     if (L.goal && L.goal.pole) { setupPole(L.goal); if (L.theme === 'sewer') setupLadder(L.goal); }
@@ -358,9 +373,37 @@
       if (hit) { if (r < L.h && p.y < worldH && p.y <= p.y0 + C('fallFar') * B) { chips(p, 6); sfx('crumble'); } to(3); p.dy = p.vy = 0; } }
     else if (p.fs === 3 && p.ft >= C('fallBack')) { to(4); p.y = p.y0; }
     else if (p.fs === 4 && p.ft >= C('fallBlink')) to(0); }
-  function movePlats(init) {
+  // ---- the moving monorail (owner 2026-12-28): a train of separate carriages over an open pit. Whoever falls between them or off the end is gone.
+  // A ride in levels4.js: x = left end in tiles, cars, go = how far it drives (tiles), v = px/s, loose = [[carriage, tiles driven]] (it is left behind and falls),
+  // riders = [[carriage, tiles from its left, kind]], boards = [[tiles driven, tiles in front of Hamo, kind]] (they leap aboard)
+  const CAR_GAP = 28;
+  function monoStart(src) { L.mono = (src.rides || []).map(r => { const R = { v: 0, d: 0, go: r.go * B, vmax: r.v, st: 0, wait: 0, back: 0, cars: [], boards: (r.boards || []).map(q => q.slice()), riders: r.riders || [] }; let x = r.x * B;
+      for (let i = 0; i < r.cars; i++) { const kind = i === 0 ? 'back' : i === r.cars - 1 ? 'front' : 'mid', [pw] = size(im['w3/mono_' + (kind === 'mid' ? 'mid' : 'front')]), a = kind === 'back' ? 40 : 0, b = kind === 'front' ? 40 : 0, y = (L.GY - 7) * B - 40, lo = (r.loose || []).find(q => q[0] === i);
+        const c = { train: true, k: 'train', ride: R, kind, slope: a, pw, x: x + a, y, x0: x + a, y0: y, w: pw - a - b, to: 0, at: lo ? lo[1] * B : 0, ls: 0, lt: 0, v: 0, dx: 0, dy: 0, vx: 0, vy: 0, fs: 0, ft: 0, fv: 0, img: [] }; R.cars.push(c); L.P.push(c); x += pw + CAR_GAP; }
+      return R; }); L.safeCar = null; }
+  const walkerOn = (c, x, kind, more) => Object.assign({ x, y: c.y - 16, vx: -C('potSpeed') * (L.potMul || 1), vy: 0, dead: 0, plat: c, fly: null, ft: 0, x0: x, y0: c.y - 16, mul: L.potMul || 1, dome: kind === 'dome', gas: kind === 'gas', st: 'walk', gt: 0, dir: -1, look: -1 }, more);
+  function monoRiders() { for (const R of L.mono) for (const [i, d, kind] of R.riders) L.pots.push(walkerOn(R.cars[i], R.cars[i].x + d * B, kind)); }
+  function monoStep() { const h = hero; if (!h) return; for (const R of L.mono) { const on = h.plat && h.plat.ride === R && !h.dead, live = R.cars.filter(c => c.ls < 2), last = R.cars[R.cars.length - 1];
+      for (const c of R.cars) c.dx = c.dy = c.vx = c.vy = 0;
+      R.dx = 0; const drive = d => { R.d += d; R.dx = d; for (const c of live) { c.x += d; c.dx = d; c.vx = d / DT; } };
+      if (R.st === 0) { if (on) { R.st = 1; R.wait = C('monoWait'); R.v = 0; sfx('rumble'); say('mono', last.x + last.w - 30, last.y + 4, BUBBLES.readTime('mono') + 0.6, () => [h.x + h.w / 2 + 70, last.y + 4]); } }
+      else if (R.st === 1) { if ((R.wait -= DT) <= 0) { const left = R.go - R.d; R.v = Math.min(R.vmax, R.v + C('monoAccel') * DT, Math.sqrt(2 * C('monoAccel') * Math.max(0, left)) + 4); drive(Math.min(left, R.v * DT)); if (Math.round(tick) % 24 === 0) sfx('rumble'); if (R.d >= R.go) { R.st = 2; R.v = 0; } }
+        R.back = !h.dead && h.ground && !h.plat && h.x + h.w < live[0].x + 8 ? R.back + DT : 0; if (R.back > 0.8) { R.st = 3; R.back = 0; } }   // it left without him: it comes back to fetch him
+      else if (R.st === 3) { R.v = 0; drive(-Math.min(R.d, 170 * DT)); if (R.d <= 0) R.st = 0; else if (on) { R.st = 1; R.wait = 0.2; } }
+      for (const c of R.cars) if (c.at) { c.lt += DT; const to = s => { c.ls = s; c.lt = 0; };
+        if (c.ls === 0) { if (R.st === 1 && R.d > c.at - R.vmax * C('monoWarn')) { to(1); sfx('shake'); } }
+        else if (c.ls === 1) { if (R.d >= c.at) { to(2); c.v = R.v; sfx('clang'); spark(c.x + c.w + 6, c.y + 34); } }
+        else if (c.ls === 2) { c.v = Math.max(0, c.v - 55 * DT); c.dx = c.v * DT; c.vx = c.v; c.x += c.dx; if (!c.v) { to(3); sfx('crumble'); } }
+        else if (c.ls === 3) { if (c.lt > C('monoHang')) { to(4); sfx('brk'); quakeT = 0.25; } }
+        else if (c.ls === 4) { c.fv = Math.min(c.fv + 620 * DT, 420); c.dy = c.fv * DT; c.vy = c.fv; c.y += c.dy; if (c.y > worldH + 60) { c.ls = 5; c.fs = 3; } } }
+      if (on && R.st === 1) while (R.boards.length && R.d >= R.boards[0][0] * B) { const [, d, kind] = R.boards.shift(), hx = h.x + h.w / 2, fit = x => live.find(c => x > c.x + 14 && x < c.x + c.w - 14); let x = hx + d * B, c = fit(x); if (!c) { x = hx - d * B; c = fit(x); } if (!c) { c = h.plat; x = hx < c.x + c.w / 2 ? c.x + c.w - 30 : c.x + 30; }
+        const p = walkerOn(c, x - 8, kind, { y: c.y + 26, plat: null, awake: true, vx: R.v, leap: true, wait: 0.45 }); p.vy = -Math.sqrt(2 * C('objGravity') * 76); L.pots.push(p); sfx('swish'); spark(x, c.y + 2); } } }
+  /** The ride: a moment after he lands on the roof it drives off, whether he stays or not, and brakes softly at its last stop. */
+  function trainStep(p) { const left = p.to - p.x; p.vx = 0; if (p.st === 0) { if (hero && hero.plat === p && !hero.dead) { p.st = 1; p.wait = C('monoWait'); sfx('rumble'); say('mono', p.x + p.w - 30, p.y + 4, BUBBLES.readTime('mono') + 0.6, () => [p.x + p.w - 30, p.y + 4]); } return; }
+    if (p.st !== 1) return; if ((p.wait -= DT) > 0) return; p.v = Math.min(C('monoSpeed'), p.v + C('monoAccel') * DT, Math.sqrt(2 * C('monoAccel') * Math.max(0, left)) + 4); const d = Math.min(left, p.v * DT); p.dx = d; p.x += d; p.vx = d / DT; if (Math.round(tick) % 24 === 0) sfx('rumble'); if (d >= left) { p.st = 2; p.v = 0; } }
+  function movePlats(init) { if (!init) monoStep();
     const t = (L.tk || 0) * DT; // level-local time: platforms start in the same phase on every attempt
-    for (const p of L.P) { if (p.dipT > 0) p.dipT -= DT; if (p.fall) { if (!init) fallStep(p); continue; } const a = 2 * Math.PI * (t + (p.ph || 0)) / (p.per || 1); const nx = p.x0 + (p.ax || 0) * Math.sin(a), ny = p.y0 + (p.circle ? (p.ay || 0) * Math.cos(a) : (p.ay || 0) * Math.sin(a));
+    for (const p of L.P) { if (p.ride) continue; if (p.train) { p.dx = p.dy = 0; if (!init && p.to) trainStep(p); continue; } if (p.dipT > 0) p.dipT -= DT; if (p.fall) { if (!init) fallStep(p); continue; } const a = 2 * Math.PI * (t + (p.ph || 0)) / (p.per || 1); const nx = p.x0 + (p.ax || 0) * Math.sin(a), ny = p.y0 + (p.circle ? (p.ay || 0) * Math.cos(a) : (p.ay || 0) * Math.sin(a));
       p.dx = init ? 0 : nx - p.x; p.dy = init ? 0 : ny - p.y; p.vx = p.dx / DT; p.vy = p.dy / DT; p.x = nx; p.y = ny; }
   }
   const slickUnder = h => { const r = Math.floor((h.y + h.h) / B); for (let cx = Math.floor(h.x / B); cx <= Math.floor((h.x + h.w - 1) / B); cx++) if (L.slick.has(cx + ',' + r)) return true; return false; };
@@ -380,7 +423,7 @@
   function duck(h) { h.crouch = true; h.y += h.h - C('crouchH'); h.h = C('crouchH'); h.glide = false; }
   function stand(h) { h.crouch = false; h.y += h.h - BIG.h; h.h = BIG.h; }
   const downKey = document.querySelector('#pad .d');
-  function crouchStep(h) { if (!h.big || L.water) return;
+  function crouchStep(h) { if (!h.big || h.wet) return;
     // on the touch pad a thumb that only leans down while running must not duck him: it has to point more down than sideways
     const want = held.down && !(downKey && downKey.classList.contains('on') && !thumbDown);
     if (!h.crouch) { if ((want && h.ground) || !rectFree(h.x, h.y, h.w, h.h)) duck(h); } else if (!want && roomUp(h)) stand(h); }
@@ -390,7 +433,7 @@
   function say(key, x = null, y = null, t = BUBBLES.readTime(key), at = null) { if (VOICE[key]) sfx(VOICE[key]); bubble = { key, x, y, t, t0: t, at: at || (x === null ? () => [hero.x + hero.w / 2, hero.y - 1 - (hero.hurtT > 0 ? 18 : 0)] : () => [x, y]), f: null }; }
   // Hamo's own remarks: each once per level, tries after a death included, and never over somebody else's words
   let lined = new Set(); const once = k => { if (lined.has(k) || (bubble && k !== 'abyad')) return; lined.add(k); say(k); };
-  const overBoss = () => { const b = L.bossO; return [b.x + b.w / 2, b.y - 13]; };   // just above its health bar
+  const overBoss = () => { const b = L.bossO; return [b.x + b.w / 2, b.qr ? Math.min(b.y - 13, L.GY * B - C('qrBubble')) : b.y - 13]; };   // just above its health bar
   // what a bubble there would hide: blocks, the score line, a hint on screen, or its own words off screen
   const BANNER_Y = 30;   // hints sit under the score line, out of the play (critique 2026-12-27)
   function bubbleCost(x, y, w, h) { let n = 0; for (let r = Math.floor(y / B); r <= Math.floor((y + h) / B); r++) for (let c = Math.floor(x / B); c <= Math.floor((x + w) / B); c++) if (L.grid[r] && L.grid[r][c]) n += 2;
@@ -404,14 +447,21 @@
   function takeBig(b) { b.got = true; for (const [dx, dy] of [[0, 0], [-10, -8], [10, -8], [-10, 8], [10, 8]]) spark(b.x + dx, b.y + dy); if (b.had) { sfx('coin'); return; }
     (save.big = save.big || {})[skey(L.id)] = 1; const n = C('bigCoinValue'); save.coins += n; persist(); pops.push({ x: b.x - 14, y: Math.round(b.y) - 20, t: 70, coins: n }); sfx('bigcoin'); once('halawa'); }
   function addCoin(n = 1) { save.coins += n; runScore += 100 * n; sfx('coin'); }
+  // 3-3: the lagoons are holes in the street full of clean water. lagTop = the water's surface; caves lie under the street beside them
+  const lagTop = () => L.GY * B + C('lagSurf'), lagAt = (x, y) => !!L.lags && y > lagTop() && L.lags.some(q => x >= q[0] * B && x < (q[1] + 1) * B);
+  function wetStep(h) { const was = h.wet; h.wet = !!L.water || lagAt(h.x + h.w / 2, h.y + h.h / 2); if (L.water || h.wet === was) return;
+    if (h.wet) { h.swM = 'float'; h.swT = 0; if (h.crouch && roomUp(h)) stand(h); if (h.vy > 60) splash(h); } else { h.swM = ''; if (was && h.vy < 0) splash(h); } if (!h.wet) h.hop = false; }
+  function splash(h) { const y = lagTop(); sfx('swim'); for (const d of [-9, -4, 0, 4, 9]) L.drops.push({ x: h.x + h.w / 2 + d, y, vx: d * 7, vy: -130 + Math.abs(d) * 7, t: 0 }); }
   function heroStep() {
     const h = hero, jHeld = held.jump || held.jup, jHit = hit.jump || hit.jup; // keyboard Up/W also jumps; touch and gamepad Up never do
     if (h.dead) { if (h.deadT < C('deathHold') && !h.pit) { h.deadT += DT; return; }   // a short hurt look before he falls
       if (h.pit && h.vy >= 0 && h.hang > 0) { h.hang -= DT; h.deadT += DT; return; }   // out of a pit he hops back into view and hangs a moment at the top
       h.vy = Math.min(h.vy + C('gravityFall') * DT, C('maxFall')); h.y += h.vy * DT; h.deadT += DT; return; }
+    for (const d of L.drops) { d.t += DT; d.vy += 620 * DT; d.x += d.vx * DT; d.y += d.vy * DT; } if (L.drops.length) L.drops = L.drops.filter(d => d.y < lagTop() + 1);
+    wetStep(h); const wet = h.wet, lag = wet && !L.water;
     crouchStep(h); if (h.fes > 0) fesStep(h);
     const dir = (held.right ? 1 : 0) - (held.left ? 1 : 0); if (held.run) h.lastRun = tick;   // like NES Mario, run speed lasts runKeep frames after B is let go
-    const low = h.crouch && h.ground, walk = low ? C('crouchSpeed') : C('walkSpeed'), max = low ? walk : L.water ? C('swimSpeed') : tick - (h.lastRun ?? NEVER) <= C('runKeep') ? C('sprintSpeed') : walk;
+    const low = h.crouch && h.ground, walk = low ? C('crouchSpeed') : C('walkSpeed'), max = low ? walk : wet ? C('swimSpeed') : tick - (h.lastRun ?? NEVER) <= C('runKeep') ? C('sprintSpeed') : walk;
     let acc = h.slick ? C('iceAccel') : C('groundAccel'), dec = h.slick ? C('iceDecel') : C('groundDecel'), racc = h.slick ? C('iceAccel') : C('runAccel'), skid = h.slick ? C('iceDecel') : C('skidDecel');
     if (!h.ground) { acc *= C('airControl'); racc *= C('airControl'); dec *= C('airControl') * 0.5; skid = Math.max(acc, dec); }
     if (low) { dec = h.slick ? Math.min(dec, C('crouchSlide')) : C('crouchSlide'); skid = dec * 3; }   // a running crouch slides
@@ -422,28 +472,34 @@
     if (h.ground && h.vy >= 0) h.lastGround = tick;
     if (jHit) h.lastPress = tick;
     const cT = Math.round(C('coyoteTime') * 60), bT = Math.round(C('jumpBuffer') * 60);
-    if (L.water) { if (jHit) { h.vy = C('swimStroke'); h.ground = false; h.plat = null; h.lastPress = h.lastGround = NEVER; sfx('swim'); } }   // swimming: every press is a stroke up
-    else if (jHit && held.down && h.ground && h.plat) { h.dropT = C('dropThrough'); h.plat = null; h.ground = false; h.lastPress = h.lastGround = NEVER; h.y += 2; }
+    if (lag && jHit && h.y + h.h / 2 < lagTop() + C('lagHopNear') && rectFree(h.x, h.y - 6, h.w, 6)) { h.vy = C('jumpVel') * C('lagHop'); h.hop = true; h.ground = false; h.plat = null; h.lastPress = h.lastGround = NEVER; h.springAt = tick; sfx('jump', h.big ? 0.85 : 1); }   // at the surface a press jumps him out
+    else if (wet) { if (jHit) { h.vy = C('swimStroke'); h.ground = false; h.plat = null; h.lastPress = h.lastGround = NEVER; sfx('swim'); } }   // swimming: every press is a stroke up
+    else if (jHit && held.down && h.ground && h.plat && !h.plat.train) { h.dropT = C('dropThrough'); h.plat = null; h.ground = false; h.lastPress = h.lastGround = NEVER; h.y += 2; }
     else if (tick - h.lastPress <= bT && tick - h.lastGround <= cT) {
       { const k = Math.max(0, Math.min(1, (Math.abs(h.vx) - C('walkSpeed')) / Math.max(1, C('sprintSpeed') - C('walkSpeed')))); h.vy = C('jumpVel') + (C('sprintJumpVel') - C('jumpVel')) * k; } // jump grows with run speed
-      if (h.plat) { h.vx += h.plat.vx * C('platInheritX'); if (h.plat.vy < 0) h.vy += h.plat.vy * C('platInheritUp'); }
+      if (h.plat && !(h.plat.ride && C('trainCarry'))) h.vx += h.plat.vx * C('platInheritX'); if (h.plat) { if (h.plat.vy < 0) h.vy += h.plat.vy * C('platInheritUp'); }
       h.lastPress = h.lastGround = NEVER; h.ground = false; h.plat = null; sfx('jump', h.big ? 0.85 : 1);
     }
-    let gr = L.water ? C('swimGravity') : h.vy > 0 ? C('gravityFall') : C('gravityUp'); if (!L.water && h.vy < 0 && !jHeld && (tick - (h.springAt ?? NEVER)) * DT >= C('springFree')) gr *= C('jumpCutMult');
+    let gr = wet && !h.hop ? C('swimGravity') : h.vy > 0 ? C('gravityFall') : C('gravityUp'); if (!wet && h.vy < 0 && !jHeld && (tick - (h.springAt ?? NEVER)) * DT >= C('springFree')) gr *= C('jumpCutMult');
     const fl = L.water && L.flow.find(f => h.x + h.w / 2 >= f.x0 * B && h.x + h.w / 2 < (f.x1 + 1) * B); if (fl) gr += fl.dir > 0 ? C('flowDown') : -C('flowUp');   // currents (2-3)
-    const vOld = h.vy; h.vy = Math.min(h.vy + gr * DT, fl && fl.dir > 0 ? C('flowDownMax') : L.water ? C('swimMaxSink') : C('maxFall')); if (fl && fl.dir < 0 && h.vy < -C('flowUpMax')) h.vy = Math.min(-C('flowUpMax'), vOld);
+    const vOld = h.vy; h.vy = Math.min(h.vy + gr * DT, fl && fl.dir > 0 ? C('flowDownMax') : lag ? Math.max(C('swimMaxSink'), vOld - C('lagDrag') * DT) : wet ? C('swimMaxSink') : C('maxFall')); if (fl && fl.dir < 0 && h.vy < -C('flowUpMax')) h.vy = Math.min(-C('flowUpMax'), vOld);
     if (h.ground || jHit) h.glideWait = 0; else if (h.glideWait > 0) h.glideWait -= DT;   // set by a head bump: the press that hit the box is not a glide; a new press is (owner 2026-12-24)
-    h.glide = h.cape && h.big && !h.crouch && !h.ground && h.vy > 0 && jHeld && !L.water && !(h.glideWait > 0); if (h.glide) h.vy = Math.min(h.vy, C('glideFall')); // galabeya cape: hold jump to glide
+    h.glide = h.cape && h.big && !h.crouch && !h.ground && h.vy > 0 && jHeld && !wet && !(h.glideWait > 0); if (h.glide) h.vy = Math.min(h.vy, C('glideFall')); // galabeya cape: hold jump to glide
     const dyStep = (vOld + h.vy) / 2 * DT; // half-step: apex matches v^2/2g
-    if (h.plat) { h.x += h.plat.dx; h.y += h.plat.dy; }
+    if (h.plat) { if (h.plat.ride) { h.hitX = false; collideX(h, h.plat.dx, false); if (h.hitX && !h.bonk) { sfx('bump'); spark(h.x + h.w, h.y + 4); } h.bonk = h.hitX; } else h.x += h.plat.dx; h.y += h.plat.dy; }
+    else if (h.train && h.train.dx && C('trainCarry')) { h.hitX = false; collideX(h, h.train.dx * C('trainCarry'), false); }   // in the air over the train he keeps moving with it, so a jump is the same as on a train that stands still (owner 2026-12-30)
+    // a barrier over the train holds him back: the roof slides away under him
     const prevBottom = h.y + h.h, wasGround = h.ground;
     h.ground = false; h.hitX = false; h.head = null;
     collideX(h, h.vx * DT, true); if (h.hitX) h.vx = 0;
     collideY(h, dyStep, true);
-    if (L.water) swimStep(h, jHit);
+    if (wet) swimStep(h, jHit);
+    if (lag && !h.hop && h.vy <= 0 && h.y + h.h / 2 < lagTop() + 1 && h.y + h.h / 2 > lagTop() - 8) { h.y = lagTop() + 1 - h.h / 2; h.vy = 0; }   // he floats with his head out
     if (L.water && h.y < L.waterTop * B) { h.y = L.waterTop * B; if (h.vy < 0) h.vy = 0; }   // the water's surface
     h.plat = null;
     if (h.dropT > 0) h.dropT -= DT; else if (!h.ground && h.vy >= 0) { const p = landPlat(h, prevBottom); if (p) { h.plat = p; if (!wasGround && !(p.dipT > 0)) p.dipT = C('platDipTime'); if (p.fall && !p.fs) { p.fs = 1; p.ft = 0; chips(p, 1); sfx('crumble'); } } }
+    if (h.plat) h.train = h.plat.ride || null; else if (h.ground || h.wet) h.train = null;   // the train he jumped or stepped off, until he lands somewhere else
+    if (h.train && h.train.st === 1 && C('trainCarry') && h.train.go - h.train.d > C('trainNoseOff')) { const f = h.train.cars[h.train.cars.length - 1], mx = f.x + f.w - C('platLip') - 1 - h.w; if (h.x > mx && h.x < mx + 40 && h.y + h.h <= f.y + 2) { h.x = mx; h.vx = Math.min(h.vx, 0); } }   // while it drives he cannot run or jump off its nose; near the last stop he can again
     // springs
     for (const s of L.springs) { const top = s.base - 10; if (h.vy >= 0 && h.x + h.w > s.x - 1 && h.x < s.x + 17 && prevBottom <= top + 3 && h.y + h.h >= top) {
       h.y = top - h.h; h.vy = C('springVel') * (jHeld ? C('springHoldBoost') : 1); h.ground = false; h.plat = null; h.lastGround = NEVER; s.t = 0.25; h.chain = 0; h.springAt = tick; sfx('spring'); } }
@@ -453,8 +509,8 @@
     if (h.ground && !h.plat) { const r = Math.floor((h.y + h.h) / B); for (let cx = Math.floor(h.x / B); cx <= Math.floor((h.x + h.w - 1) / B); cx++) if (L.grid[r] && L.grid[r][cx] === 'C') { const k = cx + ',' + r; if (!L.crumb[k] || L.crumb[k].st === 0) { L.crumb[k] = { st: 1, t: 0 }; sfx('crumble'); } } }
     // head bump
     if (h.head) { h.glideWait = C('glideBumpWait'); const [cx, cy] = h.head; for (const p of L.pots) if (!p.dead && Math.abs(p.x + 8 - (cx * B + 8)) < 14 && Math.abs(p.y + 16 - cy * B) < 5) { if (p.dome) knock(p, p.x + 8 < h.x + h.w / 2 ? -1 : 1); else p.dead = DT; stompScore(h, p); }
-      if (L.grid[cy][cx] === 'T' && h.big && !L.water) { breakBrick(cx, cy); }   // no brick breaking under water (owner 2026-12-18)
-      else { bumps.push({ x: cx, y: cy, t: 8 }); if (L.grid[cy][cx] === 'Q' && L.fesAt === cx + ',' + cy) { L.grid[cy][cx] = 'U'; L.items.push({ kind: 'fes', x: cx * B, y: cy * B, by: cy * B, rise: 14, vx: 0, vy: 0, t: 0, got: false }); sfx('sprout'); }
+      if (L.grid[cy][cx] === 'T' && h.big && !wet) { breakBrick(cx, cy); }   // no brick breaking under water (owner 2026-12-18)
+      else { if (!'NYE'.includes(L.grid[cy][cx])) bumps.push({ x: cx, y: cy, t: 8 });   /* walls, pool stone and the beam never hop */ if (L.grid[cy][cx] === 'Q' && L.fesAt === cx + ',' + cy) { L.grid[cy][cx] = 'U'; L.items.push({ kind: 'fes', x: cx * B, y: cy * B, by: cy * B, rise: 14, vx: 0, vy: 0, t: 0, got: false }); sfx('sprout'); }
       else if (L.grid[cy][cx] === 'Q' && L.sodaAt === cx + ',' + cy) { L.grid[cy][cx] = 'U'; L.items.push({ kind: 'soda', x: cx * B + 1, y: cy * B, by: cy * B, rise: 14, wait: C('canWait'), vx: 0, vy: 0, got: false }); sfx('sprout'); }
       else if (L.grid[cy][cx] === 'Q') { L.grid[cy][cx] = 'U'; visit.q[cx + ',' + cy] = 1; addCoin(); runScore += 100; pops.push({ x: cx * B + 4, y: cy * B - 14, t: 24 }); }
       else if (L.grid[cy][cx] === 'M') { L.grid[cy][cx] = 'U'; const pk = L.midKind === 'pack', gal = !pk;   /* the power box always gives its level's power, small or big (owner 2026-12-17); picking it up makes small Hamo big too */ L.items.push(pk ? { kind: 'pack', x: cx * B + 1, y: cy * B, by: cy * B, rise: 16, got: false } : gal ? { kind: 'gal', x: cx * B, y: cy * B, by: cy * B, rise: 18, t: 0, bx: cx * B, got: false } : { kind: 'kosh', x: cx * B + 1, y: cy * B, by: cy * B, rise: 15, vx: 0, vy: 0, got: false }); sfx('sprout'); }
@@ -467,10 +523,10 @@
     itemsStep();
     for (const c of L.coins) if (!c.got && h.x < c.x + 10 && h.x + h.w > c.x - 2 && h.y < c.y + 14 && h.y + h.h > c.y) { c.got = true; visit.c[L.coins.indexOf(c)] = 1; addCoin(); }
     if (L.bigc && !L.bigc.got && !h.dead) { const b = L.bigc; if (h.x < b.x + 14 && h.x + h.w > b.x - 14 && h.y < b.y + 14 && h.y + h.h > b.y - 14) takeBig(b); }
-    if (L.tips) for (const tp of L.tips) if (!tp.shown && h.x >= tp.x * B && h.x < (tp.x + 6) * B) { tp.shown = true; banner = tx('t_' + (tp.t === 'run' && isTouch ? 'runT' : tp.t)); bannerT = C('tipTime'); }   /* level tips, reset in startLevel */
+    if (L.tips) for (const tp of L.tips) if (!tp.shown && h.x >= tp.x * B && h.x < (tp.x + 6) * B) { tp.shown = true; banner = tx('t_' + (tp.t === 'run' && isTouch ? 'runT' : tp.t === 'low' && !h.big ? 'lowS' : tp.t)); bannerT = C('tipTime'); }   /* level tips, reset in startLevel */
     // the first dirty water he ever meets (once per save, owner 2026-12-23): the warning shows a few tiles before the puddle
     if (!save.waterHint && L.slick.size && !h.dead) { const d = C('waterTipDist') * B; for (const q of L.slick) { const px = q.split(',')[0] * B; if (px > h.x - B && px < h.x + d) { save.waterHint = 1; banner = OPTS.lang ? tx('water') : [tx('water', '', 1), tx('water')];   /* the owner's own words always show; English adds a line under them */ bannerT = C('waterTipTime'); break; } } }
-    for (let i = 0; i < L.cps.length; i++) if (i > L.cpReached && (L.cpK ? h.ground && h.y + h.h <= cpRow(i) * B + 2 : h.x >= L.cps[i] * B)) { L.cpReached = i; sfx('cp'); banner = tx('cp'); bannerT = C('cpBanner'); }
+    for (let i = 0; i < L.cps.length; i++) if (i > L.cpReached && (L.cpK && L.vertical ? h.ground && h.y + h.h <= cpRow(i) * B + 2 : h.x >= L.cps[i] * B)) { L.cpReached = i; sfx('cp'); banner = tx('cp'); bannerT = C('cpBanner'); }
     if (L.brideX && !h.dead && (!L.bossO || L.bossO.deadT > 1.1)) { const bw = size(im['gags/bride_npc'])[0]; if (h.x + h.w >= L.brideX - 6 && h.x <= L.brideX + bw + 6) meetBride(h, bw); }
     if (L.goal && L.goal.zip) { const z = L.goal.zip, cx = h.x + h.w / 2, ly = zipY(cx), foot = h.y + h.h;   // the rooftops: touching the clothesline ends the level; at the roof's left edge he hops up to it by himself
       if (!h.dead && cx < z.ax - 4 && ((h.y <= ly + 3 && foot >= ly) || (cx <= L.goal.x * B + 6 && foot <= L.goal.base * B + 2))) zipStart(h); }
@@ -478,9 +534,9 @@
     else if (L.goal && L.water) { const mx = L.goal.x * B + 16, my = L.goal.y * B, near = Math.hypot(h.x + h.w / 2 - mx, h.y + h.h / 2 - my) < C('suckRange');   // the sea: the pipe pulls him in when he comes close to its mouth or touches it
       if (!h.dead && (near || (h.x + h.w >= mx - 17 && h.x <= mx + 17 && h.y + h.h >= my - 1))) suckStart(h); }
     else if (L.goal && h.x + h.w >= L.goal.x * B - 1 && h.x <= L.goal.x * B + 33 && h.y + h.h >= L.goal.y * B - 1 && h.y <= (L.goal.y2 || L.goal.y + 2) * B) finish(); // touching the exit pipe (top or side) clears
-    if (h.ground && !h.plat && !h.dead) L.safe = [h.x, h.y];   // last solid ground, for the pit rescue bubble
+    if (h.ground && !h.plat && !h.dead) { L.safe = [h.x, h.y]; L.safeCar = null; } else if (h.plat && h.plat.ride) L.safeCar = h.plat.ride;   // last solid ground, for the pit rescue bubble
     if (h.y > worldH + 32 || (L.deadY && h.y + h.h > L.deadY + 4 && !L.grid[L.h - 1][Math.floor((h.x + h.w / 2) / B)])) {   // honey only fills real pits
-      if (OPTS.helpPit && L.safe && !h.dead) { [h.x, h.y] = L.safe; h.vx = 0; h.vy = 0; h.inv = Math.max(h.inv, 1.5); sfx('spring'); banner = tx('rescued'); bannerT = 1; }   // HELP: back to the last ground, no life lost
+      if (OPTS.helpPit && L.safe && !h.dead) { [h.x, h.y] = L.safe; if (L.safeCar) { const c = L.safeCar.cars[L.safeCar.cars.length - 1]; h.x = c.x + c.w / 2; h.y = c.y - h.h - 2; h.train = L.safeCar; } h.vx = 0; h.vy = 0; h.inv = Math.max(h.inv, 1.5); sfx('spring'); banner = tx('rescued'); bannerT = 1; }   // HELP: back to the last ground, no life lost
       else die(true); }
   }
   // the koshary box: rises out of its block, then slides like a mushroom (turns at walls, falls into pits)
@@ -579,7 +635,7 @@
   const fx = seeded(C('seed') + 1000);   // smoke and smells have dice of their own, so they never change what a boss does
   function puff(h, n) { const [tx, ty] = tipOf(h); for (let i = 0; i < n * C('smokePuffs'); i++) L.smoke.push({ x: tx + h.face * 2 + (fx() - 0.5) * 6, y: ty - 2 - i * 2, vx: h.face * 6 + (fx() - 0.5) * 10, t: 0, life: 1.4 + fx() * 0.6 }); }
   function throwFire(h) { if (L.fire.length >= C('fireMax')) return; const [tx, ty] = tipOf(h);
-    L.fire.push({ x: tx - 4, y: ty - 4, w: 8, h: 8, vx: h.face * C('fireSpeed'), vy: L.water ? 0 : 60, t: 0 }); sfx('fire'); puff(h, 2); }
+    L.fire.push({ x: tx - 4, y: ty - 4, w: 8, h: 8, vx: h.face * C('fireSpeed'), vy: h.wet ? 0 : 60, t: 0 }); sfx('fire'); puff(h, 2); }
   function spark(x, y) { L.sparks.push({ x, y, t: 0 }); }
   /** Three puffs of dust at Hamo's feet. */
   function dust(h) { if (L.water) return; for (const d of [-1, 0, 1]) L.dust.push({ x: h.x + h.w / 2 + d * 5, y: h.y + h.h - 2, vx: d * 26, t: 0 }); }
@@ -587,10 +643,10 @@
   const thump = x => { if (Math.abs(x - hero.x) < W * 0.6) quakeT = Math.max(quakeT, C('shakeTime')); };   // something heavy landed
   function fireStep() {
     const h = hero;
-    if (h.fire && !h.dead && hit.run) throwFire(h);
+    if (h.fire && !h.dead && hit.run) { const n = L.fire.length; throwFire(h); if (h.train && C('trainCarry')) for (const f of L.fire.slice(n)) f.tr = h.train; }   // thrown on the train, it flies with the train
     if (h.fire && !h.dead && (L.smokeT = (L.smokeT || 0) - DT) <= 0) { L.smokeT = C('smokeEvery'); puff(h, 1); }
-    for (const f of L.fire) { f.t += DT; f.vy = Math.min(f.vy + (L.water ? 0 : C('objGravity')) * DT, C('objMaxFall'));
-      const o = { x: f.x, y: f.y, w: f.w, h: f.h, vy: f.vy, ground: false, hitX: false }; collideX(o, f.vx * DT, false); collideY(o, f.vy * DT, false);
+    for (const f of L.fire) { f.t += DT; f.vy = Math.min(f.vy + (L.water || lagAt(f.x, f.y) ? 0 : C('objGravity')) * DT, C('objMaxFall'));
+      const o = { x: f.x, y: f.y, w: f.w, h: f.h, vy: f.vy, ground: false, hitX: false }; collideX(o, f.vx * DT + (f.tr ? f.tr.dx || 0 : 0), false); collideY(o, f.vy * DT, false);
       f.x = o.x; f.y = o.y; if (o.ground) f.vy = -C('fireBounce'); else if (o.vy === 0 && f.vy < 0) f.vy = 0;   // ceiling: drop
       if (o.hitX) { f.dead = true; spark(f.x + 4, f.y + 4); sfx('bump'); continue; }
       if (f.x < cam - 24 || f.x > cam + W + 24 || f.y > worldH) { f.dead = true; continue; }
@@ -758,13 +814,14 @@
   // where Hamo stands then. Under the curve or right next to it he is safe; one stomp, fireball or kicked tray beats it
   function gasThink(p, h) { const dx = h.x + h.w / 2 - (p.x + 8), far = Math.abs(dx), go = s => { p.st = s; p.gt = 0; }; p.gt += DT; p.look = Math.sign(dx) || p.look; p.vx = 0;
     if (p.st === 'walk') { if ((p.x - p.x0) * p.dir > C('gasRoam')) p.dir *= -1; p.vx = p.dir * C('gasSpeed'); if (p.gt > C(p.thrown ? 'gasEvery' : 'gasFirst') && !h.dead && state === 'level' && far > C('gasNear') && far < C('gasFar') && p.x > cam && p.x + 16 < cam + W) { p.vx = 0; go('aim'); sfx('shake'); } }
-    else if (p.st === 'aim') { if (h.dead) go('walk'); else if (p.gt > C('gasAim')) { p.thrown = true; if (far < C('gasNear') || p.x < cam || p.x + 16 > cam + W) return go('after');   /* he came close: no spanner into the face of a man about to stomp */ const x = p.x + 8 - p.look * 6, y = p.y - 8, T = C('gasLob'), s = { k: 'span', x, y, vx: Math.max(-220, Math.min(220, (h.x + h.w / 2 - x) / T)), t: 0, lob: true, out: false, g: 620 };
+    else if (p.st === 'aim') { if (h.dead) go('walk'); else if (p.gt > C('gasAim')) { p.thrown = true; if (far < C('gasNear') || p.x < cam || p.x + 16 > cam + W) return go('after');   /* he came close: no spanner into the face of a man about to stomp */ const x = p.x + 8 - p.look * 6, y = p.y - 8, T = C('gasLob'), tv = h.plat && h.plat.ride ? h.plat.vx : 0 /* on the train he aims where the train will be */, s = { k: 'span', x, y, vx: tv + Math.max(-220, Math.min(220, (h.x + h.w / 2 - x) / T)), t: 0, lob: true, out: false, g: 620 };
         s.vy = Math.max(-430, (h.y + h.h / 2 - y) / T - s.g * T / 2); L.slip.push(s); sfx('clang'); go('after'); } }
     else if (p.gt > C('gasAfter')) go('walk'); }
   function potsStep() {
     const h = hero;
     for (const p of L.pots) {
       if (p.dead) { p.dead += DT; if (p.ko) { p.ko.vy += 800 * DT; p.x += p.ko.vx * DT; p.y += p.ko.vy * DT; } continue; }
+      if (p.plat && p.plat.ride) { p.x0 += p.plat.dx; if (!p.awake || Math.abs(p.x - h.x) > W + 64) { p.x += p.plat.dx; p.y += p.plat.dy; } }   // the train carries its enemies, asleep or not
       if (Math.abs(p.x - h.x) > W + 64 || Math.abs(p.y - h.y) > VH + 64) continue;
       if (p.fly) { const f = p.fly; p.ft += DT * C('flySpeed'); const k = Math.sin((p.ft / f.per + (f.ph || 0)) * 2 * Math.PI) * f.range * B / 2, ox = p.x;
         if (f.kind === 'h') { p.x = p.x0 + k; p.vx = (p.x - ox) / DT || p.vx; } else p.y = p.y0 + k;
@@ -785,6 +842,7 @@
       collideX(o, p.vx * DT, false); if (o.hitX) { p.vx *= -1; if (p.tray && p.x > cam - 16 && p.x < cam + W) sfx('bump'); }
       collideY(o, p.vy * DT, false);
       p.plat = null; if (!o.ground && p.vy >= 0) { const pl = landPlat(o, pb); if (pl) p.plat = pl; }
+      if (p.leap && p.plat) { p.leap = false; p.x0 = p.x; p.vx = C('potSpeed') * p.mul * (Math.sign(h.x - p.x) || 1); }
       if (o.ground) p.vy = 0;
       if (p.plat && !p.tray && ((o.x < p.plat.x + 1 && p.vx < 0) || (o.x + o.w > p.plat.x + p.plat.w - 1 && p.vx > 0))) p.vx *= -1;
       // no live walker goes into a pit (owner 2026-12-28): it turns round a little before the hole, so it never waits where Hamo lands. Kicked trays still fall in
@@ -841,17 +899,53 @@
       else { s.y -= C('slamRise') * DT; if (s.y <= s.y0) { s.y = s.y0; s.st = 0; } }
       if (live && Math.abs(hx - s.x) < h.w / 2 + pw / 2 - 5 && h.y < s.y + ph - 1 && h.y + h.h > s.y + 8) hurt(); } }
   const bossPoints = (b, n, dy) => points(n, b.x + b.w / 2 - cam > W / 2 ? b.x - 36 : b.x + b.w + 12, b.y + dy);   // beside the boss: his bubble is above him
-  function bossDamage(b) { hero.frz = C('hitStopBoss'); b.hp--; b.inv = 1.0; if (b.amm) { b.inv = C('ammSafe'); b.st = 'hurt'; b.t = 0; b.two = false; if (b.hp <= 0) for (const s of L.slip) s.out = true; } bossPoints(b, 1000, 6); say(b.hp > 0 ? 'dahr' : 'lolo', null, null, 1.2, overBoss);
+  function bossDamage(b) { hero.frz = C('hitStopBoss'); b.hp--; b.inv = 1.0; if (b.amm) { b.inv = C(b.qr ? 'qrSafe' : 'ammSafe'); b.st = 'hurt'; b.t = 0; b.two = false; if (b.hp <= 0) { for (const s of L.slip) s.out = true; for (const q of L.rays) spark(q.x, q.y); L.rays = []; L.qwave = []; } } bossPoints(b, 1000, 6); say(b.hp > 0 ? 'dahr' : 'lolo', null, null, 1.2, overBoss);
     if (b.hp <= 0) { L.brideX = (L.goalAfterBoss.x - 4) * B; b.deadT = DT; bossPoints(b, 5000, -8); sfx('clear'); } }
   // the 2-9 boss (owner 2026-12-23): an old uncle who walks at Hamo, stops, lifts his shebsheb (the warning) and throws it: one straight
   // along the floor, the next in a high arc onto Hamo. On his last life he throws two in a row. Three stomps beat him, like the 1-9 boss
-  function ammStep(b, h) { const lost = C('bossHp') - b.hp, go = (st) => { b.st = st; b.t = 0; }; b.t += DT; b.vx = 0;
+  function ammStep(b, h) { if (b.qr) return qrStep(b, h); const lost = C('bossHp') - b.hp, go = (st) => { b.st = st; b.t = 0; }; b.t += DT; b.vx = 0;
     if (b.st !== 'throw' && b.st !== 'hurt') b.face = Math.sign(h.x + h.w / 2 - b.x - b.w / 2) || b.face;
     if (b.st === 'hurt') { if (b.t > 0.6) go('aim'); }   // he answers every hit with a throw
     else if (b.st === 'walk') { b.vx = b.face * C('ammSpeed') * (L.bossMul || 1) * (1 + lost * 0.25); if (b.t > C('shebshebEvery') * (1 - lost * 0.15) && !h.dead) go('aim'); }
     else if (b.st === 'aim') { if (b.t > (b.two ? 0.3 : C('shebshebAim'))) { slipThrow(b, h); go('throw'); } }
     else if (b.t > 0.35) { b.two = lost >= 2 && !b.two; go(b.two ? 'aim' : 'walk'); }
     b.vy = Math.min(b.vy + C('objGravity') * DT, C('objMaxFall')); b.ground = false; b.hitX = false; collideX(b, b.vx * DT, false); collideY(b, b.vy * DT, false); }
+  // the 3-9 boss (owner 2026-12-28): a living QR code. In turn he shoots short laser rays diagonally, which bounce off the walls, the floor and the
+  // ceiling, and jumps at Hamo: where he lands two laser waves run along the floor. Every hit gives him one ray more, on his last life he shoots twice
+  function qrStep(b, h) { const lost = C('bossHp') - b.hp, fast = 1 + lost * 0.2, go = st => { b.st = st; b.t = 0; if (st === 'aim' && !b.two && !h.dead) qrQuestion(); }; b.t += DT; b.vx = 0;
+    if (!['jump', 'fire', 'hurt', 'stomp'].includes(b.st)) b.face = Math.sign(h.x + h.w / 2 - b.x - b.w / 2) || b.face;
+    if (b.st === 'hurt') { if (b.t > 0.6) go('crouch'); }   // he answers a hit with a jump
+    else if (b.st === 'walk') { b.vx = b.face * C('qrSpeed') * fast; if (b.t > C('qrEvery') * (1 - lost * 0.2) && !h.dead) go(b.n++ % 2 ? 'crouch' : 'aim'); }
+    else if (b.st === 'aim') { if (b.t > (b.two ? 0.35 : C('qrAim'))) { rayShoot(b, lost); go('fire'); } }
+    else if (b.st === 'fire') { if (b.t > 0.4) { b.two = lost >= 2 && !b.two; go(b.two ? 'aim' : 'walk'); } }
+    else if (b.st === 'crouch') { if (b.t > C('qrCrouch') * (1 - lost * 0.15)) { b.vy = -C('qrJump'); const T = 2 * C('qrJump') / C('objGravity'); b.jvx = Math.max(-190, Math.min(190, (h.x + h.w / 2 - b.x - b.w / 2) / T)); sfx('swish'); go('jump'); } }
+    else if (b.st === 'jump') { b.vx = b.jvx; if (b.ground && b.t > 0.1) { b.vx = 0; const x = b.x + b.w / 2; for (const d of [-1, 1]) L.qwave.push({ x: x + d * 14, d, t: 0 }); quakeT = 0.35; sfx('thud'); sfx('laser'); go('stomp'); } }
+    else if (b.t > 0.45) { b.n = 0; go(lost ? 'aim' : 'walk'); }   // once hurt he shoots right after the stamp
+    b.vy = Math.min(b.vy + C('objGravity') * DT, C('objMaxFall')); b.ground = false; b.hitX = false; collideX(b, b.vx * DT, false); collideY(b, b.vy * DT, false); }
+  const qrEye = b => [b.x + b.w / 2 + b.face * 8, b.y + b.h - 28], qrDirs = lost => [[0.77, 0.64], [0.62, -0.78], [0.94, -0.34]].slice(0, lost ? 2 : 1);   // down first, then up as well
+  function rayShoot(b, lost) { const [x, y] = qrEye(b), v = C('qrRaySpeed') * (1 + lost * 0.12); for (const [dx, dy] of (b.two ? [[0.94, -0.34], [0.77, 0.64]] : qrDirs(lost))) if (!(dy < 0 && !hero.ground && Math.abs(hero.x + hero.w / 2 - b.x - b.w / 2) < C('qrNear'))) L.rays.push({ x, y, vx: b.face * dx * v, vy: dy * v, n: C('qrBounces'), t: 0 });
+    while (L.rays.length > C('qrRays')) { const q = L.rays.shift(); spark(q.x, q.y); }
+    sfx('laser'); }
+  // gate security: one question before he shoots, never the same one twice in a row; a new try goes on with the next question
+  const QR_ASKS = ['qr_amn1', 'qr_amn8', 'qrcode', 'qr_amn4', 'qr_amn7', 'qr_amn2', 'qr_amn6', 'qr_amn3', 'qr_amn9', 'qr_amn5']; let qrAsk = 0;
+  const qrQuestion = () => say(QR_ASKS[qrAsk++ % QR_ASKS.length], null, null, 1.9, overBoss);
+  function rayStep(h) { const at = (x, y) => solid(Math.floor(x / B), Math.floor(y / B)), hx = h.x + h.w / 2;
+    for (const q of L.rays) { q.t += DT; let hit1 = false; const nx = q.x + q.vx * DT, ny = q.y + q.vy * DT;
+      if (at(nx + Math.sign(q.vx) * 5, q.y)) { q.vx = -q.vx; hit1 = true; } else q.x = nx;
+      if (at(q.x, ny + Math.sign(q.vy) * 5)) { q.vy = -q.vy; hit1 = true; } else q.y = ny;
+      if (hit1) { spark(q.x, q.y); if (--q.n < 0) { q.dead = true; continue; } sfx('ping'); }
+      if (h.dead || state !== 'level' || q.t < C('qrArm')) continue; const v = Math.hypot(q.vx, q.vy);
+      for (const e of [-7, 0, 7]) { const x = q.x + q.vx / v * e, y = q.y + q.vy / v * e; if (x > h.x + 1 && x < h.x + h.w - 1 && y > h.y + 2 && y < h.y + h.h) { q.dead = true; spark(q.x, q.y); hurt(); break; } } }
+    L.rays = L.rays.filter(q => !q.dead && q.t < 9);
+    for (const w of L.qwave) { w.t += DT; if (w.t < C('qrWaveUp')) continue; w.x += w.d * C('qrWave') * DT; if (at(w.x + w.d * 4, L.GY * B - 8)) { w.dead = true; spark(w.x, L.GY * B - 8); }
+      else if (!h.dead && state === 'level' && Math.abs(hx - w.x) < h.w / 2 + 3 && h.y + h.h > L.GY * B - 12) hurt(); }
+    L.qwave = L.qwave.filter(w => !w.dead && w.t < 5); }
+  /** One laser stroke of red light with a white middle, from the middle outwards. */
+  function laserBar(len, w) { g.fillStyle = '#7a0a12'; g.fillRect(-len / 2 - 1, -w / 2 - 1, len + 2, w + 2); g.fillStyle = '#ff2a22'; g.fillRect(-len / 2, -w / 2, len, w); g.fillStyle = '#fff4e4'; g.fillRect(-len / 2 + 2, -w / 6, len - 4, w / 3); }
+  function drawRays() { const b = L.bossO, fl = L.GY * B;
+    if (b && b.qr && b.st === 'aim' && !b.deadT && b.active && !L.intro) { const [x, y] = qrEye(b), lost = C('bossHp') - b.hp; g.fillStyle = '#ff2a22'; for (const [dx, dy] of (b.two ? [[0.94, -0.34], [0.77, 0.64]] : qrDirs(lost))) for (let i = 2; i < 8; i++) if ((i + (tick >> 2)) % 3) g.fillRect(sp(x - cam + b.face * dx * i * 7) - 1, sp(y + dy * i * 7) - 1, 2, 2); }   // where the rays will go
+    for (const q of L.rays) { g.save(); g.translate(sp(q.x - cam), sp(q.y)); g.rotate(Math.atan2(q.vy, q.vx)); laserBar(18, 5); g.restore(); }
+    for (const w of L.qwave) for (let i = 0; i < 4; i++) { const h2 = Math.max(3, ([20, 14, 9, 5][i] + ((tick >> 1) + i) % 3 * 1.5) * Math.min(1, w.t / C('qrWaveUp'))), x = w.x - w.d * i * 5 - cam; g.save(); g.translate(sp(x), sp(fl - h2 / 2)); g.rotate(Math.PI / 2); laserBar(h2, i ? 2.5 : 4); g.restore(); } }
   function slipThrow(b, h) { const x = b.x + b.w / 2 + b.face * 22, y = b.y + 8, s = { x, y, vx: b.face * C('shebshebSpeed'), vy: 70, t: 0, lob: b.n++ % 2 === 1, out: false };
     if (s.lob) { const T = C('shebshebLob'), dx = h.x + h.w / 2 - x; s.vx = Math.max(-190, Math.min(190, dx / T)); s.g = 620; s.vy = (L.GY * B - 8 - y) / T - s.g * T / 2; }
     L.slip.push(s); sfx('swish'); if (!said.has('shebsheb')) { said.add('shebsheb'); say('shebsheb', null, null, 1.8, overBoss); } }
@@ -883,8 +977,9 @@
     else if (I.st === 'boss') { let here;
       if (b.amm) { b.face = -1; b.st = 'walk'; b.t += DT; b.x = Math.max(I.x, b.x - (I.short ? 200 : 90) * DT); here = b.x <= I.x; }
       else { b.vy = Math.min((b.vy || 0) + C('objGravity') * DT, C('objMaxFall')); b.y += b.vy * DT; here = b.y >= L.GY * B - b.h; if (here) { b.y = L.GY * B - b.h; b.vy = 0; sfx('thud'); quakeT = 0.35; for (let i = -1; i < 2; i++) spark(b.x + b.w / 2 + i * 16, L.GY * B - 3); } }
-      if (here) { if (b.amm) { b.st = 'aim'; b.t = 0; } sfx('boss'); I.music = true; say(b.amm ? 'taala' : 'groom', null, null, I.short ? 1.2 : 2.4, overBoss); go('card'); } }
-    else if (I.st === 'card') { const T = I.short ? 0.6 : C('bossCardTime'); I.card = I.short ? 0 : Math.min(1, I.t / 0.18, Math.max(0, (T - I.t) / 0.18)); const n = Math.min(b.hp, Math.floor(I.t / (I.short ? 0.12 : 0.3))); if (n > I.hp) { I.hp = n; sfx('count'); } if (I.t > T) return bossFight(); }
+      if (here) { if (b.amm) { b.st = b.qr ? 'stomp' : 'aim'; b.t = 0; } sfx('boss'); I.music = true; say(b.qr ? 'qr_min' : b.amm ? 'taala' : 'groom', null, null, I.short ? 1.2 : C('bossBubble'), overBoss); go('card'); } }
+    else if (I.st === 'card') { if (!I.short && bubble) { I.t = 0; if (I.all - (I.said = I.said || I.all) > 0.1 && (hit.jump || hit.start)) return bossFight(); }   // first he speaks, then his name comes up
+      const T = I.short ? 0.6 : C('bossCardTime'); I.card = I.short ? 0 : Math.min(1, I.t / 0.18, Math.max(0, (T - I.t) / 0.18)); const n = Math.min(b.hp, Math.floor(I.t / (I.short ? 0.12 : 0.3))); if (n > I.hp) { I.hp = n; sfx('count'); } if (I.t > T) return bossFight(); }
     if (bubble && (bubble.t -= DT) <= 0) bubble = null; updateCamera(); }
   // the fight itself starts here, also when the entrance is skipped
   function bossFight() { const I = L.intro, h = hero, b = L.bossO; bossSeen = true; L.intro = null; quakeT = 0; b.active = true; b.x = I.x; b.y = L.GY * B - b.h; b.vy = 0; b.t = 0; b.jumpT = 1.5; if (b.amm) b.st = 'walk';
@@ -894,13 +989,18 @@
   function drawBossDark() { const I = L.intro, h = hero, cx = h.x + h.w / 2 - cam, cy = h.y + h.h / 2; if (I.dark > 0) { const q = g.createRadialGradient(cx, cy, 12, cx, cy, 90); q.addColorStop(0, 'rgba(8,4,18,' + I.dark * 0.35 + ')'); q.addColorStop(1, 'rgba(8,4,18,' + I.dark + ')'); g.fillStyle = q; g.fillRect(0, camY - OY, W, VH + 8); }
     if (I.hole < 1) { const x = doorX(I.side) - cam, y = L.GY * B - 36; g.fillStyle = '#0a0e1e'; g.beginPath(); g.rect(0, camY - OY - 8, W, VH + 16); g.arc(x, y, Math.max(0, I.hole * W), 0, Math.PI * 2, true); g.fill(); } }
   // his name on a band across the screen
-  function drawBossCard() { const I = L.intro, k = I.card, y = Math.round(VH * 0.34), H2 = Math.round(23 * k), n = L.bossO.amm ? ['THE UNCLE', 'عم العروسة'] : ['BOSS TEA', 'المعلم شاي']; if (k <= 0) return; g.fillStyle = 'rgba(10,6,20,0.88)'; g.fillRect(0, y - H2, W, H2 * 2); g.fillStyle = '#e0a83a'; g.fillRect(0, y - H2, W, 1); g.fillRect(0, y + H2 - 1, W, 1);
-    if (k < 1) return; if (OPTS.lang) { arT('زعيم العالم ' + (world === 1 ? '١' : '٢'), W / 2, y - 12, { align: 'c', size: 10 }); arT(n[1], W / 2, y + 6, { align: 'c', size: 20 }); } else { txt('WORLD ' + world + ' BOSS', W / 2, y - 16, { align: 'c', col: '#e0a83a' }); txt(n[0], W / 2, y - 3, { align: 'c', scale: 2 }); } }
+  const bossName = () => (L.bossO.qr ? ['THE QR MANAGER', 'مسئول ال QR'] : L.bossO.amm ? ['THE UNCLE', 'عم العروسة'] : ['BOSS TEA', 'المعلم شاي']);
+  /** The boss's name and life, always at the same place under the top bar (critic, P7.1). */
+  function drawBossBar() { const b = L.bossO, I = L.intro; if (!b || !b.active || b.deadT || (I && !['card'].includes(I.st))) return; const n = C('bossHp'), hp = I ? I.hp : b.hp, s = bossName()[OPTS.lang ? 1 : 0], y = 34, bw = n * 16 - 2; g.font = 'bold 10px Tahoma, "Segoe UI", Arial'; const w = OPTS.lang ? Math.ceil(g.measureText(s).width) : s.length * 6, x = Math.round(W / 2 - (w + 8 + bw) / 2);
+    g.fillStyle = 'rgba(10,14,30,0.45)'; g.fillRect(x - 6, y - 5, w + bw + 20, 16); const bx = OPTS.lang ? x : x + w + 8; if (OPTS.lang) arT(s, x + bw + 8, y + 3, { align: 'l', size: 10 }); else txt(s, x, y);
+    for (let i = 0; i < n; i++) { const X = OPTS.lang ? bx + (n - 1 - i) * 16 : bx + i * 16; g.fillStyle = '#000'; g.fillRect(X - 1, y - 1, 16, 8); g.fillStyle = i < hp ? '#E83A2A' : '#40303A'; g.fillRect(X, y, 14, 6); if (i < hp) { g.fillStyle = '#ff8a72'; g.fillRect(X, y, 14, 1.5); } } }
+  function drawBossCard() { const I = L.intro, k = I.card, y = Math.round(VH * 0.34), H2 = Math.round(23 * k), n = bossName(); if (k <= 0) return; g.fillStyle = 'rgba(10,6,20,0.88)'; g.fillRect(0, y - H2, W, H2 * 2); g.fillStyle = '#e0a83a'; g.fillRect(0, y - H2, W, 1); g.fillRect(0, y + H2 - 1, W, 1);
+    if (k < 1) return; if (OPTS.lang) { arT('زعيم العالم ' + ['١', '٢', '٣'][world - 1], W / 2, y - 12, { align: 'c', size: 10 }); arT(n[1], W / 2, y + 6, { align: 'c', size: 20 }); } else { txt('WORLD ' + world + ' BOSS', W / 2, y - 16, { align: 'c', col: '#e0a83a' }); txt(n[0], W / 2, y - 3, { align: 'c', scale: 2 }); } }
   function bossStep() {
     const b = L.bossO, h = hero; if (!b) return;
     if (!b.active) { if (h.x > L.arena.gateX * B + 24) { b.active = true; sfx('boss'); } else bossDoor(h); return; }   // past the wall without the door only happens in tests
     if (b.deadT) { b.deadT += DT; if (b.amm && L.brideX && b.x > L.brideX - 56) b.x -= 70 * DT; return; }   // the beaten uncle shuffles out of the bride's way
-    b.inv -= DT; b.jumpT -= DT;
+    b.inv -= DT; b.jumpT -= DT; if (b.qr) rayStep(h);
     if (b.amm) ammStep(b, h); else {
     const dir = Math.sign(h.x - b.x) || b.face; b.face = dir; b.vx = dir * C('bossSpeed') * (L.bossMul || 1) * (1 + (C('bossHp') - b.hp) * 0.35);
     b.vy = Math.min(b.vy + C('objGravity') * DT, C('objMaxFall'));
@@ -944,20 +1044,24 @@
   // the road between 5 and 7 stays shut until 6 (the sewer) is cleared
   const MAPS = { 2: { NODES: { 1: [395, 263], 2: [431, 614], 3: [302, 948], 4: [882, 963], 5: [1325, 967], 6: [1410, 617], 7: [1745, 882], 8: [1828, 607], 9: [1729, 296] }, tag: [243, 117],
     EDGES: [[1, 2, [[503, 325], [557, 426], [495, 542]]], [2, 3, [[364, 696], [325, 867]]], [3, 4, [[464, 963]]], [4, 5, []], [5, 6, [[1325, 851], [1362, 743]]],
-      [5, 7, [[1470, 967], [1605, 930], [1702, 890]]], [7, 8, [[1741, 820], [1780, 735], [1826, 681]]], [8, 9, [[1828, 503], [1780, 433], [1729, 364]]]], lock: [1605, 930, 7] } };
+      [5, 7, [[1470, 967], [1605, 930], [1702, 890]]], [7, 8, [[1741, 820], [1780, 735], [1826, 681]]], [8, 9, [[1828, 503], [1780, 433], [1729, 364]]]], lock: [1605, 930, 7] },
+    // World 3 (owner's map A, 2026-12-28), read off world3_map
+    3: { NODES: { 1: [438, 322], 2: [433, 613], 3: [489, 878], 4: [886, 967], 5: [1328, 972], 6: [1414, 620], 7: [1750, 885], 8: [1833, 612], 9: [1735, 298] }, tag: [242, 118],
+      EDGES: [[1, 2, [[560, 385], [638, 455], [620, 512], [545, 555]]], [2, 3, [[330, 668], [277, 735], [318, 797]]], [3, 4, [[585, 930], [690, 967]]], [4, 5, []], [5, 6, [[1328, 800], [1345, 770], [1413, 730]]],
+        [5, 7, [[1533, 970], [1620, 893]]], [7, 8, [[1750, 805], [1833, 735]]], [8, 9, [[1833, 465], [1800, 440], [1733, 400]]]], lock: [1533, 970, 7] } };
   let NODES = { 1: [222, 965], 2: [888, 965], 3: [488, 478], 4: [1133, 348], 5: [1413, 617], 6: [1328, 970], 7: [1750, 885], 8: [1832, 610], 9: [1733, 298] };
   let EDGES = [[1, 2, []], [2, 3, [[888, 760], [560, 745], [488, 700]]], [3, 4, [[600, 478], [650, 360], [740, 348]]], [4, 5, [[1360, 348], [1413, 420]]], [5, 6, [[1413, 790], [1330, 850]]],
     [6, 7, [[1560, 965], [1650, 890]]], [7, 8, [[1800, 800], [1840, 700]]], [8, 9, [[1800, 500], [1740, 420]]]];
   MAPS[1] = { NODES, EDGES, tag: [243, 123] };   // tag = middle of the shop's name tag (screen px). The shop is on no road: it opens from anywhere, in every world (owner 2026-12-28)
-  if (world === 2) ({ NODES, EDGES } = MAPS[2]);
+  if (world > 1) ({ NODES, EDGES } = MAPS[world]);
   const MS = W / 2000;
   /** Where Hamo stands on this world's map. Older saves could stand on the shop: they move to the newest open level. */
-  const nodeOf = () => { const w = ws(); if (!(w.node >= 1 && w.node <= 9)) w.node = Math.min(9, w.unlocked || 1); return w.node; };
+  const nodeOf = () => { const w = ws(); if (!(w.node >= 1 && w.node <= 9)) w.node = Math.min(LEVELS.length, w.unlocked || 1); return w.node; };
   const map = { auto: 0, shop: false, node: nodeOf(), path: null, seg: 0, x: 0, y: 0, face: 1, msg: '', msgT: 0 };
   { const [x, y] = NODES[map.node] || NODES[1]; map.x = x; map.y = y; }
-  const nodeOpen = n => n <= ws().unlocked;
+  const nodeOpen = n => n <= Math.min(ws().unlocked, LEVELS.length), lockMsg = n => n > LEVELS.length ? tx('soonLv') : tx('locked', n - 1);   // a world still being built ends at its last level
   /** The lowest open level not cleared yet, or 0. */
-  const nextNode = () => { for (let n = 1; n <= Math.min(9, ws().unlocked); n++) if (!ws().done[n]) return n; return 0; };
+  const nextNode = () => { for (let n = 1; n <= Math.min(LEVELS.length, ws().unlocked); n++) if (!ws().done[n]) return n; return 0; };
   /** The painted road from level a to level b, through other levels if it has to. */
   function road(a, b) { const seen = { [a]: [] }, todo = [a]; while (todo.length) { const n = todo.shift(); if (n === b) return seen[n];
     for (const [p, q, wp] of EDGES) { const to = p === n ? q : q === n ? p : 0; if (!to || seen[to]) continue; seen[to] = seen[n].concat(p === n ? wp : [...wp].reverse(), [NODES[to]]); todo.push(to); } } return null; }
@@ -966,6 +1070,7 @@
   function openWorlds() { sfx('select'); FM.show('map', 'worlds'); }
   function setWorld(n, keep) { world = n; LEVELS = WORLDS[n]; ({ NODES, EDGES } = MAPS[n]); save.world = n; map.node = nodeOf(); map.path = null; map.auto = 0; map.go = map.shop = false; [map.x, map.y] = NODES[map.node] || NODES[1]; if (!keep) persist(); }
   function mapStep() {
+    if (map.worldT > 0) map.worldT -= DT; else if (world === 2 && w3Open() && !save.w3 && !map.path && stT > 0.6) map.worldT = 2;   // World 3 is open and he has not been there: the world button jumps
     if (map.tagT > 0) map.tagT -= DT; else if (!save.shopSeen && save.coins >= C('shopHintAt') && stT > 0.6 && !map.path && !map.auto) { save.shopSeen = 1; map.tagT = 1.2; sfx('coin'); }   // once per file: the shop tag jumps three times
     if (map.path) { // walk along the road
       if (hit.run && stT > C('mapGuard')) map.shop = true;   // B on the way: the shop opens when he arrives
@@ -983,12 +1088,12 @@
     const go = map.go; map.go = false;
     const want = go ? null : hit.left ? [-1, 0] : hit.right ? [1, 0] : hit.up ? [0, -1] : hit.down ? [0, 1] : null;
     // right = the next level, left = the one before, on every map; up and down follow the painted road (critique 2026-12-28)
-    if (want && want[0]) { const to = map.node + want[0]; if (to >= 1 && to <= 9) { if (nodeOpen(to)) { walkTo(to); sfx('select'); } else { map.msg = tx('locked', to - 1); map.msgT = 1.5; sfx('buzz'); } } }
+    if (want && want[0]) { const to = map.node + want[0]; if (to >= 1 && to <= 9) { if (nodeOpen(to)) { walkTo(to); sfx('select'); } else { map.msg = lockMsg(to); map.msgT = 1.5; sfx('buzz'); } } }
     else if (want) { let best = null, bs = 0.35;
       for (const [a, b, wp] of EDGES) { let to, pts; if (a === map.node) { to = b; pts = [...wp, NODES[b]]; } else if (b === map.node) { to = a; pts = [...wp].reverse().concat([NODES[a]]); } else continue;
         const [fx, fy] = pts[0], dx = fx - map.x, dy = fy - map.y, d = Math.hypot(dx, dy) || 1, s = (dx * want[0] + dy * want[1]) / d;
         if (s > bs) { bs = s; best = { to, pts }; } }
-      if (best) { if (nodeOpen(best.to)) { map.node = best.to; map.path = best.pts; map.seg = 0; sfx('select'); } else { map.msg = tx('locked', best.to - 1); map.msgT = 1.5; sfx('buzz'); } }
+      if (best) { if (nodeOpen(best.to)) { map.node = best.to; map.path = best.pts; map.seg = 0; sfx('select'); } else { map.msg = lockMsg(best.to); map.msgT = 1.5; sfx('buzz'); } }
     }
     if (go || hit.jump) startLevel(map.node - 1);
     if (map.msgT > 0) map.msgT -= DT;
@@ -1071,20 +1176,20 @@
       L.tk++; movePlats();
     }
     else if (state === 'gameover') { if (stT > 3 || (stT > 0.6 && (hit.jump || hit.start))) { setState('map'); } }
-    else if (state === 'won') { if (stT > 2 && (hit.start || hit.jump)) { if (world === 1) { setWorld(2); toMap(); } else setState('map'); } }   // World 1 cleared: the second scene, then on to Alexandria
+    else if (state === 'won') { if (stT > 2 && (hit.start || hit.jump)) { if (world < 3) { setWorld(world + 1); toMap(); } else setState('map'); } }   // a cleared world leads on to the next one: the second scene and Alexandria, then New Cairo
   }
   // the story scene before a world, once per file. Files that were already played before the story existed go straight to the map
   let storyN = 1; function playStory(n) { storyN = n; setState('story'); const me = wait3 = {}, go = R => { if (wait3 !== me) return; wait3 = null; window.R3 = R; if (R || n === 1) openStory(n); else endStory(); }; scene3().then(go, () => go(null)); }
   function endStory() { (save.story = save.story || {})[storyN] = 1; persist(); setState('map'); }
   function openStory(n) { STORY.play(n, { im, px: () => cv.clientWidth / W * Math.min(3, window.devicePixelRatio || 1), sfx, lang: () => OPTS.lang ? 1 : 0, calm: () => !!OPTS.flash, small: () => cv.clientWidth < 560, keys: () => isTouch ? ['A', 'B'] : [G7.keyNames('jump')[0], 'Esc'] }); }
-  const storyDue = () => (save.story || {})[world] || (ws().unlocked || 1) > 1 || ndone(ws().done) ? 0 : world;   // 1 before Cairo, 2 before Alexandria
+  const storyDue = () => world > 2 || (save.story || {})[world] || (ws().unlocked || 1) > 1 || ndone(ws().done) ? 0 : world;   // 1 before Cairo, 2 before Alexandria
   const toMap = () => { const n = storyDue(); if (n) playStory(n); else setState('map'); };
   // front menu keys: d-pad moves, A (jump / start) picks, B (run / select) goes back
   function fmInput() { for (const k of ['up', 'down', 'left', 'right']) if (hit[k]) FM.key(k); if (hit.jump || hit.start) FM.key('a'); else if (hit.run || hit.back) FM.key('b'); }
   // in-game menu (START or SELECT in a level, SELECT on the map)
   const sndLabel = () => tx(muted ? 'sndOff' : 'sndOn');
   // Playtest 5: nobody leaves a fatal fall by the menu. kept = the power he brought into the level, gone once he is hit; carry = what a retry gives him
-  let kept = '', carry = null; const falling = () => { const f = !L.water && !hero.ground && hero.y + hero.h > L.GY * B + 4; if (f) sfx('buzz'); return f; };
+  let kept = '', carry = null; const falling = () => { const f = !L.water && !hero.wet && !hero.ground && hero.y + hero.h > L.GY * B + 4; if (f) sfx('buzz'); return f; };
   function openMenu(where) {
     const items = where === 'title' ? [[tx('back'), () => menu = null]] : where === 'level' ? [[tx('resume'), () => menu = null], [tx('retry'), () => { menu = null; if (falling()) return; carry = powerOf(hero); startLevel(cur, L.cpReached, true); }], [tx('toMap'), () => { menu = null; if (falling()) return; save.power = kept; persist(); setState('map'); }]]
       : [[tx('resume'), () => menu = null], [tx('title'), () => { menu = null; setState('title'); }]];
@@ -1130,7 +1235,8 @@
   // stands on (feet at camGroundLine of the screen) and ignores jumps unless he nears the top or bottom edge.
   function updateCamera(snap) {
     const h = hero, minX = L.bossO && L.bossO.active ? L.arena.gateX * B : 0; if (h.dead && !snap) return;
-    const laT = h.face * C('camLookAhead') * B * (Math.abs(h.vx) > 20 || snap ? 1 : 0.6); camLA += (laT - camLA) * (snap ? 1 : 0.04);
+    const tr = C('trainCarry') && h.train && h.train.st === 1 ? h.train : null; if (tr && !snap) camX += tr.dx;   /* the camera drives with the train: on screen the train stands and the city runs past */
+    const laT = (tr ? 1 : h.face) * C('camLookAhead') * B * (Math.abs(h.vx) > 20 || snap ? 1 : 0.6); camLA += (laT - camLA) * (snap ? 1 : 0.04);
     const want = h.x + h.w / 2 + camLA - W / 2, dz = C('camDeadZone') * B;
     if (snap) camX = want; else if (want > camX + dz) camX += (want - dz - camX) * 0.2; else if (want < camX - dz) camX += (want + dz - camX) * 0.2;
     camX = Math.max(minX, Math.min(camX, (L.arena && !(L.bossO && L.bossO.active) ? (L.arena.gateX + 1) * B : L.w * B) - W));   /* nothing of the boss room shows before he is in it */ cam = sp(camX);
@@ -1138,7 +1244,7 @@
     // fast and crawled in 1 px steps. Near the top or bottom edge the camera locks to Hamo's whole-pixel position, so
     // the two move on the same tick and Hamo never wobbles by a pixel against the scenery.
     if (worldH > VH) { const hy = Math.round(h.y), feet = hy + h.h, maxY = worldH - VH;
-      if (h.ground || snap) camTY = feet - Math.round(VH * C('camGroundLine'));          // landed: frame the new surface
+      if (h.ground || snap) camTY = feet - Math.round(VH * C('camGroundLine')) + (h.plat && h.plat.ride ? 34 : 0);   /* on a moving train the drop below stays in the picture */          // landed: frame the new surface
       if (snap) { camYf = camTY; camVy = 0; }
       else { const st = Math.max(0.02, C('camSmoothY')), om = 2 / st, x = om / 60, ex = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x);
         const ch = camYf - camTY, tmp = (camVy + om * ch) / 60; camVy = (camVy - om * tmp) * ex; camYf = camTY + (ch + tmp) * ex;
@@ -1211,9 +1317,9 @@
     const dn = img.den || 1; r = r.map(v => v / dn); OBOX.set(img, r); return r; }
   // the 2-9 boss: body middle (px from the picture's left edge) per pose, so the pose changes never make him jump sideways
   const AMM_MID = { walk_0: 27, walk_1: 27, aim: 23.5, throw: 33, hurt: 18, down: 20 };
-  function drawAmm(b) { const pose = b.deadT ? 'down' : b.st === 'walk' ? 'walk_' + (b.active ? Math.floor(b.t * 5) % 2 : 1) : b.st, pic = im['bride/amm_' + pose], [w, h2] = size(pic), cx = sp(b.x + b.w / 2 - cam), fy = b.y + b.h;
-    if (!(b.inv > 0 && b.inv < 0.7 && !b.deadT && (tick >> 2) % 2)) { g.save(); g.translate(cx, sp(fy)); g.scale(b.face > 0 ? -1 : 1, 1); D(pic, -AMM_MID[pose], -h2); g.restore(); }
-    if (b.active && !b.deadT) for (let i = 0; i < C('bossHp'); i++) { g.fillStyle = i < (L.intro ? L.intro.hp : b.hp) ? '#e83a2a' : '#40303a'; g.fillRect(cx - 13 + i * 9, b.y - 12, 7, 4); } }
+  const QR_MID = { walk_0: 20.75, walk_1: 18.75, aim: 18.25, fire: 17.5, jump: 20.5, land: 22, hurt: 22.5, down: 21 };   // middle of his body, px from the picture's left
+  function drawAmm(b) { const pose = b.deadT ? 'down' : b.st === 'walk' ? 'walk_' + (b.active ? Math.floor(b.t * (b.qr ? 7 : 5)) % 2 : 1) : b.qr && (b.st === 'crouch' || b.st === 'stomp') ? 'land' : b.st, pic = im[(b.qr ? 'w3/qr_' : 'bride/amm_') + pose], [w, h2] = size(pic), cx = sp(b.x + b.w / 2 - cam), fy = b.y + b.h;
+    if (!(b.inv > 0 && b.inv < 0.7 && !b.deadT && (tick >> 2) % 2)) { g.save(); g.translate(cx, sp(fy)); g.scale(b.face > 0 ? -1 : 1, 1); D(pic, -(b.qr ? QR_MID : AMM_MID)[pose], -h2); g.restore(); } }
   function drawWings(x, top, ew, eh, img) { const fr = WF[Math.floor(tick / 4) % 6], [bx0, by0, bx1, by1] = obox(img), ry = top + by0 + (by1 - by0) * 0.3, q = 0.5;
     g.imageSmoothingEnabled = false;
     g.drawImage(fr, x + bx1 - 2.5 - WR[0] * q, ry - WR[1] * q, 13, 14);
@@ -1234,7 +1340,7 @@
     const [n, every] = WALK[kind], i = I(p.fly ? 0 : Math.floor(tick / every) % n); if (p.fly) { const [w, h] = size(i); drawWings(x + 8 - w / 2, py + 16.25 - h, w, h, i); }
     put(i); }
   // the 1-9 boss: a real big tea glass (Playtest 4), body middle per pose so he never jumps sideways
-  const TEA_MID = { 0: 18.1, 1: 14.8, hurt: 15.7, down: 16.2 };
+  const TEA_MID = { 0: 20.9, 1: 19.1, hurt: 19.4, down: 21.75 };
   function drawTeaBoss(b) { const pose = b.deadT ? 'down' : b.inv > 0.5 ? 'hurt' : (tick / 10 | 0) % 2, i = im['bride/boss_' + pose], [, h] = size(i); g.save(); g.translate(sp(b.x + b.w / 2 - cam), sp(b.y + b.h) + 0.25); g.scale(b.face > 0 ? -1 : 1, 1); D(i, -TEA_MID[pose], -h); g.restore(); }
   // the jellyfish stings from every side: a small spark every second or so says so
   function drawSting(x, y, t) { const k = Math.floor(t * 60) % 70; if (k > 11) return; const s = k > 5 ? 1 : -1; g.fillStyle = k % 6 < 3 ? '#fff27a' : '#ffffff';
@@ -1251,7 +1357,7 @@
   function swimAnim(h, sz) { const S = SWIMF[sz], n = S.swimstart.f.length; if (h.swM === 'start' || h.swM === 'land') { const i = Math.min(n - 1, Math.floor(h.swT * C('swimStartFps'))); return ['swimstart', h.swM === 'land' ? n - 1 - i : i]; }
     if (h.swM === 'stroke') { const N = S.swim.f.length, a = SWIM_PULL[sz], pull = C('swimPullTime'); return ['swim', Math.min(N - 1, Math.floor(h.swT < pull ? h.swT / pull * a : a + (h.swT - pull) / C('swimReturnTime') * (N - a)))]; }
     const m = S.swimfloat.f.length, i = Math.floor(h.swT * C('swimFloatFps')) % (2 * m - 2); return ['swimfloat', i < m ? i : 2 * m - 2 - i]; }
-  function heroAnim(h, sz) { if (L.water && h.swM && !h.dead) return swimAnim(h, sz || (h.big ? 'big' : 'small')); const onG = tick - h.lastGround <= 3; if (h.crouch && !h.dead && (sz || 'big') === 'big') return ['crouch', Math.floor(tick / 10)]; if (h.dead || !onG) return ['jump', 0]; if (h.skid || (h.skidT > 0 && dirHeld())) return ['skid', 0]; if (Math.abs(h.vx) > 4) return ['run', Math.floor(h.ph || 0)]; return ['idle', Math.floor(tick / 10)]; }
+  function heroAnim(h, sz) { if (h.wet && h.swM && !h.dead) return swimAnim(h, sz || (h.big ? 'big' : 'small')); const onG = tick - h.lastGround <= 3; if (h.crouch && !h.dead && (sz || 'big') === 'big') return ['crouch', Math.floor(tick / 10)]; if (h.dead || !onG) return ['jump', 0]; if (h.skid || (h.skidT > 0 && dirHeld())) return ['skid', 0]; if (Math.abs(h.vx) > 4) return ['run', Math.floor(h.ph || 0)]; return ['idle', Math.floor(tick / 10)]; }
   function drawHero(x, y, face, flip, small) { const s = im[small ? 'common/hamo_small' : 'common/hamo_run_black']; g.save(); g.translate(Math.round(x) + (face < 0 ? s.width : 0), Math.round(y) + (flip ? s.height : 0)); g.scale(face < 0 ? -1 : 1, flip ? -1 : 1); g.drawImage(s, 0, 0); g.restore(); }
   function drawLevel() {
     const th = THEMES[L.theme]; Object.assign(R, { S, cam, camY, OY, tick, L, hero });
@@ -1276,7 +1382,7 @@
     if (th.edges) th.edges(L); if (th.flows) th.flows(L);
     ART.puddles(L);   // slippery ground = dirty water spilled on it (owner 2026-12-23)
     ART.propShadows(L); drawBossDoors();
-    drawPlats();
+    if (L.trains || L.mono.length) drawMono(); drawPlats();
     for (const s of L.springs) drawSpring(s.x - cam, s.base, s.t > 0);
     const fl = L.GY * B;
     for (const c of L.chand) { const ci = im['bride/chandelier'], [cw, chh] = size(ci); if (c.x - cam < -cw || c.x - cam > W || (c.st === 3 && c.t > 0.5)) continue;
@@ -1291,11 +1397,10 @@
     drawItems(1);
     if (L.bigc && !L.bigc.got) { const b = L.bigc, i = im['common/big_' + [0, 0, 0, 1, 1, 3, 3][(tick >> 3) % 7]], [w, h2] = size(i); if (b.had) g.globalAlpha = 0.35; D(i, b.x - w / 2 - cam, b.y - h2 / 2 + Math.sin(tick / 22) * 1.5); g.globalAlpha = 1; }
     for (const p of L.pots) drawWalker(p);
-    for (const j of L.jel) { if (j.dead > 2) continue; const x = sp(j.x - cam); if (x < -20 || x > W) continue; const pic = im['alex/j4/jelly_' + jellyFrame(j)], [jw] = size(pic); D(pic, x + 8 - jw / 2, sp(j.y) - 2); if (!j.dead) drawSting(x, sp(j.y), j.t); }   // jellyfish
-    for (const f of L.fish) { if (f.dead > 2) continue; const x = sp(f.x + 8 - cam), y = sp(f.y + 10); if (x < -20 || x > W + 20) continue; const pic = im['alex/r4/fish_' + (f.dead ? 2 : Math.floor(tick / 9) % 2)], [w, h2] = size(pic); g.save(); g.translate(x, y); g.scale(f.face, f.dead ? -1 : 1); D(pic, -w / 2, -h2 / 2); g.restore(); }
-    if (L.bossO && L.bossO.amm) drawAmm(L.bossO);
-    const b = L.bossO; if (b && !b.amm && !(b.deadT > 1.2)) { const x = b.x - cam - 2; if (!(b.inv > 0 && (tick >> 2) % 2)) drawTeaBoss(b);
-      if (b.active && !b.deadT) for (let i = 0; i < C('bossHp'); i++) { g.fillStyle = i < (L.intro ? L.intro.hp : b.hp) ? '#e83a2a' : '#40303a'; g.fillRect(b.x - cam + 2 + i * 9, b.y - 10, 7, 4); } }
+    for (const j of L.jel) { if (j.dead > 2) continue; const x = sp(j.x - cam); if (x < -20 || x > W) continue; const pic = im[(L.lags ? 'w3/' : 'alex/j4/') + 'jelly_' + jellyFrame(j)], [jw] = size(pic); D(pic, x + 8 - jw / 2, sp(j.y) - 2); if (!j.dead) drawSting(x, sp(j.y), j.t); }   // jellyfish
+    for (const f of L.fish) { if (f.dead > 2) continue; const x = sp(f.x + 8 - cam), y = sp(f.y + 10); if (x < -20 || x > W + 20) continue; const pic = im[(L.lags ? 'w3/' : 'alex/r4/') + 'fish_' + (f.dead ? 2 : Math.floor(tick / 9) % 2)], [w, h2] = size(pic); g.save(); g.translate(x, y); g.scale(f.face, f.dead ? -1 : 1); D(pic, -w / 2, -h2 / 2); g.restore(); }
+    if (L.bossO && L.bossO.amm) { drawAmm(L.bossO); if (L.bossO.qr) drawRays(); }
+    const b = L.bossO; if (b && !b.amm && !(b.deadT > 1.2)) { const x = b.x - cam - 2; if (!(b.inv > 0 && (tick >> 2) % 2)) drawTeaBoss(b); }
     for (const s of L.slip) { const p = im[s.k === 'span' ? 'common/spanner' : 'bride/amm_shebsheb'], [w, h2] = size(p); g.save(); g.translate(sp(s.x - cam), sp(s.y)); g.rotate(Math.floor(s.t * 12) % 4 * Math.PI / 2); g.scale(s.vx > 0 ? -1 : 1, 1); D(p, -w / 2, -h2 / 2); g.restore(); }
     if (L.brideX) { const bi = im['gags/bride_npc'], [bw, bh] = size(bi); if (L.bossO) g.globalAlpha = Math.min(1, Math.max(0, (L.bossO.deadT - 0.6) * 2)); D(bi, Math.round(L.brideX - cam), L.GY * B - bh); g.globalAlpha = 1; }
     drawZip(); drawLadder(); drawDaylight(); drawSuck();
@@ -1303,26 +1408,27 @@
       const [cw, ch] = size(cap), [, shh] = size(sh), [, bh] = size(bs), x = Math.round(gl.px - cw / 2 - cam), top = gl.top * B, foot = gl.base * B;
       for (let y = top + ch; y < foot - bh; y += shh) D(sh, x, Math.min(y, foot - bh - shh)); D(cap, x, top); D(bs, x, foot - bh);
       if (sg && sg.width) D(sg, Math.round(gl.px + 2 - cam), Math.round(gl.signY)); }   // the sign hangs on the right of the pole like a flag
-    tintK = L.water ? 'hamoSea' : '';
+    tintK = L.water ? 'hamoSea' : hero.wet ? 'hamoLag' : '';
     drawRide(); drawSmoke();
-    const h = hero; if (L.intro) g.globalAlpha = L.intro.fade; if (!(L.ride && L.ride.inside) && !(L.intro && !L.intro.fade) && !(h.inv > 0 && !(h.hurtT > 0) && (tick >> 2) % 2 && !OPTS.flash)) { const small = h.flashT > 0 && !OPTS.flash ? (tick >> 2) % 2 === (h.big ? 1 : 0) : !h.big;
+    const h = hero, heroNow = () => { if (L.intro) g.globalAlpha = L.intro.fade; if (!(L.ride && L.ride.inside) && !(L.intro && !L.intro.fade) && !(h.inv > 0 && !(h.hurtT > 0) && (tick >> 2) % 2 && !OPTS.flash)) { const small = h.flashT > 0 && !OPTS.flash ? (tick >> 2) % 2 === (h.big ? 1 : 0) : !h.big;
       const size = small ? 'small' : 'big', [an, fi] = heroAnim(h, size), into = L.ride && L.ride.kind === 'bus' && L.ride.hop > 0.12;
       const down = L.ride && L.ride.kind === 'suck' && L.ride.st !== 'pull'; if (down) { g.save(); g.beginPath(); g.rect(0, camY - 40, W, L.goal.y * B + 3 - camY + 40); g.clip(); }   // the part of him inside the pipe is hidden
       if (into) { g.save(); g.beginPath(); g.rect(L.ride.x + 53.5 - cam, L.goal.base * B - BUS.h + 9, 14.5, 36); g.clip(); }   // half-way through the hop only the part in the doorway shows
       const pose = h.dead ? (h.dirty ? 'dirtydead' : (h.pit ? h.vy < 0 || h.hang > 0 : h.deadT < C('deathHold')) ? 'hurt' : 'dead') : h.hurtT > 0 ? 'hurt' : h.pose;   // the owner's front and back views (2026-12-24)
       const body = () => { g.save(); g.translate(0, platGive(h.plat)); if (pose) drawPose(h.hurtT > 0 ? 'big' : size, pose, h.x + h.w / 2 - cam, h.y + h.h); else if (size === 'big' && h.cape && !h.dead) drawCapeHamo(an, fi, h.x + h.w / 2 - cam, h.y + h.h, h.face); else drawHamo(size, an, fi, h.x + h.w / 2 - cam, h.y + h.h, an === 'skid' ? (size === 'big' ? h.face : -h.face) : h.face, h.dead);
-      if (size === 'big' && h.fire && !pose) drawBigCig(h); g.restore(); }; drawSmell(false); if (h.fes > 0 && !h.dead) drawGlowing(h, body); else body(); drawSmell(true); if (into || down) g.restore(); } tintK = ''; g.globalAlpha = 1;
+      if (size === 'big' && h.fire && !pose) drawBigCig(h); g.restore(); }; drawSmell(false); if (h.fes > 0 && !h.dead) drawGlowing(h, body); else body(); drawSmell(true); if (into || down) g.restore(); } tintK = ''; g.globalAlpha = 1; }; heroNow();
     drawDust(); drawFire(); if (L.intro) drawBossDark();
     if (debugOn) drawDebug();
     if (th.post) th.post(L);
     if (bubble) { const up = Math.min(1, (bubble.t0 - bubble.t) * 8), [ax, ay] = bubble.at(); if (bubble.f === null) bubble.f = BUBBLES.pick(bubble.key, ax, ay, bubbleCost);
       g.setTransform(S, 0, 0, S, 0, (OY - camY) * S); g.globalAlpha = Math.min(1, bubble.t * 4);
-      BUBBLES.draw(g, bubble.key, ax - cam, ay + (1 - up) * 6, bubble.f, W); g.globalAlpha = 1; }
+      BUBBLES.draw(g, bubble.key, ax - cam, ay + (1 - up) * 6, bubble.f, W); g.globalAlpha = 1;
+      if (L.bossO && L.bossO.qr && L.bossO.active && !L.bossO.deadT && !L.intro) { const [bw, bh] = BUBBLES.measure(bubble.key), bx = Math.max(4, Math.min(W - bw - 4, ax - cam - bw * bubble.f)); g.save(); g.beginPath(); g.rect(bx - 1, ay - bh - 8, bw + 2, bh + 16); g.clip(); heroNow(); drawRays(); g.restore(); } }   // his questions never hide Hamo or a ray
     g.setTransform(S, 0, 0, S, 0, (OY - camY) * S); g.globalAlpha = 1; drawPops(fr);
     g.setTransform(S, 0, 0, S, 0, 0);
-    if (state === 'iris') drawIris(); if (L.intro) { drawBossCard(); if (!L.intro.short && L.intro.all > 1.5) wr(tx('skip'), W - 10, VH - 16, { align: 'r', col: '#fff3c4' }); } if (state === 'clear') { g.fillStyle = '#0a0e1e'; g.fillRect(0, 0, W, VH); }
-    hud();
-    if (bannerT > 0 && banner) drawBanner();
+    if (state === 'iris') drawIris(); if (L.intro) { drawBossCard(); if (!L.intro.short && L.intro.all > 1.5) wr(tx('skip'), W - 10, VH - 16, { align: 'r', col: '#fff3c4' }); } if (state === 'clear') { g.fillStyle = 'rgba(10,14,30,0.65)'; g.fillRect(0, 0, W, VH); }
+    hud(); drawBossBar();
+    if (bannerT > 0 && banner && state !== 'clear') drawBanner();
     if (state === 'clear') drawCard();
   }
   /** The game's own words: pixel letters for English, the system font for Arabic. (x, y) = where the pixel letters' top would be. */
@@ -1334,15 +1440,17 @@
     const bw = Math.max(...lines.map(len)), lh = 14 * k; g.fillStyle = 'rgba(10,14,30,0.6)'; g.fillRect(Math.round(W / 2 - bw / 2 - 10), top, Math.ceil(bw + 20), Math.round(lines.length * lh + 6));
     lines.forEach((s, i) => AR_RE.test(s) ? arT(s, W / 2, top + 3 + lh * (i + 0.5), { align: 'c', size: 12 * k }) : txt(s, W / 2, Math.round(top + 3 + lh * (i + 0.5) - 3.5 * k), { align: 'c', scale: k })); }
   // the score card: big Hamo beside what he brought home: time, coins, the secret coin, the score
-  function drawCard() { const x0 = W / 2 - 132, y = 76, mid = W / 2 + 28, left = Math.max(0, Math.ceil(time)) * C('timeScore'), old = ((save.stats || {})[skey(L.id)] || {}).score || 0, got = L.coins.filter(c => c.got).length;
-    g.fillStyle = 'rgba(30,18,12,0.96)'; g.fillRect(x0, y, 264, 118); g.strokeStyle = '#d9874a'; g.lineWidth = 1; g.strokeRect(x0 + 0.5, y + 0.5, 263, 117);
-    g.fillStyle = 'rgba(255,211,106,0.12)'; g.fillRect(x0 + 10, y + 10, 62, 98); g.fillStyle = 'rgba(0,0,0,0.35)'; g.fillRect(x0 + 24, y + 93, 34, 3); drawHamo('big', 'idle', Math.floor(tick / 10), x0 + 41, y + 94, 1, false);
-    wr(tx('clear'), mid, y + 10, { align: 'c', col: '#ffe08a' }); wr(tx('bonus', String(left).padStart(5, '0')), mid, y + 26, { align: 'c' });
-    wr(tx('done', clock(runT)) + '   ' + tx('deaths', runDeaths), mid, y + 41, { align: 'c', col: '#9fe0ff' });
-    const n = 'x' + got + '/' + L.coins.length, w = n.length * 6, bc = im['common/big_map'], [cw, ch] = size(bc), cx = Math.round(mid - (w + 14 + (L.bigc ? 20 + cw : 0)) / 2); drawPound(0, cx, y + 53); txt(n, cx + 13, y + 57);
-    if (L.bigc) D(L.bigc.got || L.bigc.had ? bc : V('common/big_map', 'unfound'), cx + 13 + w + 14, y + 60.5 - ch / 2);   // the secret coin: gold once found, grey until then
-    wr(tx('score', String(runScore).padStart(6, '0')), mid, y + 76, { align: 'c' });
-    if (time <= 0 && runScore > old) wr(tx('newBest'), mid, y + 92, { align: 'c', col: '#9fe07a' }); else if (old) wr(tx('best', String(old).padStart(6, '0')), mid, y + 92, { align: 'c', col: '#cfd6ff' }); }
+  function drawCard() { const x0 = W / 2 - 160, y = 60, mid = W / 2 + 48, left = Math.max(0, Math.ceil(time)) * C('timeScore'), old = ((save.stats || {})[skey(L.id)] || {}).score || 0, got = L.coins.filter(c => c.got).length;
+    g.fillStyle = 'rgba(30,18,12,0.96)'; g.fillRect(x0, y, 320, 150); g.strokeStyle = '#d9874a'; g.lineWidth = 2; g.strokeRect(x0 + 1, y + 1, 318, 148);
+    g.fillStyle = 'rgba(255,211,106,0.12)'; g.fillRect(x0 + 10, y + 10, 92, 130); g.fillStyle = 'rgba(0,0,0,0.35)'; g.fillRect(x0 + 32, y + 129, 48, 3); { const up = OPTS.flash ? 6 : Math.abs(Math.sin(stT * 3.4)) * 14; g.save(); g.translate(x0 + 56, y + 120 - up); g.scale(2, 2); drawHamo('big', 'jump', 0, 0, 0, 1, false); g.restore(); }
+    wr(tx('clear'), mid, y + 11, { align: 'c', col: '#ffe08a', scale: 1.5 }); wr(tx('bonus', OPTS.lang ? zr(left) : String(left).padStart(5, '0')), mid, y + 32, { align: 'c' });
+    wr(tx('done', clock(runT)) + '   ' + tx('deaths', runDeaths), mid, y + 47, { align: 'c', col: '#9fe0ff' });
+    // the coins he brought fall into a row, one after the other; the number counts with them
+    const show = Math.min(got, 12), down = Math.min(show, Math.floor(stT / 0.07)), n = OPTS.lang ? dg(show ? Math.round(got * down / show) : 0) + '/' + dg(L.coins.length) : 'x' + (show ? Math.round(got * down / show) : 0) + '/' + L.coins.length, w = n.length * 6, bc = im['common/big_map'], [cw, ch] = size(bc), rw = show ? (show - 1) * 7 + 12 : 0, cx = Math.round(mid - (rw + 6 + w + (L.bigc ? 14 + cw : 0)) / 2);
+    for (let i = 0; i < show; i++) { const q = stT / 0.07 - i; if (q < 0) break; drawPound(0, cx + i * 7, y + 64 - Math.max(0, 1 - q / 3) ** 2 * 46); } wr(n, cx + rw + 5, y + 68);
+    if (L.bigc) D(L.bigc.got || L.bigc.had ? bc : V('common/big_map', 'unfound'), cx + rw + 5 + w + 14, y + 71.5 - ch / 2);   // the secret coin: gold once found, grey until then
+    wr(tx('score', OPTS.lang ? zr(runScore) : String(runScore).padStart(6, '0')), mid, y + 92, { align: 'c', scale: 1.5 });
+    if (time <= 0 && runScore > old) wr(tx('newBest'), mid, y + 118, { align: 'c', col: '#9fe07a' }); else if (old) wr(tx('best', OPTS.lang ? old : String(old).padStart(6, '0')), mid, y + 118, { align: 'c', col: '#cfd6ff' }); }
   // World 2's castle traps. The falafel and its splash are drawn over the honey; a pot hangs on the same chain as the cakes
   function drawTraps() { const on = x => x > cam - 40 && x < cam + W + 40, fl = L.GY * B, I = k => im['bride/' + k];
     for (const j of L.jet) { if (!on(j.x)) continue; const [st, k] = jetNow(j), sv = I('stove'), [w, h] = size(sv), x = sp(j.x - cam);
@@ -1378,16 +1486,20 @@
     txt('X ' + (hero.x / B).toFixed(1) + '  Y ' + ((L.GY * B - hero.y - hero.h) / B).toFixed(1) + ' UP  ' + (hero.big ? 'BIG' : 'SMALL') + '  ' + W + 'X' + VH + '  LEVEL ' + L.w + 'X' + L.h + '  T ' + clock(runT) + '  DEATHS ' + runDeaths, 4, VH - 10, { col: '#9fe0ff', shadow: false });
   }
   function setDebug(on) { debugOn = on; const b = document.getElementById('dbg'); if (b) b.textContent = 'Debug overlay: ' + (on ? 'ON' : 'OFF'); }
+  /** The lives: a red heart with a black edge, the number beside it in white. */
+  function lives(x, y, k = 1, ar = 0) { const z = k + 1, hy = y - (k > 1 ? 1 : 3) - (z - 2) * 2; for (const [a, b] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) txt('#', x + a, hy + b, { scale: z, col: '#140a10', shadow: false }); txt('#', x, hy, { scale: z, col: '#F0384A', shadow: false }); g.fillStyle = '#ff9aa2'; g.fillRect(x + z * 0.9, hy + z * 1.1, z * 0.6, z * 0.6);
+    if (ar) arT(dg(save.lives), x + z * 5 + 4, y + 7.5, { align: 'l', size: 17 }); else txt('x' + save.lives, Math.round(x + z * 5 + 3), y, { scale: k }); }
+  let hudDk = 0;
   function hud() {
-    const t = String(Math.max(0, Math.ceil(time))).padStart(3, '0'), pts = String(runScore).padStart(6, '0'), n = 'x' + String(save.coins).padStart(2, '0'); g.fillStyle = 'rgba(10,14,30,0.35)'; g.fillRect(0, 0, W, 24);   // a thin dark strip, so the numbers read on any sky
+    const t = String(Math.max(0, Math.ceil(time))).padStart(3, '0'), pts = String(runScore).padStart(6, '0'), n = 'x' + String(save.coins).padStart(2, '0'); g.fillStyle = `rgba(10,14,30,${0.35 + 0.5 * (hudDk += ((L.lows || []).some(([x]) => x * B - cam > -70 && x * B - cam < W + 6) - hudDk) * 0.2)})`; g.fillRect(0, 0, W, 24);   /* 3-2: the yellow height signs pass under it */ // a thin dark strip, so the numbers read on any sky
     const up = lifeT > 0 ? Math.round(Math.abs(Math.sin(lifeT / C('lifeJump') * Math.PI * 2)) * 4) : 0;   // the lives jump when a can is drunk
     if (cv.clientWidth < 560) { const o = { scale: 1.5 };   // upright phone: the picture is small, so only the numbers, half as big again
-      txt(pts, 10, 7, o); drawPound(0, 106, 5); txt(n, 120, 7, o); txt('#x' + save.lives, 206, 7 - up, { scale: 1.5, col: '#ff8a8a' }); txt(world + '-' + L.id, 300, 7, o); txt(t, W - 12, 7, { scale: 1.5, align: 'r' }); return; }
-    const q = W / 384; wr(tx('hamo'), 12, 4); txt(pts, 12, 13);   // this try's points; the total is on the map
-    drawPound(0, Math.round(92 * q), 7); txt(n, Math.round(92 * q) + 10, 10); txt('#x' + save.lives, Math.round(150 * q), 10 - up, { col: '#ff8a8a' });
-    wr(tx('world'), Math.round(214 * q), 4); txt(world + '-' + L.id, Math.round(214 * q) + 6, 13); wr(tx('time'), W - 54, 4); txt(t, W - 48, 13);
+      txt(pts, 10, 7, o); drawPound(0, 106, 5); txt(n, 120, 7, o); lives(202, 7 - up, 1.5); txt(world + '-' + L.id, 300, 7, o); txt(t, W - 12, 7, { scale: 1.5, align: 'r' }); return; }
+    const q = W / 384; wr(tx('hamo'), 12, OPTS.lang ? 2 : 4); txt(pts, 12, 14);   // this try's points; the total is on the map
+    drawPound(0, Math.round(92 * q), 7); txt(n, Math.round(92 * q) + 10, 10); lives(Math.round(148 * q), 10 - up);
+    { const y = OPTS.lang ? 2 : 4; wr(tx('world'), Math.round(214 * q), y); txt(world + '-' + L.id, Math.round(214 * q) + 6, 14); wr(tx('time'), W - 54, y); txt(t, W - 48, 14); }
   }
-  function drawMapBg(dim) { g.setTransform(S, 0, 0, S, 0, 0); g.imageSmoothingEnabled = true; g.drawImage(world === 2 && im.map2 ? im.map2 : im.map, 0, 0, W, VH); g.imageSmoothingEnabled = false; if (dim) { g.fillStyle = `rgba(8,10,24,${dim})`; g.fillRect(0, 0, W, VH); } }
+  function drawMapBg(dim) { g.setTransform(S, 0, 0, S, 0, 0); g.imageSmoothingEnabled = true; g.drawImage(im[['', 'map', 'map2', 'map3'][world]] || im.map, 0, 0, W, VH); g.imageSmoothingEnabled = false; if (dim) { g.fillStyle = `rgba(8,10,24,${dim})`; g.fillRect(0, 0, W, VH); } }
   // the map picture's own shop sign and words are unreadable, so the names are written in code: a fresh البقال sign over
   // the shop's painted one, and a small name plate by each level node (under it, or above it near the bottom panel)
   const SHOP_SIGN = [962, 532, 86, 50];                                   // the painted sign, in map units (2000 wide)
@@ -1399,13 +1511,13 @@
     g.font = `bold ${size}px ${arabic ? 'Tahoma, "Segoe UI", Arial' : '"Trebuchet MS", Verdana, Arial'}`; g.textAlign = 'center'; g.textBaseline = 'middle';
     const w = Math.ceil(g.measureText(text).width) + size, h = Math.ceil(size * 1.5), x = Math.round(cx - w / 2), y = Math.round(cy - h / 2);
     g.fillStyle = bg; g.fillRect(x, y, w, h); g.strokeStyle = edge; g.lineWidth = 1; g.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
-    g.fillStyle = fg; g.fillText(text, cx, cy + 0.5); }
+    g.fillStyle = fg; g.direction = arabic ? 'rtl' : 'ltr'; g.fillText(text, cx, cy + 0.5); g.direction = 'ltr'; }
   function drawMapLabels() {
     if (world === 1) { const [sx, sy, sw, sh] = SHOP_SIGN.map(v => v * MS);   // World 2's map has a readable sign of its own
     g.fillStyle = '#f4ead2'; g.fillRect(Math.round(sx), Math.round(sy), Math.round(sw), Math.round(sh)); g.strokeStyle = '#b8322a'; g.lineWidth = 1; g.strokeRect(Math.round(sx) + 0.5, Math.round(sy) + 0.5, Math.round(sw) - 1, Math.round(sh) - 1);
     let fz = Math.round(sh * 0.74); g.font = `bold ${fz}px Tahoma, "Segoe UI", Arial`; const tw = g.measureText('البقال').width; if (tw > sw * 0.86) { fz = Math.floor(fz * sw * 0.86 / tw); g.font = `bold ${fz}px Tahoma, "Segoe UI", Arial`; } g.fillStyle = '#b8322a'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('البقال', sx + sw / 2, sy + sh / 2 + 0.5); }
     const fs = Math.max(5, Math.round(VH / 45));
-    for (const [k, [x, y]] of Object.entries(NODES)) { const Lv = LEVELS[+k - 1], cx = x * MS, cy = y * MS;
+    for (const [k, [x, y]] of Object.entries(NODES)) { const Lv = LEVELS[+k - 1] || { ar: tx('soonLv') }, cx = x * MS, cy = y * MS;
       const r = 38 * MS, bc = im['common/big_map'], [bw, bh] = size(bc), below = cy + r + fs * 2 + bh < VH - 25, ly = below ? cy + r + fs * 0.9 : cy - r - 15 - bh - fs * 0.9;   // above: clear of Hamo standing on the node
       const lx = Math.max(30, Math.min(W - 30, cx)), found = !!(save.big && save.big[skey(+k)]);   // under each name: the level's big coin, gold once found, a dark empty coin until then (owner 2026-12-23)
       const here = +k === map.node || +k === nextNode(); if (phone() && !here) continue;
@@ -1425,27 +1537,27 @@
     if (nx && map.node !== nx && !map.path) { const [x, y] = NODES[nx], cx = Math.round(x * MS), cy = Math.round(y * MS) - 22 + (OPTS.flash ? 0 : (tick >> 4) % 2 * 2); g.fillStyle = '#4a2408'; g.beginPath(); g.moveTo(cx - 7, cy - 1); g.lineTo(cx + 7, cy - 1); g.lineTo(cx, cy + 8); g.fill(); g.fillStyle = '#ffd23c'; g.beginPath(); g.moveTo(cx - 5, cy); g.lineTo(cx + 5, cy); g.lineTo(cx, cy + 6); g.fill(); }
     // panel
     if (phone()) { const k = C('phoneText'), Lv = LEVELS[map.node - 1], b = worldRect(); g.fillStyle = 'rgba(12,10,28,0.78)'; g.fillRect(0, 0, W, 30); g.fillRect(0, VH - 24, W, 24);
-      drawPound(0, 9, 7); txt('x' + String(save.coins).padStart(2, '0'), 22, 9, { scale: k }); txt('#x' + save.lives, 100, 9, { scale: k, col: '#ff8a8a' });
-      g.fillStyle = '#7a3a12'; g.fillRect(b.x, b.y, b.w, b.h); g.strokeStyle = '#ffd36a'; g.lineWidth = 1; g.strokeRect(b.x + 0.5, b.y + 0.5, b.w - 1, b.h - 1); wr(tx('worldBtn'), b.x + b.w / 2, 9, { align: 'c', col: '#fff3c4', scale: k });
+      drawPound(0, 9, 7); txt('x' + String(save.coins).padStart(2, '0'), 22, 9, { scale: k }); lives(98, 9, k);
+      g.fillStyle = '#7a3a12'; g.fillRect(b.x, b.y, b.w, b.h); g.strokeStyle = '#ffd36a'; g.lineWidth = 1; g.strokeRect(b.x + 0.5, b.y + 0.5, b.w - 1, b.h - 1); wr(tx('worldBtn'), b.x + b.w / 2, b.y + 6, { align: 'c', col: '#fff3c4', scale: k });
       txt(world + '-' + Lv.id, 10, VH - 17, { col: '#ffe08a', scale: k }); arT(Lv.ar || Lv.name, 48, VH - 12, { align: 'l', col: '#ffe08a', size: 17 }); wr(tx('play'), W - 12, VH - 17, { align: 'r', col: '#9fe0ff', scale: k });
       if (map.msgT > 0) { g.fillStyle = 'rgba(80,10,10,0.8)'; g.fillRect(W / 2 - 130, 88, 260, 28); wr(map.msg, W / 2, 97, { align: 'c', scale: k }); } return; }
     g.fillStyle = 'rgba(12,10,28,0.78)'; g.fillRect(0, 0, W, 22); g.fillRect(0, VH - 26, W, 26);
-    drawPound(0, 8, 4); txt('x' + String(save.coins).padStart(2, '0'), 18, 8); txt('#x' + save.lives, 60, 8, { col: '#ff8a8a' }); wr(tx('score', String(save.score).padStart(6, '0')), 110, 8); { const b = worldRect(); g.fillStyle = '#7a3a12'; g.fillRect(b.x, b.y, b.w, b.h); g.strokeStyle = '#ffd36a'; g.lineWidth = 1; g.strokeRect(b.x + 0.5, b.y + 0.5, b.w - 1, b.h - 1); wr(tx('worldBtn'), b.x + b.w / 2, 8, { align: 'c', col: '#fff3c4' });
+    drawPound(0, 8, 4); txt('x' + String(save.coins).padStart(2, '0'), 18, 8); lives(58, 8); wr(tx('score', String(save.score).padStart(6, '0'), undefined, true), 110, 8); { const b = worldRect(); g.fillStyle = '#7a3a12'; g.fillRect(b.x, b.y, b.w, b.h); g.strokeStyle = '#ffd36a'; g.lineWidth = 1; g.strokeRect(b.x + 0.5, b.y + 0.5, b.w - 1, b.h - 1); wr(tx('worldBtn'), b.x + b.w / 2, b.y + 5, { align: 'c', col: '#fff3c4' });
       wr(OPTS.lang ? tx('w' + world) : tx('world') + ' ' + world + ' - ' + tx('w' + world), b.x - 10, 8, { align: 'r', col: '#ffe08a' }); }
-    { const Lv = LEVELS[map.node - 1], st = save.stats && save.stats[skey(Lv.id)]; txt(world + '-' + Lv.id, 10, VH - 22, { col: '#ffe08a' }); g.font = 'bold 12px Tahoma, "Segoe UI", Arial'; g.fillStyle = '#ffe08a'; g.textAlign = 'left'; g.textBaseline = 'top'; g.fillText(Lv.ar || Lv.name, 34, VH - 25); const nw = Math.ceil(g.measureText(Lv.ar || Lv.name).width);
+    { const Lv = LEVELS[map.node - 1], st = save.stats && save.stats[skey(Lv.id)]; txt(world + '-' + Lv.id, 10, VH - 22, { col: '#ffe08a' }); g.font = 'bold 12px Tahoma, "Segoe UI", Arial'; g.fillStyle = '#ffe08a'; g.textAlign = 'left'; g.textBaseline = 'top'; g.direction = Lv.ar ? 'rtl' : 'ltr'; g.fillText(Lv.ar || Lv.name, 34, VH - 25); g.direction = 'ltr'; const nw = Math.ceil(g.measureText(Lv.ar || Lv.name).width);
       if (ws().done[Lv.id]) wr(tx('cleared'), 42 + nw, VH - 22, { col: '#9fe07a' }); wr(tx('play'), W / 2, VH - 22, { align: 'c', col: '#9fe0ff' });
       const words = s => s.replace('{R}', btn('run')).replace('{J}', btn('jump')); if (OPTS.lang && Lv.teachAr) arT(words(Lv.teachAr), W - 8, VH - 7, { col: '#cfd6ff', size: 10 }); else txt(words(Lv.teach).replace(' (', ': ').replace(')', '').toUpperCase(), 10, VH - 11, { col: '#cfd6ff' });
       if (st) wr(tx('stat', { a: st.score || 0, b: clock(st.best), c: st.deaths }), W - 8, VH - 22, { align: 'r', col: '#ffe08a' }); }
     if (map.msgT > 0) { g.fillStyle = 'rgba(80,10,10,0.8)'; g.fillRect(W / 2 - 80, 92, 160, 18); wr(map.msg, W / 2, 98, { align: 'c' }); }
   }
   /** The button on the map that changes the world (START, or a tap). */
-  const worldRect = () => { const s = tx('worldBtn'); g.font = 'bold 10px Tahoma, "Segoe UI", Arial'; const k = phone() ? C('phoneText') : 1, w = Math.ceil((AR_RE.test(s) ? g.measureText(s).width : s.length * 6) * k) + 12; return { x: W - w - 4, y: 3, w, h: Math.round(16 * k) }; };
+  const worldRect = () => { const s = tx('worldBtn'), up = map.worldT > 0 ? Math.round(Math.abs(Math.sin(map.worldT * Math.PI / 0.4)) * 6) : 0; g.font = 'bold 10px Tahoma, "Segoe UI", Arial'; const k = phone() ? C('phoneText') : 1, w = Math.ceil((AR_RE.test(s) ? g.measureText(s).width : s.length * 6) * k) + 12; return { x: W - w - 4, y: 3 + up, w, h: Math.round(16 * k) }; };
   function drawShopTag() { const [x, y] = MAPS[world].tag; plate(tx('shopTag'), x, y - (map.tagT > 0 ? Math.round(Math.abs(Math.sin(map.tagT * Math.PI / 0.4)) * 8) : 0), phone() ? 13 : 9, '#fff3c4', 'rgba(20,14,30,0.9)', '#ffd36a', true); }
   /** Words centred in a box, as big as they fit. */
   function fitWr(s, cx, cy, w, col, top = 2) { const ar = AR_RE.test(s); let k = top; if (ar) { k = Math.min(1.6, top); g.font = 'bold 10px Tahoma, "Segoe UI", Arial'; const m = g.measureText(s).width; while (k > 1 && m * k > w) k -= 0.1; arT(s, cx, cy, { align: 'c', col, size: 10 * k }); }
     else { while (k > 1 && s.length * 6 * k > w) k -= 0.5; txt(s, cx, Math.round(cy - 3.5 * k), { align: 'c', scale: k, col }); } }
   function drawShop() { g.setTransform(S, 0, 0, S, 0, 0); g.imageSmoothingEnabled = true; g.drawImage(im.shop, 0, 0, W, VH); g.imageSmoothingEnabled = false;
-    g.fillStyle = 'rgba(12,10,28,0.88)'; g.fillRect(0, 0, W, 24); drawPound(0, 6, 5); txt('x' + shop.shown, 20, 5, { scale: 2 }); txt('#x' + save.lives, 100, 5, { scale: 2, col: '#ff8a8a' });
+    g.fillStyle = 'rgba(12,10,28,0.88)'; g.fillRect(0, 0, W, 24); drawPound(0, 6, 5); if (OPTS.lang) arT(shop.shown ? dg(shop.shown) : '0', 21, 12.5, { align: 'l', size: 17 }); else txt('x' + shop.shown, 20, 5, { scale: 2 }); lives(100, 5, 2, OPTS.lang);
     arT('البقال', W / 2, 12, { align: 'c', size: 16, col: '#ffd36a' }); if (!OPTS.lang) txt(tx('shop'), W / 2 + 32, 9, { col: '#f6dfb8' }); if (save.power) wr(tx('has_' + save.power), W - 8, 9, { align: 'r', col: '#9fe07a' });
     ITEMS.forEach((it, i) => { const on = i === shop.sel, st = cardState(it), r = cardRect(i), y = r.y - (on ? 3 : 0), mid = r.x + r.w / 2, off = st !== 'ok' && st !== 'swap';
       g.fillStyle = 'rgba(0,0,0,0.45)'; g.fillRect(r.x + 2, r.y + 3, r.w, r.h); g.fillStyle = on ? '#fff4d6' : '#e6d3ac'; g.fillRect(r.x, y, r.w, r.h); g.lineWidth = on ? 3 : 1.5; g.strokeStyle = on ? '#ffb01e' : '#5a3318'; g.strokeRect(r.x, y, r.w, r.h);
@@ -1465,7 +1577,14 @@
   let street = null;
   function drawTitleScene() { if (!street) { street = LV.mk({ id: 1, theme: 'street', look: 'day', w: 420, h: 20 }); LV.ground(street, 0, 419); street.pits = []; street.L = null; THEMES.street.prep(street); }
     const x = 60 * B + (tick * 0.6) % (300 * B), gy = street.GY * B, top = street.h * B - VH; Object.assign(R, { S, cam: sp(x), camY: top, OY: 0, tick, L: street, hero: null }); g.setTransform(S, 0, 0, S, 0, 0); THEMES.street.bg(street); g.setTransform(S, 0, 0, S, 0, -top * S); THEMES.street.decor(street);
-    for (let c = Math.floor(x / B); c <= (x + W) / B; c++) { D(street.img.G, c * B - R.cam, gy); D(street.img.F, c * B - R.cam, gy + B); } ART.propShadows(street); drawHamo('big', 'run', Math.floor(tick * 0.22), 78, gy, 1, false); }
+    for (let c = Math.floor(x / B); c <= (x + W) / B; c++) { THEMES.street.drawTile(street, 'G', c, 0, c * B - R.cam, gy); THEMES.street.drawTile(street, 'F', c, 1, c * B - R.cam, gy + B); } ART.propShadows(street); drawHamo('big', 'run', Math.floor(tick * 0.22), 78, gy, 1, false); }
+  // the end of the game (critic, P7.1): Hamo and the bride in the last hall, its lamps lit
+  let finale = null;
+  function drawFinale() { if (!finale) { const F = finale = LV.mk({ id: 9, world: 3, theme: 'bride', look: 'night', w: 44, h: 17 }); LV.ceiling(F, 2); LV.ground(F, 0, 43); F.pits = []; F.P = []; F.chand = []; THEMES.bride.prep(F); const at = (k, x) => { const [w] = size(F.img[k]); return [(148 + x - w / 2) / B, F.GY * B, k]; }; F.props = [at('arch', 240), at('cake', 128), at('sweets', 352), at('urn', 176), at('urn', 304)]; }
+    const F = finale, dark = CONFIG.hallDark.value; Object.assign(R, { S, cam: 148, camY: 2, OY: 0, tick, L: F, hero: { x: 380, y: F.GY * B - 34, w: 16, h: 34 } }); g.setTransform(S, 0, 0, S, 0, 0); THEMES.bride.bg(F); g.setTransform(S, 0, 0, S, 0, -2 * S); THEMES.bride.decor(F);
+    for (let y = 0; y < F.h; y++) for (let c = 9; c <= 40; c++) { const t = F.grid[y][c]; if (t && !THEMES.bride.drawTile(F, t, c, y, c * B - 148, y * B)) D(THEMES.bride.tile(F, t), c * B - 148, y * B); }
+    const bi = im['gags/bride_npc'], [, bh] = size(bi), fy = F.GY * B; g.fillStyle = 'rgba(0,0,0,0.3)'; g.fillRect(212, fy, 22, 1.5); g.fillRect(246, fy, 24, 1.5); 
+    CONFIG.hallDark.value = 0.12; THEMES.bride.post(F); CONFIG.hallDark.value = dark; g.setTransform(S, 0, 0, S, 0, 0); g.globalCompositeOperation = 'lighter'; for (const [x, y, r, a] of [[W / 2, 200, 190, 0.34], [83, 116, 120, 0.3], [395, 116, 120, 0.3]]) { const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, `rgba(255,186,96,${a})`); q.addColorStop(1, 'rgba(255,140,60,0)'); g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2); } g.globalCompositeOperation = 'source-over'; g.setTransform(S, 0, 0, S, 0, -2 * S); drawHamo('big', 'idle', Math.floor(tick / 10), 223, fy, 1, false); D(bi, 244, fy - bh); g.setTransform(S, 0, 0, S, 0, 0); g.globalAlpha = 1; }
   function render() {
     g.setTransform(S, 0, 0, S, 0, 0); g.imageSmoothingEnabled = false; R.S = S; R.g = g; R.tick = tick;
     g.fillStyle = '#000'; g.fillRect(0, 0, W, VH);   // clear every frame: art that failed to load must never leave old frames on screen
@@ -1475,7 +1594,11 @@
     else if (state === 'shop') drawShop();
     else if (state === 'level' || state === 'clear' || ['pole', 'bride', 'ride', 'iris', 'bossin'].includes(state)) { const o = OY; if (quakeT > 0 && !OPTS.flash && (tick >> 1) % 2) OY += 2; drawLevel(); OY = o; }
     else if (state === 'gameover') { drawMapBg(0.8); drawPose('big', 'dead', W / 2, 158); wr(tx('over'), W / 2, 60, { align: 'c', scale: 3, col: '#ff9a7a' }); wr(tx('overBack', startLives()), W / 2, 184, { align: 'c', col: '#dde', scale: phone() ? 1.5 : 1 }); }
-    else if (state === 'won') { drawMapBg(0.75); if (world === 2) { const bi = im['gags/bride_npc'], [, bh] = size(bi); drawHamo('big', 'idle', Math.floor(tick / 10), W / 2 - 22, 236, 1, false); D(bi, W / 2 + 6, 236 - bh); } wr(tx('wclear', world), W / 2, world === 2 ? 40 : 70, { align: 'c', scale: 3, col: '#ffd36a' }); const y = world === 2 ? -30 : 0; wr(tx(world === 1 ? 'next' : 'safe'), W / 2, 112 + y, { align: 'c', scale: phone() ? 1.5 : 1 }); wr(tx('score', save.score), W / 2, 132 + y, { align: 'c', col: '#9fe0ff', scale: phone() ? 1.5 : 1 }); wr(tx('go'), W / 2, world === 2 ? 250 : 160, { align: 'c', col: '#aab' }); }
+    else if (state === 'won') { const k = phone() ? 1.5 : 1, wide = world > 1, c = (s, y, col, z = k) => wr(s, W / 2, y, { align: 'c', col, scale: z }); if (world === 3) { drawFinale(); g.fillStyle = 'rgba(14,10,20,0.8)'; g.fillRect(W / 2 - 134, 34, 268, 106); g.strokeStyle = '#B98A3E'; g.lineWidth = 1; g.strokeRect(W / 2 - 133.5, 34.5, 267, 105); } else drawMapBg(0.75);
+      if (world === 2) { const bi = im['gags/bride_npc'], [, bh] = size(bi); drawHamo('big', 'idle', Math.floor(tick / 10), W / 2 - 22, 236, 1, false); D(bi, W / 2 + 6, 236 - bh); }
+      if (world === 3) { const all = Object.values(save.stats || {}); c(tx('fin'), 41, '#ffd36a', OPTS.lang ? 2 : 1.5); c(tx('score', zr(save.score)), 66, '#9fe0ff', k * 0.9); c(tx('finBig', { a: zr(ndone(save.big)), b: 27 }), 84, '#ffe08a', k * 0.9); c(tx('finDeaths', all.reduce((n, q) => n + (q.deaths || 0), 0)), 102, '#ff9a9a', k * 0.9); c(tx('finThx'), 120, '#ffffff', k * 0.9); }   // the end of the game (critique 2026-12-31)
+      else { const y = wide ? -30 : 0; c(tx('wclear', world), wide ? 40 : 70, '#ffd36a', 3); if (wide) c(tx('safe'), 84); c(tx(wide ? 'next3' : 'next'), wide ? 106 : 112, wide ? '#ffe08a' : undefined); c(tx('score', zr(save.score)), wide ? 130 : 132, '#9fe0ff'); }
+      c(tx('go'), wide ? 250 : 160, '#aab', 1); }
     g.setTransform(S, 0, 0, S, 0, 0);
     if (menu) drawMenu();
     if (padSetup) drawPadSetup();
@@ -1514,10 +1637,10 @@
 
   // ------------------------------------------------------------------ dev panel: level select, tuning sliders, reset
   function devPanel() {
-    const sel = document.getElementById('lvl'); sel.innerHTML = '<option value="">Play a level…</option>' + [1, 2].map(w => WORLDS[w].map((l, i) => `<option value="${w}:${i}">${w}-${l.id} ${l.ar || l.name}</option>`).join('')).join('');
+    const sel = document.getElementById('lvl'); sel.innerHTML = '<option value="">Play a level…</option>' + [1, 2, 3].map(w => WORLDS[w].map((l, i) => `<option value="${w}:${i}">${w}-${l.id} ${l.ar || l.name}</option>`).join('')).join('');
     document.getElementById('devx').onclick = () => document.getElementById('dev').classList.remove('open');
     sel.onchange = e => { if (e.target.value === '') return; document.getElementById('dev').classList.remove('open'); const [wn, li] = e.target.value.split(':').map(Number); if (wn !== world) setWorld(wn); ws().unlocked = Math.max(ws().unlocked, li + 1); startLevel(li); e.target.value = ''; e.target.blur(); };
-    document.getElementById('unlock').onclick = () => { save.unlocked = 9; (save.w2 = save.w2 || { unlocked: 1, done: {}, node: 1 }).unlocked = 9; persist(); };
+    document.getElementById('unlock').onclick = () => { save.unlocked = 9; wsOf(2).unlocked = 9; wsOf(3).unlocked = WORLDS[3].length; persist(); if (state !== 'title') load('w3'); };
     document.getElementById('story1').onclick = e => { document.getElementById('dev').classList.remove('open'); e.target.blur(); menu = null; L = null; playStory(1); };
     document.getElementById('story2').onclick = e => { document.getElementById('dev').classList.remove('open'); e.target.blur(); menu = null; L = null; playStory(2); };
     document.getElementById('wipe').onclick = e => { const b = e.currentTarget; if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Erase this save file? Press again'; setTimeout(() => { delete b.dataset.sure; b.textContent = 'Reset saved progress'; }, 4000); return; } delete b.dataset.sure; b.textContent = 'Reset saved progress'; document.getElementById('dev').classList.remove('open'); menu = null; save = fresh(); setWorld(1); setState('title'); };
@@ -1541,13 +1664,13 @@
   muted = !!OPTS.mute; document.body.classList.toggle('lefty', !!OPTS.lefty);
   const hm = s => { s = Math.floor(s / 60); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
   const ndone = d => Object.keys(d || {}).length;
-  window.G7 = { opts: OPTS, saveOpts, sfx: k => { unlockAudio(); sfx(k); }, get isTouch() { return isTouch; }, world: () => world, w2Open, toggleFS, canFS,
-    isFS: () => !!(document.fullscreenElement || document.webkitFullscreenElement), worldDone: n => ndone(n === 1 ? save.done : (save.w2 || {}).done),
+  window.G7 = { opts: OPTS, saveOpts, sfx: k => { unlockAudio(); sfx(k); }, get isTouch() { return isTouch; }, world: () => world, w2Open, w3Open, toggleFS, canFS,
+    isFS: () => !!(document.fullscreenElement || document.webkitFullscreenElement), worldDone: n => ndone(n === 1 ? save.done : (save['w' + n] || {}).done),
     lastSlot() { let i = 0; try { i = +localStorage.getItem('s7_slot'); } catch (e) { } if (i && readSlot(i)) return i; for (let j = 1; j <= 5; j++) if (readSlot(j)) return j; return 0; },   // CONTINUE: the last file played
-    slotInfo(i) { const s = i === slot && readSlot(i) ? save : readSlot(i); if (!s) return null; const w = s.world === 2 && s.w2 ? 2 : 1, wv = w === 1 ? s : s.w2;
-      return { hero: (s.hero || 'hamo') === 'hamo' ? 'Hamo' : s.hero, w, l: wv.unlocked || 1, coins: s.coins || 0, lives: s.lives, pct: Math.round((ndone(s.done) + ndone(s.w2 && s.w2.done)) / 18 * 100), time: hm(s.time || 0) }; },
-    loadSlot(i) { slot = i; save = readSlot(i) || fresh(); setWorld(save.world === 2 && w2Open() ? 2 : 1, true); },
-    copySlot(a, b) { try { localStorage.setItem(skeyOf(b), JSON.stringify(a === slot ? save : readSlot(a))); } catch (e) { } if (b === slot) { save = readSlot(b) || fresh(); setWorld(save.world === 2 && w2Open() ? 2 : 1, true); } },
+    slotInfo(i) { const s = i === slot && readSlot(i) ? save : readSlot(i); if (!s) return null; const w = s.world > 1 && s['w' + s.world] ? s.world : 1, wv = w === 1 ? s : s['w' + w];
+      return { hero: (s.hero || 'hamo') === 'hamo' ? 'Hamo' : s.hero, w, l: wv.unlocked || 1, coins: s.coins || 0, lives: s.lives, pct: Math.round((ndone(s.done) + ndone(s.w2 && s.w2.done) + ndone(s.w3 && s.w3.done)) / 27 * 100), time: hm(s.time || 0) }; },
+    loadSlot(i) { slot = i; save = readSlot(i) || fresh(); setWorld(lastWorld(), true); },
+    copySlot(a, b) { try { localStorage.setItem(skeyOf(b), JSON.stringify(a === slot ? save : readSlot(a))); } catch (e) { } if (b === slot) { save = readSlot(b) || fresh(); setWorld(lastWorld(), true); } },
     eraseSlot(i) { try { localStorage.removeItem(skeyOf(i)); } catch (e) { } if (i === slot) { save = fresh(); setWorld(1, true); } },
     setHero(id) { save.hero = id; persist(); }, setWorld: n => setWorld(n), toMap, closed(f) { if (f === 'level' && state === 'level') openMenu('level'); },   // back to the pause menu, never straight into the play
    
@@ -1567,12 +1690,12 @@
 
     // snapshot / restore of the whole play state, for the route-finding check (planner in the QA script)
     snap() { const pi = p => p ? L.P.indexOf(p) : -1;
-      return { held: Object.assign({}, held), tick, tk: L.tk, time, state, cur, grid: L.grid.map(r => r.slice()), P: L.P.map(p => [p.x, p.y, p.dx, p.dy, p.vx, p.vy, p.fs, p.ft, p.fv]),
+      return { held: Object.assign({}, held), tick, tk: L.tk, time, state, cur, grid: L.grid.map(r => r.slice()), P: L.P.map(p => [p.x, p.y, p.dx, p.dy, p.vx, p.vy, p.fs, p.ft, p.fv, p.ls, p.lt, p.v]), mono: L.mono.map(R => Object.assign({}, R, { boards: R.boards.slice() })),
         pots: L.pots.map(p => Object.assign({}, p, { plat: pi(p.plat) })), coins: L.coins.map(c => c.got), springs: L.springs.map(s => s.t),
         crumb: JSON.parse(JSON.stringify(L.crumb)), cp: L.cpReached, goal: L.goal && Object.assign({}, L.goal), boss: L.bossO && Object.assign({}, L.bossO),
         hero: Object.assign({}, hero, { plat: pi(hero.plat), head: null }), lives: save.lives, cans: Object.assign({}, save.cans), visit: JSON.stringify(visit), camX, camYf, camVy, camTY, camLA, items: L.items.map(i => Object.assign({}, i)), slip: L.slip.map(i => Object.assign({}, i)), slam: L.slam.map(i => Object.assign({}, i)) }; },
     restore(s) { L.debris = []; L.chand.forEach(c => { c.st = 0; c.y = (L.ceil || 2) * B; c.vy = 0; }); for (const k in held) held[k] = false; Object.assign(held, s.held); tick = s.tick; L.tk = s.tk; time = s.time; state = s.state; L.grid = s.grid.map(r => r.slice());
-      s.P.forEach((a, i) => { const p = L.P[i]; [p.x, p.y, p.dx, p.dy, p.vx, p.vy, p.fs, p.ft, p.fv] = a; });
+      s.P.forEach((a, i) => { const p = L.P[i]; [p.x, p.y, p.dx, p.dy, p.vx, p.vy, p.fs, p.ft, p.fv, p.ls, p.lt, p.v] = a; }); s.mono.forEach((r, i) => Object.assign(L.mono[i], r, { boards: r.boards.slice() }));
       L.pots = s.pots.map(p => Object.assign({}, p, { plat: p.plat >= 0 ? L.P[p.plat] : null })); L.coins.forEach((c, i) => c.got = s.coins[i]); L.springs.forEach((q, i) => q.t = s.springs[i]);
       L.crumb = JSON.parse(JSON.stringify(s.crumb)); L.cpReached = s.cp; L.goal = s.goal && Object.assign({}, s.goal); L.bossO = s.boss && Object.assign({}, s.boss);
       hero = Object.assign({}, s.hero, { plat: s.hero.plat >= 0 ? L.P[s.hero.plat] : null }); save.lives = s.lives; save.cans = Object.assign({}, s.cans); visit = JSON.parse(s.visit); camX = s.camX; camYf = s.camYf; camVy = s.camVy || 0; camTY = s.camTY == null ? s.camYf : s.camTY; camLA = s.camLA; L.items = s.items.map(i => Object.assign({}, i)); L.slip = s.slip.map(i => Object.assign({}, i)); L.slam = s.slam.map(i => Object.assign({}, i)); },

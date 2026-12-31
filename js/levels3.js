@@ -91,6 +91,8 @@
     pot(at(1, 6), 308);   // a sixth pot in the row: six stomps without landing give a life
     for (const p of at(1, 6).pots) if ([142, 145, 148].includes(p.tx) && !p.fly) p.tx += 3; }   // room to land after the spring
 
+  for (const c of at(1, 1).coins) if (c.row === row(at(1, 1), 1) && c.tx >= 15 && c.tx <= 17) c.tx += 6;   // clear of the kiosk, the first joke of the game (critic, P7.1)
+
   // ---- the green soda can (owner 2026-12-28): one life, in a high ? box that is already there. dir = the way it slides (left where a pit waits on the right)
   for (const [w, id, x, k, dir] of [[1, 1, 126, 8, 1], [1, 4, 298, 7, -1], [1, 6, 103, 8, 1], [1, 9, 119, 7, -1], [2, 2, 228, 7, -1], [2, 5, 118, 8, 1], [2, 9, 33, 7, -1]]) {
     const L = at(w, id); if (L.grid[row(L, k)][x] !== 'Q') fail(L, `x${x} k${k} is not a ? block`); L.soda = { x, k, dir }; }
@@ -136,6 +138,9 @@
       let put = 0; for (const [, , cs] of spots.sort((a, b) => a[0] - b[0] || (a[1] * 7919) % 101 - (b[1] * 7919) % 101)) { if (put >= n) break; if (cs.every(([x, k]) => free(x, k)) && !has(cs[0][0], cs[4][0], 1, 7) && !L.pots.some(p => p.fly && Math.abs(p.tx - cs[2][0]) < 4)) { for (const [x, k] of cs) { coins(L, x, k); put++; } } }
       if (put < n * 0.7) fail(L, 'room for only ' + put + ' of ' + n + ' coins'); };
     for (const [w, id, n] of [[1, 5, 10], [1, 8, 30], [1, 9, 25], [2, 6, 15], [2, 7, 15], [2, 8, 20], [2, 9, 20]]) more(at(w, id), n); }
+
+  // Playtest 7: 2-8 was easier than the levels before it
+  { const L = at(2, 8); pot(L, 154); dome(L, 154); flyPot(L, 237, 3, 'v', 3, 2); }
 
   // ---- fair checkpoints: no walking enemy within CLEAR tiles after one. It moves to the first good spot past that, or goes
   const CLEAR = 7;

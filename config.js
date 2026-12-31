@@ -136,11 +136,26 @@ window.CONFIG = {
   trainIn:         { value: 1.1,   min: 0.5,  max: 4,    step: 0.1 },  // metro ending: s the train takes to roll in and stop
   trainAccel:      { value: 330,   min: 80,   max: 1200, step: 10 },   // metro ending: how fast it leaves, px/s²
   busWalk:         { value: 115,   min: 50,   max: 220,  step: 5 },    // street ending: Hamo's walk to the door, px/s
+  monoSpeed:       { value: 105,   min: 40,   max: 240,  step: 5 },    // 3-2: how fast the monorail drives with Hamo on its roof, px/s
+  trainCarry:      { value: 1,     min: 0,    max: 1,    step: 1 },    // the moving train is Hamo's floor in the air too: a jump keeps its place over the roof (0 = the old drifting jump)
+  trainNoseOff:    { value: 64,    min: 0,    max: 300,  step: 4 },    // px before the last stop from where Hamo may jump off the front of the train; before that the nose holds him
+  monoWarn:        { value: 1.3,   min: 0.4,  max: 4,    step: 0.1 },  // 3-2: s the coupling flashes red before a carriage comes loose
+  monoHang:        { value: 1.0,   min: 0.2,  max: 4,    step: 0.1 },  // s a loose carriage stands shaking before it falls
+  monoAccel:       { value: 60,    min: 20,   max: 300,  step: 5 },    // how softly it starts and brakes, px/s²
+  monoWait:        { value: 0.7,   min: 0,    max: 3,    step: 0.1 },  // from standing on the roof to driving off, s
   busAccel:        { value: 430,   min: 100,  max: 1200, step: 10 },   // street ending: how fast it drives off, px/s²
   ladderClimb:     { value: 120,   min: 40,   max: 300,  step: 5 },    // sewer ending: how fast Hamo climbs the ladder, px/s
   climbStep:       { value: 11,    min: 4,    max: 30,   step: 1 },     // sewer ending: px climbed per hand
   bossDoorTime:    { value: 0.7,   min: 0.2,  max: 2,    step: 0.05 },  // boss room: seconds the great door takes to open
   bossDarkTime:    { value: 0.5,   min: 0.1,  max: 2,    step: 0.05 },  // seconds until the picture is black after he went in
+  hallDark:        { value: 0.84,  min: 0,    max: 1,    step: 0.02 },  // 3-4 and 3-9: how dark the wedding hall is away from its lamps
+  hallLamp:        { value: 104,   min: 40,   max: 200,  step: 4 },     // how far a wall lantern shines, px
+  hallHero:        { value: 0.85,  min: 0,    max: 1,    step: 0.02 },  // light on Hamo in the dark halls (owner 2026-12-31)
+  rewardLight:     { value: 0.55,  min: 0,    max: 1,    step: 0.05 },  // light on coins and ? blocks in the dark levels
+  signLight:       { value: 0.4,   min: 0,    max: 1,    step: 0.05 },  // light on the wall signs of 3-6 and 3-8
+  lampWarm:        { value: 0.6,   min: 0,    max: 1.5,  step: 0.05 },  // lamplight in the halls that are not dark (1 = as strong as 3-9)
+  lampCone:        { value: 0.3,   min: 0,    max: 1,    step: 0.02 },  // light cone under the metro and sewer lamps
+  bossBubble:      { value: 1.7,   min: 0.5,  max: 4,    step: 0.1 },   // seconds of the boss's first words; his name comes after them
   bossDark:        { value: 0.86,  min: 0,    max: 1,    step: 0.02 },  // how dark the hall is before the lamps come on
   bossCardTime:    { value: 2,     min: 0.5,  max: 5,    step: 0.1 },   // seconds the boss's name stays
   musicVol:        { value: 0.3,   min: 0,    max: 1,    step: 0.02 },  // music loudness when the player's Music slider is at 7
@@ -152,6 +167,7 @@ window.CONFIG = {
   musicDuckTime:   { value: 0.45,  min: 0,    max: 2,    step: 0.05 },  // seconds it stays down
   musicFade:       { value: 0.5,   min: 0.05, max: 3,    step: 0.05 },  // seconds from one piece to the next
   musicBossRate:   { value: 1.12,  min: 1,    max: 1.5,  step: 0.01 },  // the groom's theme while a boss fights
+  musicTrain:      { value: 0.05,  min: 0,    max: 0.2,  step: 0.01 },  // 3-2: the music gets this much faster with every new train
   musicFesRate:    { value: 1.2,   min: 1,    max: 1.6,  step: 0.01 },  // the main theme's phrase while the feseekh works
   deathHold:       { value: 0.7,   min: 0,    max: 1,    step: 0.05 },  // seconds Hamo stands hurt before he falls off the screen
   deathPop:        { value: 400,   min: 200,  max: 800,  step: 10 },    // how high he hops when an enemy gets him (px/s)
@@ -213,6 +229,20 @@ window.CONFIG = {
   shebshebAim:     { value: 0.6,   min: 0.2,  max: 2,    step: 0.05 },  // s he holds the slipper up before throwing (the warning)
   shebshebSpeed:   { value: 140,   min: 60,   max: 300,  step: 5 },     // the straight throw, px/s
   shebshebLob:     { value: 1.0,   min: 0.5,  max: 2,    step: 0.05 },  // s the high throw is in the air
+  qrSpeed:         { value: 40,    min: 0,    max: 140,  step: 2 },     // 3-9 boss (the QR code): walking speed
+  qrEvery:         { value: 1.0,   min: 0.3,  max: 4,    step: 0.1 },   // s of walking between two attacks (shorter after each hit)
+  qrBubble:        { value: 150,   min: 60,   max: 180,  step: 5 },     // px above the floor of the QR boss's bubble: over the highest cake
+  qrNear:          { value: 48,    min: 0,    max: 120,  step: 4 },     // px: no ray upwards while Hamo is in the air this close, coming down on him
+  qrArm:           { value: 0.08,  min: 0,    max: 0.5,  step: 0.02 },  // s before a new ray can hurt
+  qrAim:           { value: 0.65,  min: 0.2,  max: 2,    step: 0.05 },  // s his eyes glow red before he shoots (the warning)
+  qrRaySpeed:      { value: 150,   min: 60,   max: 320,  step: 5 },     // his short laser rays, px/s
+  qrRays:          { value: 5,     min: 1,    max: 16,   step: 1 },     // never more rays than this in the room: the oldest goes out
+  qrWaveUp:        { value: 0.22,  min: 0,    max: 1,    step: 0.02 },  // s a laser wave needs to rise before it runs and hurts
+  qrBounces:       { value: 3,     min: 0,    max: 12,   step: 1 },     // how often a ray bounces off walls, floor and ceiling before it goes out
+  qrSafe:          { value: 2.4,   min: 0.6,  max: 6,    step: 0.1 },   // s after a hit when he cannot be hit again: time for his answer, a jump and then a shot
+  qrCrouch:        { value: 0.4,   min: 0.1,  max: 1.5,  step: 0.05 },  // s he ducks before he jumps (the warning)
+  qrJump:          { value: 400,   min: 200,  max: 520,  step: 10 },    // his jump, px/s up
+  qrWave:          { value: 150,   min: 60,   max: 320,  step: 5 },     // the two laser waves that run along the floor when he lands, px/s
   // ---- World 2: swimming (2-3) and the jellyfish (owner 2026-12-18)
   swimStroke:      { value: -150,  min: -320, max: -60,  step: 10 },    // px/s up per press of jump under water
   swimGravity:     { value: 300,   min: 80,   max: 900,  step: 20 },    // px/s² sinking pull
@@ -221,6 +251,11 @@ window.CONFIG = {
   swimFloatFps:    { value: 8,     min: 2,    max: 30,   step: 1 },     // frames/s while he only floats
   swimPullTime:    { value: 0.18,  min: 0.05, max: 0.6,  step: 0.01 },  // s for the fast half of a stroke
   swimReturnTime:  { value: 0.42,  min: 0.1,  max: 1.2,  step: 0.02 },  // s for the arms to come back
+  lagSurf:         { value: 6,     min: 0,    max: 14,   step: 1 },     // 3-3: how far the lagoon's water lies below the street, px
+  lagHop:          { value: 0.92,  min: 0.6,  max: 1.2,  step: 0.02 },  // 3-3: jump out of the water, times a normal jump
+  lagHopNear:      { value: 12,    min: 4,    max: 30,   step: 1 },     // 3-3: how close to the surface his middle must be to jump out, px
+  lagDrag:         { value: 1100,  min: 200,  max: 4000, step: 50 },    // 3-3: how fast the water stops a fall, px/s²
+  lagPlant:        { value: 0.75,  min: 0.3,  max: 1,    step: 0.05 },  // how much of a floating plant stands above the water
   swimSpeed:       { value: 90,    min: 40,   max: 200,  step: 5 },     // px/s top side speed while swimming
   flowDown:        { value: 260,   min: 0,    max: 700,  step: 20 },    // px/s² extra pull of a downward current (over the drains)
   flowDownMax:     { value: 130,   min: 60,   max: 260,  step: 5 },     // px/s top sinking speed inside it

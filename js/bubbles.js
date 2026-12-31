@@ -6,9 +6,10 @@
     fill: '#ffffff', edge: '#1a1a1a', text: '#111111', baseTime: 1.2, timePerLetter: 0.06 };   // sizes in game px, times in s
   const TEXT = {
     shokok: ['مفيش شكك يا أستاذ!'], sh_in: ['نورت المحل يا حمو!'], sh_ask: ['متأكد؟ مفيش ترجيع!'], sh_gal: ['هتسيب الجلابية؟'], sh_pack: ['هتسيب السجاير؟'], sh_yum: ['بالهنا والشفا!'], sh_ok: ['تسلم إيدك!'], sh_have: ['ما هي معاك!'], sh_big: ['ما إنت كبير أصلاً!'], sh_full: ['سيب حاجة للزباين!'], ana: ['مش أنا!'], hamd: ['الحمد لله'], satr: ['يا ساتر!'],
-    aqbalek: ['عقبالك يا حمو!'], emta: ['إمتى نفرح بيك؟'], groom: ['العريس وصل!'], lolo: ['لولولولي!'], dahr: ['آه يا ضهري!'], shebsheb: ['خد الشبشب ده!'], taala: ['تعالى هنا يا واد!'], qesma: ['شكرًا يا حمو', 'بس كل حاجة قسمة ونصيب'],
+    aqbalek: ['عقبالك يا حمو!'], emta: ['إمتى نفرح بيك؟'], groom: ['العريس وصل!'], lolo: ['لولولولي!'], dahr: ['آه يا ضهري!'], shebsheb: ['خد الشبشب ده!'], qrcode: ['الكود مش مقري!'], qr_min: ['إنت داخل لمين؟'], qr_amn1: ['اسمك في الكشف؟'], qr_amn2: ['معاك دعوة؟'], qr_amn3: ['فين سكرين شوت الكود؟'], qr_amn4: ['رقم الفيلا كام؟'], qr_amn5: ['بلّغت الأمن إنك جاي؟'], qr_amn6: ['ديليفري ولا ضيف؟'], qr_amn7: ['العروسة عارفة إنك جاي؟'], qr_amn8: ['داخل بالفانلة كده؟'], qr_amn9: ['حد يضمنك جوه؟'],   // the QR manager's security questions (owner 2026-12-28)
+    taala: ['تعالى هنا يا واد!'], qesma: ['شكرًا يا حمو', 'بس كل حاجة قسمة ونصيب'],
     umbrella: ['الشمسية بـ ٢٠٠ جنيه يا باشا', 'والكرسي لوحده!'], gelato: ['جيلاتي يا باشا؟', 'مانجا ولا فراولة؟'],
-    abyad: ['يا نهار أبيض!'], allah: ['الله عليك يا حمو!'], halawa: ['يا حلاوة!'], goal: ['جوووون!'], waqt: ['الوقت يا جدعان!'] };   // Hamo, each once per level (critique 2026-12-27)
+    abyad: ['يا نهار أبيض!'], allah: ['الله عليك يا حمو!'], halawa: ['يا حلاوة!'], goal: ['جوووون!'], waqt: ['الوقت يا جدعان!'], mono: ['المحطة الجاية:', 'إن شاء الله!'] };   // Hamo, each once per level (critique 2026-12-27)
   const K = 4, sizes = {}, pics = new Map(), canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
   const dirOf = key => key.endsWith('_en') ? 'ltr' : 'rtl';   // story lines have an English copy, named key_en
   const font = () => `${STYLE.weight} ${STYLE.size * K}px ${STYLE.font}`;

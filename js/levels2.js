@@ -234,7 +234,7 @@
     gap(L, 35, 42); plat(L, 36, 2, 'wood_bridge', { ax: 24, per: 2.4 });
     firebar(L, 46, 6); pot(L, 48); pot(L, 51);
     cp(L, 55); slick(L, 53, 60);
-    gap(L, 61, 67); plat(L, 62, 2, 'wood_lid', { ax: 12, ay: 12, per: 2.3, circle: true });
+    gap(L, 61, 67); plat(L, 63, 2, 'wood_bridge');   // still: the falafel is the timing (critique 2026-12-31: it was 40 times harder than the rest)
     firebar(L, 70, 6, 5, -1); pot(L, 72); pot(L, 75); put(L, 77, 4, 'QTQ');
     gap(L, 81, 85); put(L, 81, 0, 'CCCCC'); stairs(L, 89, 3, 1); gap(L, 92, 94); stairs(L, 95, 3, -1); firebar(L, 93, 8, 4, 1, 1.5);
     cp(L, 101); brazier(L, 105);
@@ -255,7 +255,7 @@
     4: L => { flyPot(L, 120, 3, 'h', 6, 3.2); flyPot(L, 165, 3, 'h', 6, 3, 0.5); flyPot(L, 197, 4, 'v', 4, 2.4); },
     5: L => { flyPot(L, 27, 4, 'v', 4, 2.4); flyPot(L, 96, 4, 'v', 5, 2.2, 0.5); flyPot(L, 158, 4, 'v', 4, 2.2, 0.25); },
     6: L => { flyPot(L, 53, 3, 'v', 3, 2.2); flyPot(L, 111, 3, 'v', 3, 2, 0.5); flyPot(L, 152, 3, 'v', 3, 2, 0.25); },
-    7: L => { flyPot(L, 33, 4, 'v', 4, 2.2); flyPot(L, 69, 4, 'v', 5, 2.2, 0.5); flyPot(L, 144, 4, 'v', 5, 2, 0.25); flyPot(L, 183, 4, 'v', 5, 2, 0.75); },
+    7: L => { flyPot(L, 69, 4, 'v', 5, 2.2, 0.5); flyPot(L, 144, 4, 'v', 5, 2, 0.25); flyPot(L, 183, 4, 'v', 5, 2, 0.75); },
     8: L => { flyPot(L, 30, 3, 'h', 5, 2.8); flyPot(L, 160, 3, 'h', 5, 2.6, 0.5); flyPot(L, 212, 3, 'v', 3, 2); flyPot(L, 233, 3, 'v', 3, 1.9, 0.5); },
     9: L => { flyPot(L, 21, 4, 'v', 4, 2.2); flyPot(L, 83, 4, 'v', 4, 2, 0.5); },
   };

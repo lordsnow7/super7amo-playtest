@@ -1,4 +1,4 @@
-# Super 7amo · Playtest 6 (Cairo and Alexandria)
+# Super 7amo · Playtest 7 (Cairo, Alexandria and New Cairo)
 
 A browser platformer prototype. Play it here: the GitHub Pages link for this repository.
 

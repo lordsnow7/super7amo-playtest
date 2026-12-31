@@ -99,12 +99,14 @@
       g.save(); g.translate(turn, 0); g.fillStyle = PAPER; g.fillRect(0, 0, W, H);
       if (s.title) { g.fillStyle = INK; g.textAlign = 'center'; g.textBaseline = 'middle'; g.direction = ar ? 'rtl' : 'ltr'; g.font = 'bold 34px Tahoma, "Segoe UI", Arial'; g.fillText(sc.title[ar ? 1 : 0], W / 2, H / 2 - 6); g.fillRect(W / 2 - 60, H / 2 + 20, 120, 3); }
       const seen = past(q => q.panel !== undefined).map(q => q.panel);
+      // the page is a little smaller and leaves a strip of paper under it for the buttons (critic, P7.1)
+      { const q = one() ? 0.93 : 0.945; g.translate(W * (1 - q) / 2, 0); g.scale(q, q); }
       if (one()) { if (seen.length) drawPanel(g, seen[seen.length - 1], 0, 0, 1.5, 0); }
       else for (const n of seen) { const col = ar ? 1 - n % 2 : n % 2; drawPanel(g, n, GAP + col * (234 + GAP), GAP + (n >> 1) * (129 + GAP), 0.75, 4); }
       g.restore();
       // the hint, in the game's hint look: see-through black with white text. The next button's name blinks when the page waits
       const [a, b] = env.keys(), T = ar ? [a + ' كمّل', b + ' تخطي'] : [a + ' next', b + ' skip'], wait = t > (s.wait || 0) + (['fly', 'fall', 'drive'].includes(s.act) ? 1 : 0.35), z = one() ? 11 : 8; g.font = 'bold ' + z + 'px Tahoma, "Segoe UI", Arial'; g.direction = ar ? 'rtl' : 'ltr'; g.textBaseline = 'middle'; g.textAlign = 'center';
-      const w = T.map(q => g.measureText(q).width + 10), x = (W - w[0] - w[1]) / 2, y = H - z - 7; g.fillStyle = 'rgba(0,0,0,.72)'; g.fillRect(x, y, w[0] + w[1], z + 6); const cx = ar ? [x + w[1] + w[0] / 2, x + w[1] / 2] : [x + w[0] / 2, x + w[0] + w[1] / 2];
+      const w = T.map(q => g.measureText(q).width + 10), x = (W - w[0] - w[1]) / 2, y = H - z - 6.5; g.fillStyle = 'rgba(0,0,0,.72)'; g.fillRect(x, y, w[0] + w[1], z + 5); const cx = ar ? [x + w[1] + w[0] / 2, x + w[1] / 2] : [x + w[0] / 2, x + w[0] + w[1] / 2];
       g.fillStyle = wait && (all * 2 | 0) % 2 ? '#ffd36a' : '#fff'; g.fillText(T[0], cx[0], y + z / 2 + 3); g.fillStyle = 'rgba(255,255,255,.6)'; g.fillText(T[1], cx[1], y + z / 2 + 3); }
   };
 })();

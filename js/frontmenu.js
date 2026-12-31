@@ -11,7 +11,7 @@
     sureErase: ['Erase file %? This cannot be undone.', 'تمسح ملف %؟ مش هينفع ترجعه.'], yes: ['YES', 'أيوه'], no: ['NO', 'لأ'], empty: ['pick an empty slot', 'اختار خانة فاضية'],
     chars: ['CHOOSE YOUR HERO', 'اختار البطل'], soon: ['COMING SOON', 'قريباً'], speed: ['SPEED', 'سرعة'], jump: ['JUMP', 'نط'], power: ['POWER', 'قوة'],
     charNote: ['You can change hero any time from the map', 'تقدر تغير البطل في أي وقت من الخريطة'],
-    worlds: ['CHOOSE A WORLD', 'اختار العالم'], w1: ['WORLD 1 · CAIRO', 'العالم ١ · القاهرة'], w2: ['WORLD 2 · ALEXANDRIA', 'العالم ٢ · الإسكندرية'], w3: ['WORLD 3 · ???', 'العالم ٣ · ؟؟؟'],
+    worlds: ['CHOOSE A WORLD', 'اختار العالم'], w1: ['WORLD 1 · CAIRO', 'العالم ١ · القاهرة'], w2: ['WORLD 2 · ALEXANDRIA', 'العالم ٢ · الإسكندرية'], w3: ['WORLD 3 · EGYPT', 'العالم ٣ · إيجيبت'],
     levels: ['% / 9 levels', '% / ٩ مراحل'], lock2: ['Clear World 1 to open', 'خلص العالم ١ عشان يفتح'], lock3: ['Clear World 2 to open', 'خلص العالم ٢ عشان يفتح'],
     sound: ['SOUND', 'الصوت'], controls: ['CONTROLS', 'التحكم'], display: ['DISPLAY', 'الشاشة'], help: ['HELP', 'مساعدة'], lang: ['LANGUAGE', 'اللغة'],
     music: ['Music', 'الموسيقى'], sfx: ['Sound effects', 'المؤثرات'], mute: ['Mute all', 'كتم الكل'], musicNote: ['The music slider also sets the short tunes.', 'شريط الموسيقى بيتحكم في النغمات القصيرة كمان.'],
@@ -29,7 +29,7 @@
   const LOGO = 'assets/common/logo/logo.png';   // the owner's logo, cut from the testers poster (owner 2026-12-23)
   const HAMO = 'assets/common/a1/hamo_run_black.png';
   const HEROES = [{ id: 'hamo', name: ['HAMO', 'حمو'], img: HAMO, st: [70, 65, 60] }, { lock: 1 }, { lock: 1 }, { lock: 1 }];
-  const WORLDS = [{ n: 1, k: 'w1', img: 'assets/map/world1_map.jpg' }, { n: 2, k: 'w2', img: 'assets/map/world2_map.jpg' }, { n: 3, k: 'w3', lock: 1 }];
+  const WORLDS = [{ n: 1, k: 'w1', img: 'assets/map/world1_map.jpg' }, { n: 2, k: 'w2', img: 'assets/map/world2_map.jpg' }, { n: 3, k: 'w3', img: 'assets/map/world3_map.jpg' }];
   const TOGGLES = ['mute', 'lefty', 'swapAB', 'fullscreen', 'flash', 'helpLives', 'helpTime', 'helpPit'], SLIDERS = ['music', 'sfx', 'padSize', 'padSee'];
 
   let open = false, from = 'title', scr = 'title', stack = [], focus = 0, modal = null;
@@ -148,7 +148,7 @@
     howto: () => { const T = G().isTouch, k = a => T ? `<kbd>${{ left: '◀', right: '▶', down: '▼', up: '▲', jump: 'A', run: 'B' }[a]}</kbd>` : `<kbd>${G().keyNames(a)[0]}</kbd>`, row = (txt, keys) => `<div class="h"><span dir="auto">${t(txt)}</span><div class="keyz" dir="ltr">${keys}</div></div>`;
       return `<div class="shade"></div><div class="scr"><h1>${t('howto')}</h1><div class="how panel">${row('h_move', k('left') + k('right'))}${row('h_jump', k('jump'))}${row('h_run', k('run'))}${row('h_fire', k('run'))}${row('h_duck', k('down'))}${row('h_drop', k('down') + '+' + k('jump'))}${row('h_glide', k('jump'))}${row('h_menu', T ? '<kbd>START</kbd>' : '<kbd>ENTER</kbd>')}</div></div>${hint()}`; },
   };
-  const isLocked = w => w.lock || (w.n === 2 && !G().w2Open());
+  const isLocked = w => w.lock || (w.n === 2 && !G().w2Open()) || (w.n === 3 && !G().w3Open());
   const items = () => [...root.querySelectorAll(modal ? '.modal .it' : '.it')];
   // English words in the big spots use the game's own pixel letters, each word line as a small canvas
   function pixels() { if (lang()) return; root.querySelectorAll('.btn, h1, .press, .nm, .slot .w, .hint span, .how .h span, .fmrow > span').forEach(el => [...el.childNodes].forEach(q => { if (q.nodeType !== 3 || !q.data.trim()) return; const cs = getComputedStyle(el), c = ART.label(q.data.trim().replace(/·/g, '-'), cs.color, '#1a0f0a'); if (!c) return; const px = parseFloat(cs.fontSize), z = px >= 13 ? 1.5 : 1; const v = document.createElement('canvas'); v.width = c.width; v.height = c.height; v.getContext('2d').drawImage(c, 0, 0); v.className = 'px'; v.setAttribute('role', 'img'); v.setAttribute('aria-label', q.data.trim()); v.style.width = c.width / 4 * z + 'px'; v.style.height = c.height / 4 * z + 'px'; el.replaceChild(v, q); })); }
